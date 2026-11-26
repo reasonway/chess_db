@@ -24,8 +24,13 @@ CREATE TABLE openings (
     eco_code      CHAR(3),                         -- 예: 'B36' (ECO 분류기호)
     eco_url       VARCHAR(255)  NOT NULL UNIQUE,   -- Chess.com 오프닝 주소
     opening_name  VARCHAR(200)  NOT NULL,
-    family_id     INT           NOT NULL,
-    family_match  VARCHAR(6)    NOT NULL,          -- 'auto' = 이름으로 자동 연결, 'manual' = 직접 연결
+    -- family_id는 NULL을 허용한다 (2026-11-26 변경, 처음에는 NOT NULL).
+    -- 이유: Chess.com이 이름을 붙이지 못한 'Undefined' 오프닝은 서로 다른 첫 수(1.a4, 1.Nh3)의 판이
+    --       주소 하나를 같이 써서 계열 하나로 정할 수 없다. families는 Lichess 데이터를 그대로 두는 것이
+    --       원칙이라 '미분류' 행을 만들지 않고, 계열을 '모름'(NULL)으로 둔다.
+    --       NULL이어도 FOREIGN KEY는 그대로 동작한다 (값이 있으면 families에 있는 값이어야 한다).
+    family_id     INT           NULL,
+    family_match  VARCHAR(6)    NOT NULL,          -- 'auto' = 이름으로 자동 연결, 'manual' = 직접 연결, 'none' = 계열 없음(family_id NULL)
     FOREIGN KEY (family_id) REFERENCES families(family_id)
 );
 

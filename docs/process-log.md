@@ -31,3 +31,15 @@
 - 해결: 9.7 경로(`C:\Program Files\MySQL\MySQL Server 9.7\bin`)를 전체로 써서 실행했다. 같은 서버에 다른 DB(chess_archive, anki_chess 등)가 있어서, 01_schema.sql이 지우는 DB가 chess_project 하나뿐인지 먼저 확인하고 실행했다. 실행 뒤에도 다른 DB는 그대로 남아 있었다.
 - 결과: 행 수가 기대값과 모두 같았다(families 149, results 11, openings 84, games 100, repertoire 1). 정확도는 100판 중 38판만 있고 62판이 NULL이었다. 직접 연결(manual)한 오프닝은 14개로 기록과 같았다.
 - 새로 이해한 것: COUNT(*)는 100, COUNT(my_accuracy)는 38이 나왔다. 같은 테이블을 세어도 NULL이 있는 컬럼을 세면 결과가 달라진다.
+
+## 2026-11-26 · 데이터 범위를 100판에서 전체로
+
+- 결정: 분석용 데이터를 래피드·블리츠 전체로 정했다. 100판은 9일치(11/15~26)이고 래피드가 5판뿐이라 래피드/블리츠 비교나 계열별 비교가 어렵기 때문이다.
+- 한 일: 바꾸기 전에 git을 시작하고 100판 상태를 첫 커밋으로 남겼다. `tools/fetch_games.py`로 Chess.com API에서 다시 받았다. 조건은 일반 체스, 래피드·블리츠, 2026-11-26 23:59(한국 시간)까지이고, 기준일을 고정해서 나중에 다시 실행해도 같은 데이터가 나오게 했다. 원본은 `data/games_all.json`에 저장하고 `games_100.json`은 시험판 기록으로 남겼다.
+- 결과: 1,947판 중 변형 체스 7판, 불렛·데일리 232판을 빼고 1,708판(블리츠 1,173, 래피드 535, 2026-03-08 ~ 11-26)이 남았다. 시험판 100판이 새 파일에 모두 있고 13칸이 모두 같아서, 변환 방식이 예전과 같다는 것을 확인했다.
+- 막힌 점 1: 오프닝 20개(43판)가 Lichess 계열에 자동으로 연결되지 않았다. 대부분 표기 차이였다(Van-t-Kruijs ↔ Van't Kruijs, Owens ↔ Owen, Birds ↔ Bird, Kings Fianchetto ↔ Hungarian Opening, Anderssen ↔ Anderssen's).
+- 해결 1 (연결 규칙): **첫 수가 아니라 Chess.com이 붙인 이름을 기준으로 계열에 연결한다.** 그래서 1.e4 e6으로 시작했지만 Chess.com이 Owen's Defense로 분류한 4판은 Owen Defense로, 1.h3 e5로 시작했지만 Anderssen Opening으로 분류된 1판은 Anderssen's Opening으로 연결했다(첫 수를 기준으로 하면 Clemenz Opening). 규칙을 하나로 지켜야 연결 결과를 설명할 수 있다.
+- 막힌 점 2: Chess.com이 이름을 붙이지 못한 'Undefined' 오프닝은 주소 하나를 첫 수가 다른 두 판(1.a4, 1.Nh3)이 같이 쓴다. 오프닝 하나에는 계열을 하나만 정할 수 있어서 어느 계열로도 맞게 연결할 수 없었다.
+- 해결 2: families는 Lichess 데이터를 그대로 두는 것이 원칙이라 '미분류' 행을 추가하지 않았다. 대신 `openings.family_id`를 NULL 허용으로 바꾸고, Undefined만 family_id를 NULL, family_match를 'none'으로 두었다. 2판은 지우지 않고 1,708판을 그대로 유지했다.
+- 확인: 행 수는 families 149, results 11, openings 620(auto 477, manual 142, none 1), games 1,708, repertoire 1이다. 정확도 NULL은 669판이다. 100판 때 연결한 오프닝 84개는 하나도 바뀌지 않았다. 03_check.sql에 "계열이 NULL인 오프닝과 판 수" 쿼리를 추가했고 결과는 Undefined 1개, 2판이었다.
+- 새로 이해한 것: NULL을 찾을 때는 `= NULL`이 아니라 `IS NULL`을 써야 한다. 또 나중에 games → openings → families를 INNER JOIN하면 계열이 NULL인 2판은 결과에서 빠진다. 계열별 질문(Q2)에서는 이 점을 생각해야 한다.

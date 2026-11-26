@@ -2,7 +2,9 @@
 data/ 폴더의 원본(JSON)을 읽어 MySQL용 INSERT 문(sql/02_data.sql)을 만드는 스크립트.
 
 원본 파일
-- data/games_100.json        : Chess.com API에서 받은 eeeuro의 최근 래피드·블리츠 100판
+- data/games_all.json        : tools/fetch_games.py 로 받은 eeeuro의 래피드·블리츠 전체
+                               (일반 체스, 2026-11-26 23:59 한국 시간까지)
+                               ※ data/games_100.json 은 처음 만든 100판 시험판 기록 (지금은 읽지 않음)
                                (한 판 = [game_id, 종료시각(UTC 초), time_class, time_control, rated,
                                          내 색, 내 레이팅, 상대 레이팅, 첫 수, 내 정확도, 내 결과 코드,
                                          ECO 분류기호, Chess.com 오프닝 주소])
@@ -15,7 +17,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-games = json.loads((ROOT / "data/games_100.json").read_text(encoding="utf-8"))
+games = json.loads((ROOT / "data/games_all.json").read_text(encoding="utf-8"))
 families = json.loads((ROOT / "data/lichess_families.json").read_text(encoding="utf-8"))
 
 # ---------- 1. 계열 이름을 Chess.com 주소 형식으로 맞추기 ----------
@@ -35,10 +37,22 @@ MANUAL = {
     "nimzowitsch-larsen-attack": "Nimzo-Larsen Attack",
     "alekhines-defense": "Alekhine Defense",
     "queens-pawn-opening": "Queen's Pawn Game",
+    # 전체 데이터로 늘리면서 추가 (2026-11-26). 규칙: 첫 수가 아니라 'Chess.com 이름'을 기준으로 연결한다.
+    "van-t-kruijs-opening": "Van't Kruijs Opening",  # Lichess 표기는 Van't
+    "owens": "Owen Defense",                         # Owens-Defense..., 1.e4 e6 뒤 b6로 이어진 판도 이름대로
+    "kings-fianchetto": "Hungarian Opening",         # 1.g3 = Lichess의 Hungarian Opening
+    "birds-opening": "Bird Opening",
+    "anderssen-opening": "Anderssen's Opening",      # 1.h3 e5 판이지만 Chess.com 이름대로 (첫 수 기준이면 Clemenz)
 }
+
+# 계열을 정할 수 없는 Chess.com 오프닝 -> family_id를 NULL, family_match를 'none'으로 둔다
+# 'Undefined' 주소 하나를 첫 수가 다른 판(1.a4, 1.Nh3)이 같이 쓴다
+NO_FAMILY = {"undefined"}
 
 def find_family(eco_url):
     slug = eco_url.rsplit("/", 1)[-1].lower()
+    if slug in NO_FAMILY:
+        return None, "none"
     for prefix, fam in MANUAL.items():
         if slug.startswith(prefix):
             return fam, "manual"
@@ -60,12 +74,14 @@ for g in games:
     if eco_url in opening_id:
         continue
     fam, how = find_family(eco_url)
-    if fam is None:
-        unmatched.append(eco_url)
+    if how is None:                                  # 규칙에도 없고 자동으로도 못 찾음 -> 멈춰서 사람이 정한다
+        if eco_url not in unmatched:
+            unmatched.append(eco_url)
         continue
     name = eco_url.rsplit("/", 1)[-1].replace("-", " ").replace("O O O", "O-O-O").replace("O O", "O-O")
     opening_id[eco_url] = len(opening_rows) + 1
-    opening_rows.append((opening_id[eco_url], eco_code, eco_url, name, family_id[fam], how))
+    fid = family_id[fam] if fam else None            # 'none'이면 family_id는 NULL
+    opening_rows.append((opening_id[eco_url], eco_code, eco_url, name, fid, how))
 
 if unmatched:
     raise SystemExit("계열을 못 찾은 오프닝:\n" + "\n".join(unmatched))
@@ -108,9 +124,9 @@ out.append("-- 2) results")
 out.append("INSERT INTO results (result_code, outcome, description_ko) VALUES")
 out.append(",\n".join(f"({q(c)}, {q(o)}, {q(d)})" for c, o, d in RESULTS) + ";\n")
 
-out.append("-- 3) openings : families 를 참조 (family_match = 'manual' 은 직접 연결한 것)")
+out.append("-- 3) openings : families 를 참조 (family_match = 'manual' 은 직접 연결, 'none' 은 계열 없음 = family_id NULL)")
 out.append("INSERT INTO openings (opening_id, eco_code, eco_url, opening_name, family_id, family_match) VALUES")
-out.append(",\n".join(f"({i}, {q(c)}, {q(u)}, {q(n)}, {f}, {q(h)})" for i, c, u, n, f, h in opening_rows) + ";\n")
+out.append(",\n".join(f"({i}, {q(c)}, {q(u)}, {q(n)}, {q(f)}, {q(h)})" for i, c, u, n, f, h in opening_rows) + ";\n")
 
 out.append("-- 4) games : results, openings 를 참조하므로 마지막에 넣는다")
 out.append("INSERT INTO games (game_id, played_at, time_class, time_control, rated, my_color, my_rating, opp_rating, first_moves, my_accuracy, result_code, opening_id) VALUES")
@@ -126,4 +142,7 @@ out.append("INSERT INTO repertoire (repertoire_id, family_id, my_side, note) VAL
 out.append(f"(1, {family_id['Sicilian Defense']}, 'black', '엑셀드래곤 공부 중');")
 
 (ROOT / "sql/02_data.sql").write_text("\n".join(out) + "\n", encoding="utf-8")
-print("openings:", len(opening_rows), "manual:", sum(1 for r in opening_rows if r[5] == "manual"))
+print("games:", len(games), "openings:", len(opening_rows),
+      "auto:", sum(1 for r in opening_rows if r[5] == "auto"),
+      "manual:", sum(1 for r in opening_rows if r[5] == "manual"),
+      "none:", sum(1 for r in opening_rows if r[5] == "none"))

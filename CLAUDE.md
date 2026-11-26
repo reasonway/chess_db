@@ -35,9 +35,9 @@
 | 테이블 | 한 행의 뜻 | 비고 |
 | --- | --- | --- |
 | families | 오프닝 계열 (Lichess 공개 데이터 기준) | 149행 |
-| openings | Chess.com 세부 오프닝, family_id로 계열에 연결 | family_match: auto/manual |
+| openings | Chess.com 세부 오프닝, family_id로 계열에 연결 | 620행. family_match: auto/manual/none. family_id는 NULL 가능('Undefined' 1개만 NULL). 연결 규칙: 첫 수가 아니라 Chess.com 이름 기준 |
 | results | Chess.com 결과 코드 → win/draw/loss | 11행 |
-| games | 대국 1판 | result_code, opening_id 참조. my_accuracy는 NULL 가능 |
+| games | 대국 1판 | 1,708행. result_code, opening_id 참조. my_accuracy는 NULL 가능(669판) |
 | repertoire | 학생이 공부 중인 계열 (직접 작성) | 지금은 흑 시실리안(엑셀드래곤) 1행만. 더 필요한지 학생에게 물어볼 것 |
 
 입력 순서: families, results → openings → games → repertoire (순서가 틀리면 Error 1452).
@@ -52,14 +52,16 @@
 
 ### 데이터 범위
 - 래피드·블리츠, 일반 체스만 (불렛·변형 체스 제외)
-- 지금 들어 있는 것은 **최근 100판 시험판**(2026-11-15~26, 블리츠 95·래피드 5)이다.
-- 분석용으로 전체(래피드·블리츠 약 1,700판)로 늘릴지는 **아직 결정하지 않았다.** 100판으로는 래피드 비교와 계열별 비교가 어렵다. 결정은 학생에게 묻는다.
+- **확정(2026-11-26): 래피드·블리츠 전체 1,708판** (블리츠 1,173·래피드 535, 2026-03-08 ~ 11-26). 기준일 고정: 종료 시각 2026-11-26 23:59(한국 시간)까지.
+- 원본은 `data/games_all.json`(`tools/fetch_games.py`로 받음). `data/games_100.json`은 처음 만든 100판 시험판 기록으로만 남긴다.
+- 계열이 NULL인 2판은 games→openings→families INNER JOIN에서 빠진다. 계열별 질문에서 학생과 함께 다룬다.
 
 ## 파일 구조
 
 ```
 data/        원본 (고치지 않는다)
-tools/       변환 스크립트 (build_sql.py: data/ → sql/02_data.sql)
+tools/       fetch_games.py: Chess.com API → data/games_all.json
+             build_sql.py: data/ → sql/02_data.sql
 sql/         01_schema.sql → 02_data.sql → 03_check.sql 순서로 실행
 docs/process-log.md   작업 과정 기록 (사람이 읽는 기록)
 logs/run-log.md       명령 실행 자동 기록 (hook이 씀)
@@ -85,6 +87,6 @@ screenshots/          Workbench 실행 화면 캡처
 
 1. [x] MySQL 접속 설정 (login-path) — 2026-11-26 완료
 2. [x] `01_schema.sql` → `02_data.sql` → `03_check.sql` 실행, 기대값 확인 (families 149, results 11, openings 84, games 100, repertoire 1) — 2026-11-26 완료, 모두 일치
-3. [ ] 학생이 Workbench에서 `03_check.sql`을 직접 실행하고 캡처
-4. [ ] git init, 첫 커밋, GitHub 저장소 연결
-5. [ ] 데이터 범위(100판 vs 전체) 결정
+3. [ ] 학생이 Workbench에서 `03_check.sql`을 직접 실행하고 캡처 (전체 1,708판 기준으로)
+4. [~] git init, 첫 커밋 완료(2026-11-26). **GitHub 저장소 연결은 아직**
+5. [x] 데이터 범위 결정 — 전체 1,708판 (2026-11-26), DB 재구축·기대값 확인 완료
