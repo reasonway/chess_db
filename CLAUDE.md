@@ -1,0 +1,90 @@
+# 프로젝트 안내 (Claude Code가 먼저 읽는 파일)
+
+## 무엇을 하는 프로젝트인가
+
+문헌정보학과 2학년 학생의 「데이터베이스 설계」(2026-2학기) 과제다. 학생 본인의 Chess.com 대국 기록(아이디 eeeuro)을 MySQL에 넣고, SQL로 "다음에 어떤 오프닝을 공부할지"를 판단한다.
+
+- 과제의 핵심은 웹사이트가 아니라 **관계형 DB 설계와 SQL 분석**이다. 웹사이트는 선택 사항이라 지금은 만들지 않는다.
+- 교수님은 결과보다 **생각하는 과정**을 중요하게 본다. SQL을 이해한 과정, 어려웠던 점, 고친 부분을 발표에 넣어야 한다.
+
+### 과제 필수 항목
+질문 3개 이상, `CREATE DATABASE`로 직접 생성, 서로 연결되는 테이블 2개 이상(PK·FK), 30행 이상, NULL·정제 고려, SELECT/WHERE/ORDER BY, COUNT·GROUP BY, INNER 또는 LEFT JOIN, 질문에 SQL로 답하며 반복 수정, SQL 결과로 그래프, 인사이트.
+최종 제출물: `.sql` 파일, SQL 실행 결과 화면 캡처, 결과 보고서, 발표 자료, GitHub 공유. 데이터 출처와 AI 사용 내역을 공개한다.
+
+### 일정
+- 12/9 과제 제출, 12/11 발표(1), 12/18 발표(2)
+- 계획: ~11/30 데이터 변환 → ~12/2 DB 구축 → ~12/5 질문별 SQL → ~12/7 시각화·보고서
+
+## 학생에 대해 (작업 방식에 반영할 것)
+
+- SQL 기초(SELECT, WHERE, GROUP BY, 집계함수, INNER/LEFT JOIN, PK/FK)는 수업에서 배웠다. 이 개념은 매번 처음부터 설명하지 않아도 된다.
+- 어려워했던 부분: JOIN에서 어떤 컬럼을 연결할지 판단하기, GROUP BY 결과 이해, NULL이 집계에 주는 영향, 외래키와 데이터 입력 순서.
+- Python은 초보다. Python 코드를 쓰면 그 코드가 무엇을 하는지, SQL과 어떻게 이어지는지 쉽게 설명한다.
+- 정답이 없는 큰 작업에서 부담을 느낀다. 한 번에 작은 단계 하나씩 진행하고, 끝난 것과 남은 것을 구분해서 알려 준다.
+
+## 작업 원칙
+
+1. **학생이 설명할 수 없는 코드는 제출물에 넣지 않는다.** SQL에는 주석을 달고, 새 SQL을 쓰면 한 줄씩 무엇을 하는지 설명한다.
+2. **설계 결정(테이블 추가, 컬럼 변경, 데이터 범위)은 임의로 정하지 않고 학생에게 먼저 묻는다.**
+3. 코드를 쓰면 **실제로 실행해서 결과를 확인**한 뒤에 끝났다고 말한다.
+4. 데이터나 사실을 지어내지 않는다. 모르는 것은 확인하거나 모른다고 말한다.
+5. 기능을 늘리지 않는다. 과제 필수 항목을 먼저 채운다.
+
+## 현재 설계 (MySQL, DB 이름 `chess_project`)
+
+| 테이블 | 한 행의 뜻 | 비고 |
+| --- | --- | --- |
+| families | 오프닝 계열 (Lichess 공개 데이터 기준) | 149행 |
+| openings | Chess.com 세부 오프닝, family_id로 계열에 연결 | family_match: auto/manual |
+| results | Chess.com 결과 코드 → win/draw/loss | 11행 |
+| games | 대국 1판 | result_code, opening_id 참조. my_accuracy는 NULL 가능 |
+| repertoire | 학생이 공부 중인 계열 (직접 작성) | 지금은 흑 시실리안(엑셀드래곤) 1행만. 더 필요한지 학생에게 물어볼 것 |
+
+입력 순서: families, results → openings → games → repertoire (순서가 틀리면 Error 1452).
+상대(opponents) 테이블은 만들지 않기로 했다. 상대가 거의 겹치지 않기 때문이다(1,947판에 1,859명).
+
+### 분석 질문
+- Q1 백/흑, 시간 제한별 승률 (INNER JOIN, GROUP BY)
+- Q2 가장 자주 둔 오프닝 계열 10개와 계열별 승·무·패 (games→openings→families 3개 테이블 JOIN)
+- Q3 흑으로 1.e4를 만났을 때 쓴 방어와 방어별 결과
+- Q5 레퍼토리 계열이 실전에서 몇 판 나왔나, 0판 포함 (LEFT JOIN)
+- Q4(보조) 정확도 NULL과 평균 정확도 (COUNT(*) vs COUNT(컬럼), AVG)
+
+### 데이터 범위
+- 래피드·블리츠, 일반 체스만 (불렛·변형 체스 제외)
+- 지금 들어 있는 것은 **최근 100판 시험판**(2026-11-15~26, 블리츠 95·래피드 5)이다.
+- 분석용으로 전체(래피드·블리츠 약 1,700판)로 늘릴지는 **아직 결정하지 않았다.** 100판으로는 래피드 비교와 계열별 비교가 어렵다. 결정은 학생에게 묻는다.
+
+## 파일 구조
+
+```
+data/        원본 (고치지 않는다)
+tools/       변환 스크립트 (build_sql.py: data/ → sql/02_data.sql)
+sql/         01_schema.sql → 02_data.sql → 03_check.sql 순서로 실행
+docs/process-log.md   작업 과정 기록 (사람이 읽는 기록)
+logs/run-log.md       명령 실행 자동 기록 (hook이 씀)
+screenshots/          Workbench 실행 화면 캡처
+```
+
+## MySQL 연결
+
+- 학생 컴퓨터는 Windows이고 **MySQL Server 9.7**(9.7.2)과 MySQL Workbench 8.0이 설치되어 있다.
+- `mysql.exe`는 PATH에 없다. 경로: `C:\Program Files\MySQL\MySQL Server 9.7\bin` (PowerShell에서는 `& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess`).
+- login-path `chess` 설정 완료(2026-11-26, 학생이 직접 비밀번호 입력). `mysql --login-path=chess`로 접속한다.
+- **비밀번호를 채팅에 받거나 파일에 쓰지 않는다.** 다시 설정해야 하면 학생이 터미널에서 `mysql_config_editor set --login-path=chess --host=localhost --user=root --password`를 직접 실행하게 안내한다.
+- **이 과제에서 다루는 DB는 `chess_project` 하나뿐이다.** 같은 서버의 다른 DB(`chess_archive`, `anki_chess`, `attend_db`, `shop_db`, `users`, `sakila`, `world` 등)는 읽거나 바꾸거나 지우지 않는다.
+
+## 과정 기록 규칙
+
+1. **자동 기록**: `.claude/settings.json`의 hook이 Claude가 실행한 터미널 명령과 결과를 `logs/run-log.md`에 날짜·시간과 함께 남긴다. 따로 할 일은 없다.
+2. **과정 기록**: 의미 있는 단계를 하나 끝낼 때마다 `docs/process-log.md`에 짧게 추가한다. 형식: 날짜 / 한 일 / 막힌 점·오류 / 어떻게 해결했나 / 새로 이해한 것. 학생이 한 생각이나 결정은 학생 말을 그대로 적는다.
+3. **화면 캡처**: 질문별 최종 SQL을 실행하면 학생에게 Workbench에서 같은 SQL을 실행해 캡처하도록 알려 준다. 파일명은 `screenshots/YYYYMMDD_Q번호_설명.png` (예: `20261203_Q2_계열별승률.png`).
+4. **버전 관리**: 단계마다 git 커밋. 처음 고친 SQL과 고친 뒤 SQL을 둘 다 남겨야 하면 지우지 말고 `sql/drafts/`에 보관한다.
+
+## 다음 할 일
+
+1. [x] MySQL 접속 설정 (login-path) — 2026-11-26 완료
+2. [x] `01_schema.sql` → `02_data.sql` → `03_check.sql` 실행, 기대값 확인 (families 149, results 11, openings 84, games 100, repertoire 1) — 2026-11-26 완료, 모두 일치
+3. [ ] 학생이 Workbench에서 `03_check.sql`을 직접 실행하고 캡처
+4. [ ] git init, 첫 커밋, GitHub 저장소 연결
+5. [ ] 데이터 범위(100판 vs 전체) 결정

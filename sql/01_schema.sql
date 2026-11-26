@@ -1,0 +1,57 @@
+-- 01_schema.sql : 데이터베이스와 테이블 만들기 (MySQL 8)
+-- 실행 순서: 01_schema.sql -> 02_data.sql -> 03_check.sql
+
+DROP DATABASE IF EXISTS chess_project;          -- 다시 실행할 때 처음부터 새로 만들기 위해 지운다
+CREATE DATABASE chess_project DEFAULT CHARACTER SET utf8mb4;
+USE chess_project;
+
+-- 오프닝 계열 (Lichess 공개 데이터 기준). 다른 테이블이 참조하는 '기준 목록'
+CREATE TABLE families (
+    family_id    INT          PRIMARY KEY,
+    family_name  VARCHAR(80)  NOT NULL UNIQUE      -- 예: 'Sicilian Defense'
+);
+
+-- 결과 코드표: Chess.com 결과 코드를 승/무/패로 묶는다
+CREATE TABLE results (
+    result_code     VARCHAR(30)  PRIMARY KEY,      -- 예: 'resigned'
+    outcome         VARCHAR(4)   NOT NULL,         -- 'win' / 'draw' / 'loss'
+    description_ko  VARCHAR(50)
+);
+
+-- 세부 오프닝 (Chess.com이 붙인 이름). 각 오프닝은 계열 하나에 속한다
+CREATE TABLE openings (
+    opening_id    INT           PRIMARY KEY,
+    eco_code      CHAR(3),                         -- 예: 'B36' (ECO 분류기호)
+    eco_url       VARCHAR(255)  NOT NULL UNIQUE,   -- Chess.com 오프닝 주소
+    opening_name  VARCHAR(200)  NOT NULL,
+    family_id     INT           NOT NULL,
+    family_match  VARCHAR(6)    NOT NULL,          -- 'auto' = 이름으로 자동 연결, 'manual' = 직접 연결
+    FOREIGN KEY (family_id) REFERENCES families(family_id)
+);
+
+-- 대국 1판 = 1행
+CREATE TABLE games (
+    game_id       BIGINT        PRIMARY KEY,       -- 대국 주소 끝의 번호
+    played_at     DATETIME      NOT NULL,          -- 대국 종료 시각 (한국 시간)
+    time_class    VARCHAR(10)   NOT NULL,          -- 'blitz' / 'rapid'
+    time_control  VARCHAR(10)   NOT NULL,          -- 예: '180+2' (3분 + 수당 2초)
+    rated         BOOLEAN       NOT NULL,          -- 1 = 레이팅 반영 대국
+    my_color      VARCHAR(5)    NOT NULL,          -- 'white' / 'black'
+    my_rating     INT           NOT NULL,
+    opp_rating    INT           NOT NULL,
+    first_moves   VARCHAR(20),                     -- 예: '1.e4 c5'
+    my_accuracy   DECIMAL(5,2),                    -- 분석하지 않은 판은 NULL
+    result_code   VARCHAR(30)   NOT NULL,
+    opening_id    INT           NOT NULL,
+    FOREIGN KEY (result_code) REFERENCES results(result_code),
+    FOREIGN KEY (opening_id)  REFERENCES openings(opening_id)
+);
+
+-- 내가 공부 중인 오프닝 계열 (직접 작성)
+CREATE TABLE repertoire (
+    repertoire_id  INT          PRIMARY KEY,
+    family_id      INT          NOT NULL,
+    my_side        VARCHAR(5)   NOT NULL,          -- 이 계열을 어느 색으로 두는지
+    note           VARCHAR(100),
+    FOREIGN KEY (family_id) REFERENCES families(family_id)
+);

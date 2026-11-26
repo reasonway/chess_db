@@ -1,0 +1,8 @@
+# 개인 설정 (공유하지 않음)
+.claude/settings.local.json
+.my.cnf
+*.cnf
+
+# 파이썬 임시 파일
+__pycache__/
+*.pyc
