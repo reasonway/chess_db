@@ -742,3 +742,184 @@ git fetch origin 2>$null; git status -sb | Select-Object -First 1; git log --one
 7f29b50 데이터 범위를 래피드·블리츠 전체 1,708판으로 확장
 d14e849 첫 커밋: 100판 시험판으로 DB 구축
 ```
+
+## 2026-11-27 00:09:27 · Append process-log entry, commit, and push
+
+```
+Add-Content -Encoding utf8 docs\process-log.md @'
+
+## 2026-11-27 · GitHub 저장소 연결
+
+- 한 일: GitHub에 빈 저장소(reasonway/chess_db)를 만들고 지금까지 커밋 3개를 올렸다.
+- 결정: logs/run-log.md는 AI 사용 내역과 작업 과정을 보여 주는 자료라서 그대로 올리기로 했다(컴퓨터 경로가 보이는 것은 확인했다).
+- 막힌 점: Claude 쪽 터미널에서는 GitHub 로그인 창을 띄울 수 없어 push가 실패했다.
+- 해결: 앱의 터미널 탭에서 push를 실행하고 내가 브라우저로 직접 로그인했다.
+'@
+git add CLAUDE.md docs/process-log.md logs/run-log.md; git commit -q -m "GitHub 연결 기록" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; git push -q; "exit: $LASTEXITCODE"; git status -sb | Select-Object -First 1
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+exit: 0
+## main...origin/main
+```
+
+## 2026-11-27 00:10:35 · Check remote, push state, and uncommitted changes
+
+```
+git remote -v; git branch -vv; git fetch origin 2>&1 | Out-String; "--- local vs origin:"; git log --oneline --decorate -n 6 --all; "--- ahead/behind (local...origin/main):"; git rev-list --left-right --count main...origin/main; "--- status:"; git status --short; "--- diff stat:"; git diff --stat
+```
+
+결과:
+
+```
+origin	https://github.com/reasonway/chess_db.git (fetch)
+origin	https://github.com/reasonway/chess_db.git (push)
+* main 85e7ee6 [origin/main] GitHub 연결 기록
+
+--- local vs origin:
+85e7ee6 (HEAD -> main, origin/main, origin/HEAD) GitHub 연결 기록
+37bb508 run-log 갱신 (GitHub 연결 전)
+7f29b50 데이터 범위를 래피드·블리츠 전체 1,708판으로 확장
+d14e849 첫 커밋: 100판 시험판으로 DB 구축
+--- ahead/behind (local...origin/main):
+0	0
+--- status:
+ M logs/run-log.md
+--- diff stat:
+ logs/run-log.md | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+```
+
+## 2026-11-27 00:10:42 · Show what the student's last two commits changed
+
+```
+git show --stat --format="%h %an | %s" 37bb508 85e7ee6; git show 85e7ee6 -- CLAUDE.md docs/process-log.md
+```
+
+결과:
+
+```
+37bb508 reasonway | run-log 갱신 (GitHub 연결 전)
+
+ logs/run-log.md | 90 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 90 insertions(+)
+85e7ee6 reasonway | GitHub 연결 기록
+
+ CLAUDE.md           |  2 +-
+ docs/process-log.md |  7 +++++++
+ logs/run-log.md     | 15 +++++++++++++++
+ 3 files changed, 23 insertions(+), 1 deletion(-)
+commit 85e7ee683bb30a67ed71c1e4ff5065dfa67bbd6f
+Author: reasonway <80701362+reasonway@users.noreply.github.com>
+Date:   Fri Nov 27 00:09:23 2026 +0900
+
+    GitHub 연결 기록
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 8239a0d..f43ae41 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -88,5 +88,5 @@ screenshots/          Workbench 실행 화면 캡처
+ 1. [x] MySQL 접속 설정 (login-path) — 2026-11-26 완료
+ 2. [x] `01_schema.sql` → `02_data.sql` → `03_check.sql` 실행, 기대값 확인 (families 149, results 11, openings 84, games 100, repertoire 1) — 2026-11-26 완료, 모두 일치
+ 3. [ ] 학생이 Workbench에서 `03_check.sql`을 직접 실행하고 캡처 (전체 1,708판 기준으로)
+-4. [~] git init, 첫 커밋 완료(2026-11-26). **GitHub 저장소 연결은 아직**
++4. [x] git init, 첫 커밋, GitHub 연결 완료 — https://github.com/reasonway/chess_db (2026-11-27). push가 안 되면 학생이 터미널에서 직접 로그인해야 한다
+ 5. [x] 데이터 범위 결정 — 전체 1,708판 (2026-11-26), DB 재구축·기대값 확인 완료
+diff --git a/docs/process-log.md b/docs/process-log.md
+index 3b477cd..e9c9044 100644
+--- a/docs/process-log.md
++++ b/docs/process-log.md
+@@ -43,3 +43,10 @@
+ - 해결 2: families는 Lichess 데이터를 그대로 두는 것이 원칙이라 '미분류' 행을 추가하지 않았다. 대신 `openings.family_id`를 NULL 허용으로 바꾸고, Undefined만 family_id를 NULL, family_match를 'none'으로 두었다. 2판은 지우지 않고 1,708판을 그대로 유지했다.
+ - 확인: 행 수는 families 149, results 11, openings 620(auto 477, manual 142, none 1), games 1,708, repertoire 1이다. 정확도 NULL은 669판이다. 100판 때 연결한 오프닝 84개는 하나도 바뀌지 않았다. 03_check.sql에 "계열이 NULL인 오프닝과 판 수" 쿼리를 추가했고 결과는 Undefined 1개, 2판이었다.
+ - 새로 이해한 것: NULL을 찾을 때는 `= NULL`이 아니라 `IS NULL`을 써야 한다. 또 나중에 games → openings → families를 INNER JOIN하면 계열이 NULL인 2판은 결과에서 빠진다. 계열별 질문(Q2)에서는 이 점을 생각해야 한다.
++
++## 2026-11-27 · GitHub 저장소 연결
++
++- 한 일: GitHub에 빈 저장소(reasonway/chess_db)를 만들고 지금까지 커밋 3개를 올렸다.
++- 결정: logs/run-log.md는 AI 사용 내역과 작업 과정을 보여 주는 자료라서 그대로 올리기로 했다(컴퓨터 경로가 보이는 것은 확인했다).
++- 막힌 점: Claude 쪽 터미널에서는 GitHub 로그인 창을 띄울 수 없어 push가 실패했다.
++- 해결: 앱의 터미널 탭에서 push를 실행하고 내가 브라우저로 직접 로그인했다.
+```
+
+## 2026-11-27 00:11:12 · Count games per time control and rated status
+
+```
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --table -e "USE chess_project; SELECT time_class, time_control, COUNT(*) AS games FROM games GROUP BY time_class, time_control ORDER BY games DESC LIMIT 10; SELECT time_class, SUM(rated) AS rated_games, SUM(NOT rated) AS unrated_games FROM games GROUP BY time_class;"
+```
+
+결과:
+
+```
++------------+--------------+-------+
+| time_class | time_control | games |
++------------+--------------+-------+
+| blitz      | 180          |   576 |
+| blitz      | 300          |   398 |
+| rapid      | 600          |   260 |
+| rapid      | 900+10       |   259 |
+| blitz      | 180+2        |   199 |
+| rapid      | 600+5        |    16 |
++------------+--------------+-------+
++------------+-------------+---------------+
+| time_class | rated_games | unrated_games |
++------------+-------------+---------------+
+| rapid      |         498 |            37 |
+| blitz      |        1168 |             5 |
++------------+-------------+---------------+
+```
+
+## 2026-11-27 00:12:30 · Run Q1 first draft query
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\drafts\q1_v1.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++----------+------------+---------+-------+
+| my_color | time_class | outcome | games |
++----------+------------+---------+-------+
+| black    | blitz      | draw    |    26 |
+| black    | blitz      | loss    |   278 |
+| black    | blitz      | win     |   277 |
+| white    | blitz      | draw    |    27 |
+| white    | blitz      | loss    |   271 |
+| white    | blitz      | win     |   289 |
+| black    | rapid      | draw    |    13 |
+| black    | rapid      | loss    |   114 |
+| black    | rapid      | win     |   123 |
+| white    | rapid      | draw    |     6 |
+| white    | rapid      | loss    |    92 |
+| white    | rapid      | win     |   150 |
++----------+------------+---------+-------+
+exit: 0
+```
+
+## 2026-11-27 00:12:46 · Run final Q1 score-rate query
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\q1_color_timeclass.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++------------+----------+-------+------+-------+--------+-----------+
+| time_class | my_color | games | wins | draws | losses | score_pct |
++------------+----------+-------+------+-------+--------+-----------+
+| blitz      | black    |   581 |  277 |    26 |    278 |      49.9 |
+| blitz      | white    |   587 |  289 |    27 |    271 |      51.5 |
+| rapid      | black    |   250 |  123 |    13 |    114 |      51.8 |
+| rapid      | white    |   248 |  150 |     6 |     92 |      61.7 |
++------------+----------+-------+------+-------+--------+-----------+
+exit: 0
+```
