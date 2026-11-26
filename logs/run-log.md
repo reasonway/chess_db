@@ -637,3 +637,93 @@ old mappings: 84, changed or missing: 0
 | 2026-03-08 19:41:32 | 2026-11-26 19:54:57 |
 +---------------------+---------------------+
 ```
+
+## 2026-11-26 23:26:30 · Stage all changes and create second commit
+
+```
+git add -A; git status --short; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg2.txt"; git log --format="%h %an | %s"; git status --short
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/01_schema.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/03_check.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/build_sql.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/fetch_games.py', LF will be replaced by CRLF the next time Git touches it
+M  CLAUDE.md
+A  data/games_all.json
+M  docs/process-log.md
+M  logs/run-log.md
+M  sql/01_schema.sql
+M  sql/02_data.sql
+M  sql/03_check.sql
+M  tools/build_sql.py
+A  tools/fetch_games.py
+7f29b50 reasonway | 데이터 범위를 래피드·블리츠 전체 1,708판으로 확장
+d14e849 reasonway | 첫 커밋: 100판 시험판으로 DB 구축
+```
+
+## 2026-11-27 00:02:37 · List screenshot files with size and time
+
+```
+Get-ChildItem screenshots -File | ForEach-Object { "{0,10:N0}  {1}  {2}" -f $_.Length, $_.LastWriteTime.ToString("MM-dd HH:mm"), $_.Name }
+```
+
+결과:
+
+```
+0  11-26 22:57  .gitkeep
+```
+
+## 2026-11-27 00:02:45 · Search common folders for images saved in last 24 hours
+
+```
+$since = (Get-Date).AddHours(-24)
+$dirs = "$env:USERPROFILE\Pictures", "$env:USERPROFILE\OneDrive\Pictures", "$env:USERPROFILE\Desktop", "$env:USERPROFILE\OneDrive\Desktop", "$env:USERPROFILE\Downloads", "$env:USERPROFILE\Documents"
+foreach ($d in $dirs) { if (Test-Path $d) { Get-ChildItem $d -Recurse -File -Include *.png,*.jpg,*.jpeg -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt $since | ForEach-Object { "{0}  {1}" -f $_.LastWriteTime.ToString("MM-dd HH:mm"), $_.FullName } } }
+```
+
+결과:
+
+```
+{
+  "stdout": "",
+  "stderr": "",
+  "interrupted": false,
+  "isImage": false
+}
+```
+
+## 2026-11-27 00:05:17 · Check screenshots, GitHub CLI login, and git remote
+
+```
+Get-ChildItem screenshots -File | ForEach-Object Name; "--- gh:"; (Get-Command gh -ErrorAction SilentlyContinue).Source; if (Get-Command gh -ErrorAction SilentlyContinue) { gh auth status }; "--- remote:"; git remote -v; git status --short
+```
+
+결과:
+
+```
+.gitkeep
+--- gh:
+--- remote:
+ M logs/run-log.md
+```
+
+## 2026-11-27 00:07:25 · Register GitHub remote and show repo state
+
+```
+git remote -v; if (-not (git remote)) { git remote add origin https://github.com/reasonway/chess_db.git }; git remote -v; git log --oneline; git status --short
+```
+
+결과:
+
+```
+origin	https://github.com/reasonway/chess_db.git (fetch)
+origin	https://github.com/reasonway/chess_db.git (push)
+7f29b50 데이터 범위를 래피드·블리츠 전체 1,708판으로 확장
+d14e849 첫 커밋: 100판 시험판으로 DB 구축
+ M logs/run-log.md
+```
