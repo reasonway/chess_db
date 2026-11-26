@@ -727,3 +727,18 @@ origin	https://github.com/reasonway/chess_db.git (push)
 d14e849 첫 커밋: 100판 시험판으로 DB 구축
  M logs/run-log.md
 ```
+
+## 2026-11-27 00:09:14 · Verify local main matches GitHub
+
+```
+git fetch origin 2>$null; git status -sb | Select-Object -First 1; git log --oneline origin/main
+```
+
+결과:
+
+```
+## main...origin/main
+37bb508 run-log 갱신 (GitHub 연결 전)
+7f29b50 데이터 범위를 래피드·블리츠 전체 1,708판으로 확장
+d14e849 첫 커밋: 100판 시험판으로 DB 구축
+```

@@ -43,3 +43,10 @@
 - 해결 2: families는 Lichess 데이터를 그대로 두는 것이 원칙이라 '미분류' 행을 추가하지 않았다. 대신 `openings.family_id`를 NULL 허용으로 바꾸고, Undefined만 family_id를 NULL, family_match를 'none'으로 두었다. 2판은 지우지 않고 1,708판을 그대로 유지했다.
 - 확인: 행 수는 families 149, results 11, openings 620(auto 477, manual 142, none 1), games 1,708, repertoire 1이다. 정확도 NULL은 669판이다. 100판 때 연결한 오프닝 84개는 하나도 바뀌지 않았다. 03_check.sql에 "계열이 NULL인 오프닝과 판 수" 쿼리를 추가했고 결과는 Undefined 1개, 2판이었다.
 - 새로 이해한 것: NULL을 찾을 때는 `= NULL`이 아니라 `IS NULL`을 써야 한다. 또 나중에 games → openings → families를 INNER JOIN하면 계열이 NULL인 2판은 결과에서 빠진다. 계열별 질문(Q2)에서는 이 점을 생각해야 한다.
+
+## 2026-11-27 · GitHub 저장소 연결
+
+- 한 일: GitHub에 빈 저장소(reasonway/chess_db)를 만들고 지금까지 커밋 3개를 올렸다.
+- 결정: logs/run-log.md는 AI 사용 내역과 작업 과정을 보여 주는 자료라서 그대로 올리기로 했다(컴퓨터 경로가 보이는 것은 확인했다).
+- 막힌 점: Claude 쪽 터미널에서는 GitHub 로그인 창을 띄울 수 없어 push가 실패했다.
+- 해결: 앱의 터미널 탭에서 push를 실행하고 내가 브라우저로 직접 로그인했다.
