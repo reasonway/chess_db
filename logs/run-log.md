@@ -923,3 +923,18 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 +------------+----------+-------+------+-------+--------+-----------+
 exit: 0
 ```
+
+## 2026-11-27 09:55:07 · Check git status and recent commits
+
+```
+git status -sb; git log --oneline -n 3
+```
+
+결과:
+
+```
+## main...origin/main [ahead 1]
+3d2698d Q1: 백/흑, 시간 제한별 점수율
+85e7ee6 GitHub 연결 기록
+37bb508 run-log 갱신 (GitHub 연결 전)
+```
