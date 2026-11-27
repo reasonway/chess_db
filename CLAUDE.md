@@ -123,6 +123,6 @@ screenshots/          Workbench 실행 화면 캡처
 
 1. [x] MySQL 접속 설정 (login-path) — 2026-11-26 완료
 2. [x] `01_schema.sql` → `02_data.sql` → `03_check.sql` 실행, 기대값 확인 (families 149, results 11, openings 84, games 100, repertoire 1) — 2026-11-26 완료, 모두 일치
-3. [ ] 학생이 Workbench에서 `03_check.sql`을 직접 실행하고 캡처 (전체 1,708판 기준으로)
+3. [ ] 학생이 Workbench에서 `03_check.sql`을 직접 실행하고 캡처 (전체 1,708판 기준으로) — 2026-11-27 1~4번 캡처 완료(숫자 확인). **남은 것: 5번(계열 NULL) 캡처, Q1 캡처 다시 찍기**(1번 줄 오류 표시, SQL 본문이 안 보임)
 4. [x] git init, 첫 커밋, GitHub 연결 완료 — https://github.com/reasonway/chess_db (2026-11-27). push가 안 되면 학생이 터미널에서 직접 로그인해야 한다
 5. [x] 데이터 범위 결정 — 전체 1,708판 (2026-11-26), DB 재구축·기대값 확인 완료

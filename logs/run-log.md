@@ -953,3 +953,71 @@ warning: in the working copy of 'docs/process-log.md', LF will be replaced by CR
 2e065cb 교수님 요구사항 체크리스트 추가, 과정 기록 형식 변경
 ## main...origin/main [ahead 2]
 ```
+
+## 2026-11-27 10:02:54 · Commit website plan update
+
+```
+git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg5.txt"; git log --oneline -n 1; git status -sb
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+8610eff 진단 리포트 웹페이지 계획을 CLAUDE.md에 반영
+## main...origin/main [ahead 3]
+```
+
+## 2026-11-27 10:34:03 · List files in the screenshots folder
+
+```
+Get-ChildItem screenshots -File | ForEach-Object { "{0,10:N0}  {1}  {2}" -f $_.Length, $_.LastWriteTime.ToString("MM-dd HH:mm"), $_.Name }
+```
+
+결과:
+
+```
+0  11-26 22:57  .gitkeep
+    67,167  11-27 10:29  03_check_1.png
+    56,912  11-27 10:30  03_check_2.png
+    49,189  11-27 10:31  03_check_3.png
+    81,290  11-27 10:31  03_check_4.png
+    66,814  11-27 10:31  Q1_check.png
+```
+
+## 2026-11-27 10:34:22 · Inspect first bytes of Q1 and 03_check SQL files
+
+```
+$b = [IO.File]::ReadAllBytes("sql\q1_color_timeclass.sql")[0..11]; ($b | ForEach-Object { $_.ToString("X2") }) -join ' '; $b2 = [IO.File]::ReadAllBytes("sql\03_check.sql")[0..5]; ($b2 | ForEach-Object { $_.ToString("X2") }) -join ' '
+```
+
+결과:
+
+```
+2D 2D 20 51 31 20 28 EC B5 9C EC A2
+2D 2D 20 30 33 5F
+```
+
+## 2026-11-27 10:35:15 · Rename screenshot files to naming convention
+
+```
+Set-Location screenshots
+Rename-Item 03_check_1.png 20261127_check1_행수.png
+Rename-Item 03_check_3.png 20261127_check2_정확도NULL.png
+Rename-Item 03_check_2.png 20261127_check3_색별결과.png
+Rename-Item 03_check_4.png 20261127_check4_manual연결.png
+Rename-Item Q1_check.png 20261127_Q1_색시간별점수율.png
+Get-ChildItem -File | ForEach-Object Name
+```
+
+결과:
+
+```
+.gitkeep
+20261127_check1_행수.png
+20261127_check2_정확도NULL.png
+20261127_check3_색별결과.png
+20261127_check4_manual연결.png
+20261127_Q1_색시간별점수율.png
+```
