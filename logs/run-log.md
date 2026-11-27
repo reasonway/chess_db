@@ -938,3 +938,18 @@ git status -sb; git log --oneline -n 3
 85e7ee6 GitHub 연결 기록
 37bb508 run-log 갱신 (GitHub 연결 전)
 ```
+
+## 2026-11-27 09:56:37 · Commit checklist and process-log rewrite
+
+```
+git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg4.txt"; git log --oneline -n 1; git status -sb
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+2e065cb 교수님 요구사항 체크리스트 추가, 과정 기록 형식 변경
+## main...origin/main [ahead 2]
+```
