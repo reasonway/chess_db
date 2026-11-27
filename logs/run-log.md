@@ -1167,3 +1167,56 @@ exit: 0
 | white    | Pirc Defense         |    21 |
 +----------+----------------------+-------+
 ```
+
+## 2026-11-27 10:53:05 · Commit Q2 files and process log
+
+```
+git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg7.txt"; git log --oneline -n 1; git status -sb
+```
+
+결과:
+
+```
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/drafts/q2_v1.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/q2_family_top10.sql', LF will be replaced by CRLF the next time Git touches it
+9678451 Q2: 색별로 자주 둔 오프닝 계열 Top 10
+## main...origin/main [ahead 5]
+```
+
+## 2026-11-27 11:13:57 · Move Q1 and Q2 SQL into sql/analysis with git
+
+```
+New-Item -ItemType Directory -Force sql\analysis | Out-Null; git mv sql/q1_color_timeclass.sql sql/analysis/q1_color_timeclass.sql; git mv sql/q2_family_top10.sql sql/analysis/q2_family_top10.sql; git status --short; Get-ChildItem sql -Recurse -File | ForEach-Object { $_.FullName.Replace((Get-Location).Path + '\','') }
+```
+
+결과:
+
+```
+M logs/run-log.md
+R  sql/q1_color_timeclass.sql -> sql/analysis/q1_color_timeclass.sql
+R  sql/q2_family_top10.sql -> sql/analysis/q2_family_top10.sql
+?? "screenshots/20261127_Q2_JOIN\353\271\240\354\247\204\355\214\220.png"
+?? "screenshots/20261127_Q2_\353\260\261Top10.png"
+?? "screenshots/20261127_Q2_\355\235\221Top10.png"
+sql\01_schema.sql
+sql\02_data.sql
+sql\03_check.sql
+sql\analysis\q1_color_timeclass.sql
+sql\analysis\q2_family_top10.sql
+sql\drafts\q1_v1.sql
+sql\drafts\q2_v1.sql
+```
+
+## 2026-11-27 11:14:15 · Update moved SQL paths in process log
+
+```
+$p = "docs\process-log.md"; $t = [IO.File]::ReadAllText($p, [Text.UTF8Encoding]::new($false)); $t = $t.Replace('`sql/q1_color_timeclass.sql`', '`sql/analysis/q1_color_timeclass.sql`').Replace('`sql/q2_family_top10.sql`', '`sql/analysis/q2_family_top10.sql`'); [IO.File]::WriteAllText((Resolve-Path $p), $t, [Text.UTF8Encoding]::new($false)); Select-String -Path $p -Pattern "sql/(analysis/)?q[12]_" -Encoding utf8 | ForEach-Object { $_.LineNumber }
+```
+
+결과:
+
+```
+126
+161
+```

@@ -123,7 +123,7 @@
 - 한 일:
   - 첫 버전(`sql/drafts/q1_v1.sql`): games와 results를 INNER JOIN하고 `GROUP BY 색, time_class, outcome`으로 판 수를 셌다.
   - **막힌 점:** 실행은 됐지만 한 묶음(예: 흑·블리츠)이 승/무/패 3행으로 나뉘어서 점수율을 한 행에서 계산할 수 없었다.
-  - 최종(`sql/q1_color_timeclass.sql`): GROUP BY에서 outcome을 빼서 색 × 시간 제한마다 한 행이 되게 했다. 승·무·패는 `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`로 세고, 점수율은 승 1, 무 0.5, 패 0을 더해 판 수로 나눴다.
+  - 최종(`sql/analysis/q1_color_timeclass.sql`): GROUP BY에서 outcome을 빼서 색 × 시간 제한마다 한 행이 되게 했다. 승·무·패는 `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`로 세고, 점수율은 승 1, 무 0.5, 패 0을 더해 판 수로 나눴다.
   - 확인: 판 수 합계가 블리츠 1,168, 래피드 498로 레이팅 반영 판 수와 같았다. 래피드·백 (150 + 0.5×6) ÷ 248 = 61.7%처럼 손으로 계산한 값도 결과와 같았다.
   - 결과: 블리츠는 흑 49.9%, 백 51.5%로 거의 같다. 래피드는 흑 51.8%, 백 61.7%로 백이 약 10%p 높다.
 - AI 제안: SQL을 쓰기 전에 기준 세 가지를 물었다.
@@ -158,7 +158,7 @@
   - 먼저 계열별 판 수를 세어 보니 계열마다 색이 한쪽으로 쏠려 있었다(Italian Game 422판 중 백 315, Caro-Kann 59판은 전부 내가 백).
   - 첫 버전(`sql/drafts/q2_v1.sql`): games → openings → families를 INNER JOIN하고 `GROUP BY 색, 계열`, `ORDER BY 판 수 DESC LIMIT 10`으로 했다.
   - **막힌 점:** `LIMIT 10`이 색마다가 아니라 결과 전체에서 10행을 잘라서, 백 5개와 흑 5개가 섞여 나왔다.
-  - 최종(`sql/q2_family_top10.sql`): 색마다 쿼리를 나눠 `WHERE my_color = 'white'`(또는 'black')로 먼저 거른 뒤 `LIMIT 10`을 했다. results까지 4개 테이블을 붙여 Q1과 같은 CASE 방식으로 승·무·패와 점수율을 셌다. INNER JOIN에서 빠지는 판을 세는 확인 쿼리도 넣었다.
+  - 최종(`sql/analysis/q2_family_top10.sql`): 색마다 쿼리를 나눠 `WHERE my_color = 'white'`(또는 'black')로 먼저 거른 뒤 `LIMIT 10`을 했다. results까지 4개 테이블을 붙여 Q1과 같은 CASE 방식으로 승·무·패와 점수율을 셌다. INNER JOIN에서 빠지는 판을 세는 확인 쿼리도 넣었다.
   - 확인: 행마다 승 + 무 + 패 = 판 수였다. 백·Italian Game의 점수율 (196 + 0.5×7) ÷ 315 = 63.3%를 손으로 계산해 맞췄다. 10위 경계에 판 수가 같은 계열은 없었다. INNER JOIN에서 빠진 판은 2판(레이팅 반영 1,666판 중 계열이 있는 판 1,664판)으로 Undefined 판 수와 같았다.
   - 결과: 백은 Italian Game이 315판에 63.3%로 가장 많고 점수도 높다. 낮은 쪽은 French Defense 34.1%(44판), Pirc Defense 28.6%(21판)다. 흑은 Italian Game 61.7%(107판)가 높고, Four Knights Game 45.8%(95판), Ruy Lopez 40.2%(46판)가 낮다.
 - AI 제안: SQL을 쓰기 전에 세 가지를 물었다. 색은 **색별 Top 10**(추천) / 합쳐서 Top 10 / 합친 Top 10 + 색 칸, 기준은 **Q1과 같게**(추천), NULL은 **INNER JOIN + 빠진 판 확인**(추천) / LEFT JOIN으로 '(계열 없음)' 포함.

@@ -79,7 +79,7 @@
 - Q5 레퍼토리 계열이 실전에서 몇 판 나왔나, 0판 포함 (LEFT JOIN)
 - Q4(보조) 정확도 NULL과 평균 정확도 (COUNT(*) vs COUNT(컬럼), AVG)
 - Q6 약한 오프닝과 강한 오프닝 (판 수 기준 이상, 승률 순) → 진단 리포트의 강한·약한 Top 3와 공부 추천 카드의 근거. 정할 것: 기준 판 수, 계열 단위 vs 세부 오프닝 단위, 승률 정의(Q1처럼 점수율로 할지)
-- 진단 리포트에 쓰는 최종 SQL은 `sql/analysis/`에 둔다. Q1(`sql/q1_color_timeclass.sql`)을 옮길지는 학생에게 묻는다.
+- 질문별 최종 SQL은 `sql/analysis/`에 둔다(2026-11-27 Q1·Q2 옮김, 학생 결정). 첫 버전은 `sql/drafts/`.
 
 ### 데이터 범위
 - 래피드·블리츠, 일반 체스만 (불렛·변형 체스 제외)
@@ -94,7 +94,7 @@ data/        원본 (고치지 않는다)
 tools/       fetch_games.py: Chess.com API → data/games_all.json
              build_sql.py: data/ → sql/02_data.sql
 sql/         01_schema.sql → 02_data.sql → 03_check.sql 순서로 실행
-sql/analysis/  질문별 최종 SQL (진단 리포트의 숫자는 모두 여기서 나온다) — 아직 없음
+sql/analysis/  질문별 최종 SQL (진단 리포트의 숫자는 모두 여기서 나온다)
 sql/drafts/    고치기 전 SQL 보관
 docs/process-log.md   작업 과정 기록 (사람이 읽는 기록)
 logs/run-log.md       명령 실행 자동 기록 (hook이 씀)
