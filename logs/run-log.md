@@ -1021,3 +1021,149 @@ Get-ChildItem -File | ForEach-Object Name
 20261127_check4_manual연결.png
 20261127_Q1_색시간별점수율.png
 ```
+
+## 2026-11-27 10:35:28 · Commit renamed screenshots and CLAUDE.md note
+
+```
+Set-Location C:\Users\leeeu\Documents\chess-db; git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg6.txt"; git show --stat --format="%h %s" HEAD; git status -sb
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+d9fa3b2 Workbench 캡처 추가 (03_check 1~4번, Q1)
+
+ CLAUDE.md                                          |   2 +-
+ logs/run-log.md                                    |  68 +++++++++++++++++++++
+ ...63\204\354\240\220\354\210\230\354\234\250.png" | Bin 0 -> 66814 bytes
+ .../20261127_check1_\355\226\211\354\210\230.png"  | Bin 0 -> 67167 bytes
+ ...2_\354\240\225\355\231\225\353\217\204NULL.png" | Bin 0 -> 49189 bytes
+ ...03\211\353\263\204\352\262\260\352\263\274.png" | Bin 0 -> 56912 bytes
+ ...1127_check4_manual\354\227\260\352\262\260.png" | Bin 0 -> 81290 bytes
+ 7 files changed, 69 insertions(+), 1 deletion(-)
+## main...origin/main [ahead 4]
+```
+
+## 2026-11-27 10:51:15 · Preview most-played families with color split
+
+```
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --table -e "USE chess_project; SELECT f.family_name, COUNT(*) AS games, SUM(g.my_color='white') AS as_white, SUM(g.my_color='black') AS as_black FROM games g JOIN openings o ON g.opening_id=o.opening_id JOIN families f ON o.family_id=f.family_id WHERE g.rated=1 GROUP BY f.family_name ORDER BY games DESC LIMIT 12; SELECT COUNT(DISTINCT o.family_id) AS families_played FROM games g JOIN openings o ON g.opening_id=o.opening_id WHERE g.rated=1;"
+```
+
+결과:
+
+```
++----------------------+-------+----------+----------+
+| family_name          | games | as_white | as_black |
++----------------------+-------+----------+----------+
+| Italian Game         |   422 |      315 |      107 |
+| King's Pawn Opening  |   153 |       76 |       77 |
+| Scandinavian Defense |   109 |       99 |       10 |
+| Four Knights Game    |    99 |        4 |       95 |
+| Indian Defense       |    65 |        2 |       63 |
+| Sicilian Defense     |    64 |       56 |        8 |
+| Queen's Pawn Game    |    63 |        0 |       63 |
+| Caro-Kann Defense    |    59 |       59 |        0 |
+| French Defense       |    59 |       44 |       15 |
+| Philidor Defense     |    57 |       56 |        1 |
+| Petrov's Defense     |    49 |       31 |       18 |
+| Scotch Game          |    48 |        1 |       47 |
++----------------------+-------+----------+----------+
++-----------------+
+| families_played |
++-----------------+
+|              55 |
++-----------------+
+```
+
+## 2026-11-27 10:52:12 · Run Q2 first draft query
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\drafts\q2_v1.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++----------+----------------------+-------+
+| my_color | family_name          | games |
++----------+----------------------+-------+
+| white    | Italian Game         |   315 |
+| black    | Italian Game         |   107 |
+| white    | Scandinavian Defense |    99 |
+| black    | Four Knights Game    |    95 |
+| black    | King's Pawn Opening  |    77 |
+| white    | King's Pawn Opening  |    76 |
+| black    | Indian Defense       |    63 |
+| black    | Queen's Pawn Game    |    63 |
+| white    | Caro-Kann Defense    |    59 |
+| white    | Philidor Defense     |    56 |
++----------+----------------------+-------+
+exit: 0
+```
+
+## 2026-11-27 10:52:34 · Run final Q2 queries
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\q2_family_top10.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++----------------------+-------+------+-------+--------+-----------+
+| family_name          | games | wins | draws | losses | score_pct |
++----------------------+-------+------+-------+--------+-----------+
+| Italian Game         |   315 |  196 |     7 |    112 |      63.3 |
+| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |
+| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |
+| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |
+| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |
+| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |
+| French Defense       |    44 |   14 |     2 |     28 |      34.1 |
+| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |
+| Modern Defense       |    24 |   13 |     2 |      9 |      58.3 |
+| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |
++----------------------+-------+------+-------+--------+-----------+
++----------------------+-------+------+-------+--------+-----------+
+| family_name          | games | wins | draws | losses | score_pct |
++----------------------+-------+------+-------+--------+-----------+
+| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |
+| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |
+| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |
+| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |
+| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |
+| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |
+| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |
+| Bishop's Opening     |    37 |   16 |     0 |     21 |      43.2 |
+| Vienna Game          |    24 |   11 |     1 |     12 |      47.9 |
+| Center Game Accepted |    21 |   11 |     1 |      9 |      54.8 |
++----------------------+-------+------+-------+--------+-----------+
++-------------+-------------+-----------------+
+| rated_games | with_family | dropped_by_join |
++-------------+-------------+-----------------+
+|        1666 |        1664 |               2 |
++-------------+-------------+-----------------+
+exit: 0
+```
+
+## 2026-11-27 10:52:42 · Check for ties around 10th place per color
+
+```
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --table -e "USE chess_project; SELECT g.my_color, f.family_name, COUNT(*) AS games FROM games g JOIN openings o ON g.opening_id=o.opening_id JOIN families f ON o.family_id=f.family_id WHERE g.rated=1 GROUP BY g.my_color, f.family_name HAVING COUNT(*) BETWEEN 18 AND 24 ORDER BY g.my_color, games DESC;"
+```
+
+결과:
+
+```
++----------+----------------------+-------+
+| my_color | family_name          | games |
++----------+----------------------+-------+
+| black    | Vienna Game          |    24 |
+| black    | Center Game Accepted |    21 |
+| black    | Petrov's Defense     |    18 |
+| white    | Modern Defense       |    24 |
+| white    | Pirc Defense         |    21 |
++----------+----------------------+-------+
+```
