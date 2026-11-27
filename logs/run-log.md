@@ -1220,3 +1220,131 @@ $p = "docs\process-log.md"; $t = [IO.File]::ReadAllText($p, [Text.UTF8Encoding]:
 126
 161
 ```
+
+## 2026-11-27 11:14:26 · Commit move, then preview black replies to 1.e4
+
+```
+git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg8.txt"; git log --oneline -n 1
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --table -e "USE chess_project; SELECT g.first_moves, COUNT(*) AS games FROM games g WHERE g.rated=1 AND g.my_color='black' AND g.first_moves LIKE '1.e4%' GROUP BY g.first_moves ORDER BY games DESC; SELECT COUNT(*) AS black_rated, SUM(first_moves LIKE '1.e4 %') AS vs_e4_with_reply, SUM(first_moves = '1.e4') AS e4_no_reply, SUM(first_moves IS NULL) AS no_moves FROM games WHERE rated=1 AND my_color='black';"
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+b9352cb Q1·Q2 최종 SQL을 sql/analysis/로 이동, Q2 캡처 추가
++-------------+-------+
+| first_moves | games |
++-------------+-------+
+| 1.e4 e5     |   511 |
+| 1.e4 d5     |    14 |
+| 1.e4 e6     |    13 |
+| 1.e4 c5     |     6 |
++-------------+-------+
++-------------+------------------+-------------+----------+
+| black_rated | vs_e4_with_reply | e4_no_reply | no_moves |
++-------------+------------------+-------------+----------+
+|         831 |              544 |           0 |        0 |
++-------------+------------------+-------------+----------+
+```
+
+## 2026-11-27 11:15:35 · Preview families after 1.e4 e5 and Sicilian by first moves
+
+```
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --table -e "USE chess_project; SELECT f.family_name, COUNT(*) AS games FROM games g JOIN openings o ON g.opening_id=o.opening_id JOIN families f ON o.family_id=f.family_id WHERE g.rated=1 AND g.my_color='black' AND g.first_moves='1.e4 e5' GROUP BY f.family_name ORDER BY games DESC; SELECT g.first_moves, COUNT(*) AS games FROM games g JOIN openings o ON g.opening_id=o.opening_id JOIN families f ON o.family_id=f.family_id WHERE g.rated=1 AND g.my_color='black' AND f.family_name='Sicilian Defense' GROUP BY g.first_moves;"
+```
+
+결과:
+
+```
++------------------------+-------+
+| family_name            | games |
++------------------------+-------+
+| Italian Game           |   107 |
+| Four Knights Game      |    95 |
+| King's Pawn Opening    |    76 |
+| Scotch Game            |    47 |
+| Ruy Lopez              |    46 |
+| Bishop's Opening       |    37 |
+| Vienna Game            |    24 |
+| Center Game Accepted   |    21 |
+| Petrov's Defense       |    17 |
+| Ponziani Opening       |    14 |
+| King's Gambit Declined |     9 |
+| Danish Gambit Declined |     5 |
+| Three Knights Opening  |     4 |
+| Danish Gambit          |     4 |
+| King's Gambit          |     2 |
+| Pirc Defense           |     2 |
+| King's Gambit Accepted |     1 |
++------------------------+-------+
++-------------+-------+
+| first_moves | games |
++-------------+-------+
+| 1.e4 c5     |     5 |
+| 1.e4 e6     |     3 |
++-------------+-------+
+```
+
+## 2026-11-27 11:15:56 · Run final Q3 queries
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\q3_black_vs_e4.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++-------------+-------+------+-------+--------+-----------+
+| first_moves | games | wins | draws | losses | score_pct |
++-------------+-------+------+-------+--------+-----------+
+| 1.e4 e5     |   511 |  248 |    27 |    236 |      51.2 |
+| 1.e4 d5     |    14 |    7 |     1 |      6 |      53.6 |
+| 1.e4 e6     |    13 |    4 |     1 |      8 |      34.6 |
+| 1.e4 c5     |     6 |    2 |     0 |      4 |      33.3 |
++-------------+-------+------+-------+--------+-----------+
++------------------------+-------+------+-------+--------+-----------+
+| family_name            | games | wins | draws | losses | score_pct |
++------------------------+-------+------+-------+--------+-----------+
+| Italian Game           |   107 |   63 |     6 |     38 |      61.7 |
+| Four Knights Game      |    95 |   41 |     5 |     49 |      45.8 |
+| King's Pawn Opening    |    76 |   41 |     3 |     32 |      55.9 |
+| Scotch Game            |    47 |   21 |     8 |     18 |      53.2 |
+| Ruy Lopez              |    46 |   18 |     1 |     27 |      40.2 |
+| Bishop's Opening       |    37 |   16 |     0 |     21 |      43.2 |
+| Vienna Game            |    24 |   11 |     1 |     12 |      47.9 |
+| Center Game Accepted   |    21 |   11 |     1 |      9 |      54.8 |
+| Petrov's Defense       |    17 |    6 |     0 |     11 |      35.3 |
+| Ponziani Opening       |    14 |    9 |     1 |      4 |      67.9 |
+| King's Gambit Declined |     9 |    4 |     0 |      5 |      44.4 |
+| Danish Gambit Declined |     5 |    1 |     0 |      4 |      20.0 |
+| Danish Gambit          |     4 |    2 |     1 |      1 |      62.5 |
+| Three Knights Opening  |     4 |    2 |     0 |      2 |      50.0 |
+| King's Gambit          |     2 |    1 |     0 |      1 |      50.0 |
+| Pirc Defense           |     2 |    0 |     0 |      2 |       0.0 |
+| King's Gambit Accepted |     1 |    1 |     0 |      0 |     100.0 |
++------------------------+-------+------+-------+--------+-----------+
++-------------------+
+| black_vs_e4_games |
++-------------------+
+|               544 |
++-------------------+
+exit: 0
+```
+
+## 2026-11-27 11:16:03 · Show end of process log before appending
+
+```
+Get-Content docs\process-log.md -Tail 5 -Encoding utf8
+```
+
+결과:
+
+```
+- 최종 결정과 이유:
+  - 색별 Top 10: 색을 합치면 내가 고른 오프닝과 상대가 고른 오프닝이 섞인다. 진단 리포트의 백·흑 선택과도 맞다.
+  - Q1과 같은 점수율, rated만: 질문끼리 숫자를 비교할 수 있다.
+  - INNER JOIN: 계열이 NULL인 판은 2판이라 Top 10 순위에는 영향이 없다. 대신 몇 판이 빠졌는지 확인 쿼리로 보여 준다.
+- 새로 이해한 것: LIMIT은 GROUP BY로 묶인 뒤 결과 전체에 한 번만 걸린다. 묶음(색)마다 몇 개씩 자르려면 WHERE로 먼저 나눠야 한다. 또 INNER JOIN은 짝이 없는 행(family_id가 NULL)을 조용히 빼기 때문에, 빠진 행 수를 따로 세어 봐야 알 수 있다.
+```
