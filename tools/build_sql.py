@@ -137,9 +137,15 @@ for g in games:
                                  q(g[8]), q(g[9]), q(g[10]), str(opening_id[g[12]])]) + ")")
 out.append(",\n".join(rows) + ";\n")
 
-out.append("-- 5) repertoire : 내가 공부 중인 오프닝 계열. 직접 추가해서 쓴다.")
+out.append("-- 5) repertoire : 내가 공부 중인 오프닝 계열 (2026-12-04 학생이 정한 3개, 계열 단위)")
+REPERTOIRE = [  # (색, 계열 이름, 메모) - 세부 라인(에반스 갬빗 등)은 메모로만 남기고 분석은 계열 단위로 한다
+    ("white", "Italian Game", "에반스 갬빗 포함"),
+    ("black", "Sicilian Defense", "엑셀드래곤, 안티 시실리안 대응 포함"),
+    ("black", "Nimzo-Indian Defense", "1.d4 상대"),
+]
 out.append("INSERT INTO repertoire (repertoire_id, family_id, my_side, note) VALUES")
-out.append(f"(1, {family_id['Sicilian Defense']}, 'black', '엑셀드래곤 공부 중');")
+out.append(",\n".join(f"({i + 1}, {family_id[fam]}, {q(side)}, {q(note)})"
+                      for i, (side, fam, note) in enumerate(REPERTOIRE)) + ";")
 
 (ROOT / "sql/02_data.sql").write_text("\n".join(out) + "\n", encoding="utf-8")
 print("games:", len(games), "openings:", len(opening_rows),

@@ -1564,3 +1564,154 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 +----------+-------------+-------+--------+-----------+
 exit: 0
 ```
+
+## 2026-12-04 09:53:43 · Commit Q4/Q6 and count commits not yet on GitHub
+
+```
+git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg10.txt"; git log --oneline -n 1; git fetch origin 2>&1 | Out-Null; git rev-list --count origin/main..main; git log --oneline origin/main..main
+```
+
+결과:
+
+```
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q4_accuracy_null.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q6_weak_strong.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/drafts/q4_v1.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/drafts/q6_v1.sql', LF will be replaced by CRLF the next time Git touches it
+15e7117 Q4 정확도 NULL과 평균, Q6 약한·강한 오프닝과 공부 추천
+8
+15e7117 Q4 정확도 NULL과 평균, Q6 약한·강한 오프닝과 공부 추천
+78d4297 Q3: 흑으로 1.e4를 만났을 때 쓴 방어
+b9352cb Q1·Q2 최종 SQL을 sql/analysis/로 이동, Q2 캡처 추가
+9678451 Q2: 색별로 자주 둔 오프닝 계열 Top 10
+d9fa3b2 Workbench 캡처 추가 (03_check 1~4번, Q1)
+8610eff 진단 리포트 웹페이지 계획을 CLAUDE.md에 반영
+2e065cb 교수님 요구사항 체크리스트 추가, 과정 기록 형식 변경
+3d2698d Q1: 백/흑, 시간 제한별 점수율
+```
+
+## 2026-12-04 09:53:47 · List existing screenshots
+
+```
+Get-ChildItem C:\Users\leeeu\Documents\chess-db\screenshots -File -Filter *.png | ForEach-Object Name
+```
+
+결과:
+
+```
+20261127_check1_행수.png
+20261127_check2_정확도NULL.png
+20261127_check3_색별결과.png
+20261127_check4_manual연결.png
+20261127_Q1_색시간별점수율.png
+20261127_Q2_JOIN빠진판.png
+20261127_Q2_백Top10.png
+20261127_Q2_흑Top10.png
+```
+
+## 2026-12-04 09:59:07 · Regenerate data SQL, rebuild DB, verify repertoire rows
+
+```
+python tools/build_sql.py; "build exit: $LASTEXITCODE"; git diff --stat sql/02_data.sql
+$m = '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4'
+foreach ($f in '01_schema','02_data') { cmd /c "$m < sql\$f.sql"; "[$f] exit: $LASTEXITCODE"; if ($LASTEXITCODE -ne 0) { break } }
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table -e "USE chess_project; SELECT 'families' t, COUNT(*) n FROM families UNION ALL SELECT 'results', COUNT(*) FROM results UNION ALL SELECT 'openings', COUNT(*) FROM openings UNION ALL SELECT 'games', COUNT(*) FROM games UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire; SELECT rp.*, f.family_name FROM repertoire rp JOIN families f ON rp.family_id=f.family_id;"
+```
+
+결과:
+
+```
+games: 1708 openings: 620 auto: 477 manual: 142 none: 1
+build exit: 0
+ sql/02_data.sql | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+[01_schema] exit: 0
+[02_data] exit: 0
++------------+------+
+| t          | n    |
++------------+------+
+| families   |  149 |
+| results    |   11 |
+| openings   |  620 |
+| games      | 1708 |
+| repertoire |    3 |
++------------+------+
++---------------+-----------+---------+----------------------------------------------------+----------------------+
+| repertoire_id | family_id | my_side | note                                               | family_name          |
++---------------+-----------+---------+----------------------------------------------------+----------------------+
+|             1 |        62 | white   | 에반스 갬빗 포함                                   | Italian Game         |
+|             2 |       128 | black   | 엑셀드래곤, 안티 시실리안 대응 포함                | Sicilian Defense     |
+|             3 |        90 | black   | 1.d4 상대                                          | Nimzo-Indian Defense |
++---------------+-----------+---------+----------------------------------------------------+----------------------+
+```
+
+## 2026-12-04 09:59:20 · Run Q5 INNER JOIN draft
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\drafts\q5_v1_inner.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++---------+----------------------+-------+------+-------+--------+-----------+
+| my_side | family_name          | games | wins | draws | losses | score_pct |
++---------+----------------------+-------+------+-------+--------+-----------+
+| white   | Italian Game         |   315 |  196 |     7 |    112 |      63.3 |
+| black   | Sicilian Defense     |     8 |    3 |     0 |      5 |      37.5 |
+| black   | Nimzo-Indian Defense |    13 |    7 |     0 |      6 |      53.8 |
++---------+----------------------+-------+------+-------+--------+-----------+
+exit: 0
+```
+
+## 2026-12-04 09:59:45 · Run final Q5 and comparison queries
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\q5_repertoire.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+| repertoire_id | my_side | family_name          | note                                               | games | wins | draws | losses | score_pct |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+|             1 | white   | Italian Game         | 에반스 갬빗 포함                                   |   315 |  196 |     7 |    112 |      63.3 |
+|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                |     8 |    3 |     0 |      5 |      37.5 |
+|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                          |    13 |    7 |     0 |      6 |      53.8 |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
++---------------+---------+----------------------+--------------+--------------+-----------+
+| repertoire_id | my_side | family_name          | a_inner_join | b_left_where | c_left_on |
++---------------+---------+----------------------+--------------+--------------+-----------+
+|             1 | white   | Italian Game         |          315 |          315 |       315 |
+|             2 | black   | Sicilian Defense     |            8 |            8 |         8 |
+|             3 | black   | Nimzo-Indian Defense |           13 |           13 |        13 |
++---------------+---------+----------------------+--------------+--------------+-----------+
+exit: 0
+```
+
+## 2026-12-04 10:00:04 · Re-run final Q5 and count families never played
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\q5_repertoire.sql'; "exit: $LASTEXITCODE"
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --table -e "USE chess_project; SELECT COUNT(*) AS families_total, SUM(n=0) AS never_played_rated FROM (SELECT f.family_id, COUNT(g.game_id) n FROM families f LEFT JOIN openings o ON o.family_id=f.family_id LEFT JOIN games g ON g.opening_id=o.opening_id AND g.rated=1 GROUP BY f.family_id) t;"
+```
+
+결과:
+
+```
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+| repertoire_id | my_side | family_name          | note                                               | games | wins | draws | losses | score_pct |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+|             1 | white   | Italian Game         | 에반스 갬빗 포함                                   |   315 |  196 |     7 |    112 |      63.3 |
+|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                |     8 |    3 |     0 |      5 |      37.5 |
+|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                          |    13 |    7 |     0 |      6 |      53.8 |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+exit: 0
++----------------+--------------------+
+| families_total | never_played_rated |
++----------------+--------------------+
+|            149 |                 94 |
++----------------+--------------------+
+```

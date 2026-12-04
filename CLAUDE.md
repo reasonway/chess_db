@@ -67,7 +67,7 @@
 | openings | Chess.com 세부 오프닝, family_id로 계열에 연결 | 620행. family_match: auto/manual/none. family_id는 NULL 가능('Undefined' 1개만 NULL). 연결 규칙: 첫 수가 아니라 Chess.com 이름 기준 |
 | results | Chess.com 결과 코드 → win/draw/loss | 11행 |
 | games | 대국 1판 | 1,708행. result_code, opening_id 참조. my_accuracy는 NULL 가능(669판) |
-| repertoire | 학생이 공부 중인 계열 (직접 작성) | 지금은 흑 시실리안(엑셀드래곤) 1행만. 더 필요한지 학생에게 물어볼 것 |
+| repertoire | 학생이 공부 중인 계열 (직접 작성, `build_sql.py`의 REPERTOIRE) | 3행 (2026-12-04): 백 Italian Game(에반스 갬빗 포함), 흑 Sicilian Defense(엑셀드래곤, 안티 시실리안 대응 포함), 흑 Nimzo-Indian Defense(1.d4 상대). 계열 단위만 분석하고 세부 라인은 향후 계획 |
 
 입력 순서: families, results → openings → games → repertoire (순서가 틀리면 Error 1452).
 상대(opponents) 테이블은 만들지 않기로 했다. 상대가 거의 겹치지 않기 때문이다(1,947판에 1,859명).

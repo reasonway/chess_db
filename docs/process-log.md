@@ -235,7 +235,21 @@
   - 해석 주의: 계열 이름에는 상대가 고른 오프닝이 섞인다. 백 Pirc는 상대가 흑으로 Pirc를 뒀을 때고, 흑 Ruy Lopez는 1.e4 e5 뒤에 상대가 백으로 Ruy Lopez를 뒀을 때다. 그래서 공부 추천은 "이 오프닝을 둔다"가 아니라 "상대의 이 오프닝에 대한 대응을 공부한다"로 써야 한다.
 - 새로 이해한 것: `WHERE`는 묶기 전에 한 판씩 거르고, `HAVING`은 GROUP BY로 묶은 뒤 묶음의 집계값(`COUNT(*)` 등)으로 거른다. 또 "많이 진 것"과 "자주 지는 것"은 다르다. 개수는 판 수에 비례하므로, 비교할 때는 비율(점수율)을 써야 한다.
 
-## Q5 · 대기 중 (2026-12-04)
+## 2026-12-04 · Q5 레퍼토리 계열의 실전 등장
 
-- 레퍼토리 목록을 내가 따로 알려 주기로 했다. 그 전까지 Q5는 진행하지 않는다.
-- 참고(Q3에서 발견): 시실리안은 첫 응수 c5로 세면 흑 6판, 계열 이름으로 세면 흑 8판이다.
+- 한 일:
+  - repertoire 테이블 구조는 그대로 두고 행을 1개에서 3개로 바꿨다. (백, Italian Game, '에반스 갬빗 포함'), (흑, Sicilian Defense, '엑셀드래곤, 안티 시실리안 대응 포함'), (흑, Nimzo-Indian Defense, '1.d4 상대')
+  - `tools/build_sql.py`의 REPERTOIRE 목록을 고쳐 `02_data.sql`을 다시 만들고, 01 → 02를 다시 실행했다. 02_data.sql은 repertoire 부분만 바뀌었다. 행 수는 repertoire만 1 → 3이고, 03_check.sql 기대값도 고쳤다.
+  - 첫 버전(`sql/drafts/q5_v1_inner.sql`): repertoire → families → openings → games → results를 INNER JOIN했다. 색은 `g.my_color = rp.my_side`로 맞췄다.
+  - 최종(`sql/analysis/q5_repertoire.sql`): openings부터 LEFT JOIN으로 바꿨다. games 쪽 조건(rated, 색)은 WHERE가 아니라 ON에 두고, 판 수는 `COUNT(g.game_id)`로 셌다. 0판일 때 0으로 나누지 않도록 `NULLIF(COUNT(g.game_id), 0)`을 썼다.
+  - 결과: 백 Italian Game 315판(196승 7무 112패, 63.3%), 흑 Sicilian Defense 8판(3승 0무 5패, 37.5%), 흑 Nimzo-Indian Defense 13판(7승 0무 6패, 53.8%).
+  - **INNER와 LEFT 비교:** 세 계열 모두 실전에 나와서 INNER JOIN과 LEFT JOIN 결과가 같았다. LEFT JOIN에서 조건을 WHERE에 둔 경우까지 세 가지로 세어 봐도 315 / 8 / 13판으로 모두 같았다. 이 비교 쿼리는 서브쿼리가 들어가 복잡하고 차이도 보여 주지 못해서 최종 파일에서는 뺐다.
+  - 참고: families 149개 중 94개 계열은 레이팅 반영 판에서 한 번도 나오지 않았다. families를 기준으로 LEFT JOIN하면 이 94개가 0판으로 남는다.
+- AI 제안: 없음 (레퍼토리 목록, 계열 단위, LEFT JOIN, 색 맞추기, 기준은 내가 먼저 정해서 알려 줬다). 다만 AI는 실제로 실행해 본 뒤, 0판인 레퍼토리가 없어서 INNER와 LEFT의 차이가 결과에 나타나지 않는다고 알렸다.
+- 내 판단·수정: 없음
+- 최종 결정과 이유:
+  - "세부 라인(에반스 갬빗, 투나이트 어택)까지 세려면 테이블에 칸을 추가해야 해서, 기한을 고려해 계열 단위로 단순화했다. 세부 라인 분석은 향후 계획"
+  - 색(my_side)을 맞춘다: 흑 레퍼토리인 시실리안을 내가 백으로 상대한 판(56판)까지 세면 "내 레퍼토리가 몇 번 나왔나"라는 질문과 맞지 않는다.
+  - 기준은 Q1~Q3와 같게(rated만, 점수율).
+  - 세는 기준 주의: 계열은 Chess.com 이름 기준이라 흑 Sicilian 8판 중 3판은 1...e6으로 시작했다(Q3에서 첫 응수 c5로 세면 6판).
+- 새로 이해한 것: LEFT JOIN을 해도 오른쪽 테이블 조건을 WHERE에 두면, 짝이 없어 NULL로 채워진 행이 그 조건에서 빠져서 INNER JOIN과 같아진다. 그래서 오른쪽 조건은 ON에 둔다. 0판인 묶음은 LEFT JOIN 결과에 NULL로 채운 1행이 남기 때문에 `COUNT(*)`는 1을 세고, `COUNT(컬럼)`은 0을 센다. 또 LEFT JOIN과 INNER JOIN의 차이는 짝이 없는 행이 있을 때만 결과에 나타난다.
