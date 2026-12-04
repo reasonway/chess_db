@@ -7,8 +7,15 @@
 USE chess_project;
 
 -- 1) 주 표: 내 첫 응수별 결과
+--    share_pct (2026-12-04 추가): 진단 리포트의 "1...e5 비율"을 페이지에서 계산하지 않고 SQL에서 내려고 더했다.
+--    분모는 괄호 안 SELECT(서브쿼리)로 센 '흑으로 1.e4를 만난 판 전체'다 (3)의 확인 쿼리와 같은 조건).
 SELECT g.first_moves,                                                -- '1.e4 e5' 같은 첫 수 한 쌍
        COUNT(*) AS games,                                            -- 판 수
+       ROUND(100 * COUNT(*) / (SELECT COUNT(*)
+                                 FROM games g2
+                                WHERE g2.rated = 1
+                                  AND g2.my_color = 'black'
+                                  AND g2.first_moves LIKE '1.e4 %'), 1) AS share_pct,  -- 이 응수의 비율(%)
        SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,
        SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,
        SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,

@@ -39,10 +39,11 @@
 - **숫자 규칙:** 화면의 모든 숫자는 `sql/analysis/`의 SQL을 MySQL에서 실행한 결과로만 만든다. JavaScript로 다시 계산하지 않는다(합계·비율·정렬도 SQL에서 끝낸다). 선택 버튼은 미리 계산해 둔 결과 중 무엇을 보여 줄지만 고른다.
 - **공개:** 서버 없이 GitHub Pages로 공개한다. 공개(Pages 켜기)는 학생이 직접 하거나, 그때 다시 확인을 받고 한다.
 - **하지 않는 것:** 다른 아이디 입력 (향후 계획으로만 보고서에 적는다)
-- 아직 정하지 않은 것 (그 단계에서 학생에게 묻는다):
-  - SQL 결과를 페이지로 옮기는 방법(결과 파일 형식)
-  - 페이지 폴더 위치(`docs/`는 지금 process-log가 쓰고 있다)
-  - 저장소가 Public인지 (무료 GitHub Pages는 Public 저장소가 필요하다)
+- 결정됨 (2026-12-04 학생):
+  - 결과 파일: `tools/export_results.py`가 `sql/analysis/*.sql`을 실행해 `docs/data/results.js`(`window.RESULTS`)로 저장한다. 더블클릭해도 열리게 JSON이 아니라 .js. **SQL을 고치면 스크립트를 다시 실행한다.**
+  - 페이지: `docs/index.html`, GitHub Pages는 `docs/` 폴더로 연다. 선택 버튼은 백·흑만(시간 제한 버튼 없음).
+  - 미리보기: `.claude/launch.json`의 `report`(python http.server로 docs/를 띄움). 앱 미리보기 창은 파일을 직접 열면 results.js를 못 읽는다.
+- 아직 정하지 않은 것: 저장소가 Public인지 (무료 GitHub Pages는 Public 저장소가 필요하다)
 
 ## 학생에 대해 (작업 방식에 반영할 것)
 

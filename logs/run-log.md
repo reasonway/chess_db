@@ -1715,3 +1715,299 @@ exit: 0
 |            149 |                 94 |
 +----------------+--------------------+
 ```
+
+## 2026-12-04 10:00:30 · Commit Q5 and count unpushed commits
+
+```
+git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg11.txt"; git log --oneline -n 1; git fetch origin 2>&1 | Out-Null; "unpushed: " + (git rev-list --count origin/main..main)
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/03_check.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/build_sql.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q5_repertoire.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/drafts/q5_v1_inner.sql', LF will be replaced by CRLF the next time Git touches it
+551fe98 Q5: 레퍼토리 계열의 실전 등장 (repertoire 3행)
+unpushed: 9
+```
+
+## 2026-12-04 10:33:41 · Check mysql XML output format for multiple result sets
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --xml < sql\analysis\q4_accuracy_null.sql' | Select-Object -First 30
+```
+
+결과:
+
+```
+<?xml version="1.0"?>
+
+<resultset statement="SELECT COUNT(*)                        AS all_games,      -- 모든 행을 센다 (NULL 상관없음)
+       COUNT(g.my_accuracy)            AS with_accuracy,  -- my_accuracy가 NULL이 아닌 행만 센다
+       COUNT(*) - COUNT(g.my_accuracy) AS accuracy_null   -- 둘의 차이 = NULL인 판
+FROM games g
+WHERE g.rated = 1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="all_games">1666</field>
+	<field name="with_accuracy">1013</field>
+	<field name="accuracy_null">653</field>
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="SELECT g.time_class,
+       r.outcome,
+       COUNT(*)                                     AS games,           -- 그 묶음의 전체 판
+       COUNT(g.my_accuracy)                         AS with_accuracy,   -- 그중 정확도가 있는 판
+       ROUND(100 * COUNT(g.my_accuracy) / COUNT(*), 1) AS analyzed_pct, -- 분석을 돌린 비율(%)
+       ROUND(AVG(g.my_accuracy), 1)                 AS avg_accuracy,    -- AVG: NULL은 빼고 평균 (분모 = COUNT(my_accuracy))
+       ROUND(SUM(g.my_accuracy) / COUNT(*), 1)      AS wrong_avg_if_null_is_0  -- 비교용: 분모에 NULL 판까지 넣으면 (틀린 평균)
+FROM games g
+INNER JOIN results r ON g.result_code = r.result_code
+WHERE g.rated = 1
+GROUP BY g.time_class, r.outcome
+ORDER BY g.time_class, r.outcome" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="time_class">blitz</field>
+	<field name="outcome">draw</field>
+```
+
+## 2026-12-04 10:34:13 · Run new summary SQL and updated Q3
+
+```
+foreach ($f in 'q0_data_summary','q3_black_vs_e4') { cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\$f.sql"; "[$f] exit: $LASTEXITCODE" }
+```
+
+결과:
+
+```
++-----------+-------------+-------------+-------------+------------+------------+
+| all_games | blitz_games | rapid_games | rated_games | first_day  | last_day   |
++-----------+-------------+-------------+-------------+------------+------------+
+|      1708 |        1173 |         535 |        1666 | 2026-03-08 | 2026-11-26 |
++-----------+-------------+-------------+-------------+------------+------------+
++-------------+
+| table_count |
++-------------+
+|           5 |
++-------------+
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| openings   |       620 |
+| results    |        11 |
+| games      |      1708 |
+| repertoire |         3 |
++------------+-----------+
+[q0_data_summary] exit: 0
++-------------+-------+-----------+------+-------+--------+-----------+
+| first_moves | games | share_pct | wins | draws | losses | score_pct |
++-------------+-------+-----------+------+-------+--------+-----------+
+| 1.e4 e5     |   511 |      93.9 |  248 |    27 |    236 |      51.2 |
+| 1.e4 d5     |    14 |       2.6 |    7 |     1 |      6 |      53.6 |
+| 1.e4 e6     |    13 |       2.4 |    4 |     1 |      8 |      34.6 |
+| 1.e4 c5     |     6 |       1.1 |    2 |     0 |      4 |      33.3 |
++-------------+-------+-----------+------+-------+--------+-----------+
++------------------------+-------+------+-------+--------+-----------+
+| family_name            | games | wins | draws | losses | score_pct |
++------------------------+-------+------+-------+--------+-----------+
+| Italian Game           |   107 |   63 |     6 |     38 |      61.7 |
+| Four Knights Game      |    95 |   41 |     5 |     49 |      45.8 |
+| King's Pawn Opening    |    76 |   41 |     3 |     32 |      55.9 |
+| Scotch Game            |    47 |   21 |     8 |     18 |      53.2 |
+| Ruy Lopez              |    46 |   18 |     1 |     27 |      40.2 |
+| Bishop's Opening       |    37 |   16 |     0 |     21 |      43.2 |
+| Vienna Game            |    24 |   11 |     1 |     12 |      47.9 |
+| Center Game Accepted   |    21 |   11 |     1 |      9 |      54.8 |
+| Petrov's Defense       |    17 |    6 |     0 |     11 |      35.3 |
+| Ponziani Opening       |    14 |    9 |     1 |      4 |      67.9 |
+| King's Gambit Declined |     9 |    4 |     0 |      5 |      44.4 |
+| Danish Gambit Declined |     5 |    1 |     0 |      4 |      20.0 |
+| Danish Gambit          |     4 |    2 |     1 |      1 |      62.5 |
+| Three Knights Opening  |     4 |    2 |     0 |      2 |      50.0 |
+| King's Gambit          |     2 |    1 |     0 |      1 |      50.0 |
+| Pirc Defense           |     2 |    0 |     0 |      2 |       0.0 |
+| King's Gambit Accepted |     1 |    1 |     0 |      0 |     100.0 |
++------------------------+-------+------+-------+--------+-----------+
++-------------------+
+| black_vs_e4_games |
++-------------------+
+|               544 |
++-------------------+
+[q3_black_vs_e4] exit: 0
+```
+
+## 2026-12-04 10:34:41 · Run export script and summarize generated results file
+
+```
+python tools/export_results.py; "exit: $LASTEXITCODE"; python -c "import re,json;t=open('docs/data/results.js',encoding='utf-8').read();d=json.loads(t[t.index('=')+1:].rstrip().rstrip(';'));[print(k,v['file'],[ (len(x['columns']),len(x['rows'])) for x in v['tables']]) for k,v in d.items()];print(d['q6']['tables'][4]);print(d['q4']['tables'][1]['rows'][1])"
+```
+
+결과:
+
+```
+q0_data_summary.sql: 결과 표 3개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 3개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 6개
+저장: docs\data\results.js
+exit: 0
+q0 sql/analysis/q0_data_summary.sql [(6, 1), (1, 1), (2, 5)]
+q1 sql/analysis/q1_color_timeclass.sql [(7, 4)]
+q2 sql/analysis/q2_family_top10.sql [(6, 10), (6, 10), (3, 1)]
+q3 sql/analysis/q3_black_vs_e4.sql [(7, 4), (6, 17), (1, 1)]
+q4 sql/analysis/q4_accuracy_null.sql [(3, 1), (7, 6)]
+q5 sql/analysis/q5_repertoire.sql [(9, 3)]
+q6 sql/analysis/q6_weak_strong.sql [(4, 3), (4, 3), (4, 3), (4, 3), (5, 1), (5, 1)]
+{'columns': ['my_color', 'family_name', 'games', 'losses', 'score_pct'], 'rows': [['white', 'Pirc Defense', '21', '15', '28.6']]}
+['blitz', 'loss', '549', '175', '31.9', '64.7', '20.6']
+```
+
+## 2026-12-04 10:38:11 · Run every analysis SQL file in MySQL and save the tables to a scratch file
+
+```
+$out = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\verify.txt"; Remove-Item $out -ErrorAction SilentlyContinue; foreach ($f in Get-ChildItem C:\Users\leeeu\Documents\chess-db\sql\analysis\*.sql | Sort-Object Name) { cmd /c "echo ===== $($f.Name) >> `"$out`" & `"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < `"$($f.FullName)`" >> `"$out`" 2>&1" }; (Get-Item $out).Length
+```
+
+결과:
+
+```
+10357
+```
+
+## 2026-12-04 10:38:25 · Count characters in each analysis SQL file
+
+```
+Get-ChildItem C:\Users\leeeu\Documents\chess-db\sql\analysis\*.sql | Sort-Object Name | ForEach-Object { "$($_.Name) len=" + ([IO.File]::ReadAllText($_.FullName, [Text.Encoding]::UTF8)).Length }
+```
+
+결과:
+
+```
+q0_data_summary.sql len=1162
+q1_color_timeclass.sql len=1543
+q2_family_top10.sql len=3071
+q3_black_vs_e4.sql len=2878
+q4_accuracy_null.sql len=1435
+q5_repertoire.sql len=2460
+q6_weak_strong.sql len=5026
+```
+
+## 2026-12-04 10:38:41 · Re-run the export script and show the top of the results file
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py; Get-Content docs\data\results.js -TotalCount 4 -Encoding UTF8
+```
+
+결과:
+
+```
+q0_data_summary.sql: 결과 표 3개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 3개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 6개
+저장: docs\data\results.js
+// 자동 생성 파일: tools/export_results.py 가 sql/analysis/ 의 SQL을 MySQL에서 실행한 결과다.
+// 직접 고치지 말 것. SQL을 고쳤으면 스크립트를 다시 실행한다.
+window.RESULTS_GENERATED = "2026-12-04 10:38";   // 생성 시각 (페이지 아래쪽에 표시)
+window.RESULTS = {
+```
+
+## 2026-12-04 10:38:49 · Show the last entry of the process log
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $c = Get-Content docs\process-log.md -Encoding UTF8; $c.Count; $c[-40..-1]
+```
+
+결과:
+
+```
+255
+  - **막힌 점:** 많이 둔 계열일수록 진 판도 많아서, 점수율이 가장 높은 백 Italian Game(315판, 112패, 63.3%)이 약한 1위가 됐다. 강한 1위도 Italian Game이라 같은 계열이 양쪽에 나왔다. 흑도 Italian Game(38패, 61.7%)이 약한 2위였다.
+  - 최종(`sql/analysis/q6_weak_strong.sql`): 약한 쪽도 점수율 순으로 바꿨다. 색별로 약한 Top 3, 강한 Top 3, 공부 추천 숫자(약한 1위)를 구했다. 20판 기준은 `HAVING COUNT(*) >= 20`으로 걸렀다.
+  - 확인: 약한 Top 3와 강한 Top 3에 겹치는 계열이 없다. 흑 강한 3위의 동률(Indian Defense 63판, Center Game Accepted 21판 모두 54.8%)은 판 수가 많은 Indian Defense가 먼저 왔다. Pirc는 6승 0무 21판 → 6 ÷ 21 = 28.6%로 손으로 맞췄다.
+  - 결과:
+    - 백 약한: Pirc 28.6%(21판, 15패), French 34.1%(44판, 28패), Caro-Kann 44.9%(59판, 32패)
+    - 백 강한: Italian 63.3%(315판), Modern 58.3%(24판), Scandinavian 56.6%(99판)
+    - 흑 약한: Ruy Lopez 40.2%(46판, 27패), Bishop's Opening 43.2%(37판, 21패), Four Knights 45.8%(95판, 49패)
+    - 흑 강한: Italian 61.7%(107판), King's Pawn 55.2%(77판), Indian 54.8%(63판)
+    - 공부 추천(약한 1위): 백 = Pirc Defense(21판 중 15패, 28.6%), 흑 = Ruy Lopez(46판 중 27패, 40.2%)
+- AI 제안: 진 판 수 순으로 하면 Italian이 약한 1위이자 강한 1위가 된다는 걸 표로 보여 줬다. 그리고 약한 기준을 **B: 점수율 50% 미만 중 진 판 수 순**(추천) / C: 점수율 낮은 순 / A: 진 판 수 순 그대로 중에서 고르게 했다. 최소 판 수는 **20판**(추천) / 30판 / 10판, 동률은 **판 수 많은 쪽 먼저**(추천) / 이름순 중에서 고르게 했다.
+- 내 판단·수정:
+  - 처음 내가 정한 기준(진 판 수 순)을 바꿨다.
+  - AI가 추천한 B를 고르지 않고 **C: 점수율 낮은 순**을 골랐다.
+  - 최소 판 수와 동률 규칙은 추천대로 20판, 판 수 많은 쪽 먼저로 했다.
+- 최종 결정과 이유:
+  - 약한 기준을 진 판 수에서 점수율로 바꿨다: 진 판 수는 판 수에 비례해서, 많이 둔 계열이 약한 쪽으로 올라온다.
+  - B 대신 C를 고른 이유 (이유 보충 필요).
+  - 20판: 양쪽 색 모두 10개 계열이 남아 Q2 Top 10과 범위가 비슷하다. 20판이면 한 판이 점수율을 최대 5%p 움직인다.
+  - 동률은 판 수 많은 쪽 먼저: 판 수가 많을수록 믿을 만한 점수율이다.
+  - 해석 주의: 계열 이름에는 상대가 고른 오프닝이 섞인다. 백 Pirc는 상대가 흑으로 Pirc를 뒀을 때고, 흑 Ruy Lopez는 1.e4 e5 뒤에 상대가 백으로 Ruy Lopez를 뒀을 때다. 그래서 공부 추천은 "이 오프닝을 둔다"가 아니라 "상대의 이 오프닝에 대한 대응을 공부한다"로 써야 한다.
+- 새로 이해한 것: `WHERE`는 묶기 전에 한 판씩 거르고, `HAVING`은 GROUP BY로 묶은 뒤 묶음의 집계값(`COUNT(*)` 등)으로 거른다. 또 "많이 진 것"과 "자주 지는 것"은 다르다. 개수는 판 수에 비례하므로, 비교할 때는 비율(점수율)을 써야 한다.
+
+## 2026-12-04 · Q5 레퍼토리 계열의 실전 등장
+
+- 한 일:
+  - repertoire 테이블 구조는 그대로 두고 행을 1개에서 3개로 바꿨다. (백, Italian Game, '에반스 갬빗 포함'), (흑, Sicilian Defense, '엑셀드래곤, 안티 시실리안 대응 포함'), (흑, Nimzo-Indian Defense, '1.d4 상대')
+  - `tools/build_sql.py`의 REPERTOIRE 목록을 고쳐 `02_data.sql`을 다시 만들고, 01 → 02를 다시 실행했다. 02_data.sql은 repertoire 부분만 바뀌었다. 행 수는 repertoire만 1 → 3이고, 03_check.sql 기대값도 고쳤다.
+  - 첫 버전(`sql/drafts/q5_v1_inner.sql`): repertoire → families → openings → games → results를 INNER JOIN했다. 색은 `g.my_color = rp.my_side`로 맞췄다.
+  - 최종(`sql/analysis/q5_repertoire.sql`): openings부터 LEFT JOIN으로 바꿨다. games 쪽 조건(rated, 색)은 WHERE가 아니라 ON에 두고, 판 수는 `COUNT(g.game_id)`로 셌다. 0판일 때 0으로 나누지 않도록 `NULLIF(COUNT(g.game_id), 0)`을 썼다.
+  - 결과: 백 Italian Game 315판(196승 7무 112패, 63.3%), 흑 Sicilian Defense 8판(3승 0무 5패, 37.5%), 흑 Nimzo-Indian Defense 13판(7승 0무 6패, 53.8%).
+  - **INNER와 LEFT 비교:** 세 계열 모두 실전에 나와서 INNER JOIN과 LEFT JOIN 결과가 같았다. LEFT JOIN에서 조건을 WHERE에 둔 경우까지 세 가지로 세어 봐도 315 / 8 / 13판으로 모두 같았다. 이 비교 쿼리는 서브쿼리가 들어가 복잡하고 차이도 보여 주지 못해서 최종 파일에서는 뺐다.
+  - 참고: families 149개 중 94개 계열은 레이팅 반영 판에서 한 번도 나오지 않았다. families를 기준으로 LEFT JOIN하면 이 94개가 0판으로 남는다.
+- AI 제안: 없음 (레퍼토리 목록, 계열 단위, LEFT JOIN, 색 맞추기, 기준은 내가 먼저 정해서 알려 줬다). 다만 AI는 실제로 실행해 본 뒤, 0판인 레퍼토리가 없어서 INNER와 LEFT의 차이가 결과에 나타나지 않는다고 알렸다.
+- 내 판단·수정: 없음
+- 최종 결정과 이유:
+  - "세부 라인(에반스 갬빗, 투나이트 어택)까지 세려면 테이블에 칸을 추가해야 해서, 기한을 고려해 계열 단위로 단순화했다. 세부 라인 분석은 향후 계획"
+  - 색(my_side)을 맞춘다: 흑 레퍼토리인 시실리안을 내가 백으로 상대한 판(56판)까지 세면 "내 레퍼토리가 몇 번 나왔나"라는 질문과 맞지 않는다.
+  - 기준은 Q1~Q3와 같게(rated만, 점수율).
+  - 세는 기준 주의: 계열은 Chess.com 이름 기준이라 흑 Sicilian 8판 중 3판은 1...e6으로 시작했다(Q3에서 첫 응수 c5로 세면 6판).
+- 새로 이해한 것: LEFT JOIN을 해도 오른쪽 테이블 조건을 WHERE에 두면, 짝이 없어 NULL로 채워진 행이 그 조건에서 빠져서 INNER JOIN과 같아진다. 그래서 오른쪽 조건은 ON에 둔다. 0판인 묶음은 LEFT JOIN 결과에 NULL로 채운 1행이 남기 때문에 `COUNT(*)`는 1을 세고, `COUNT(컬럼)`은 0을 센다. 또 LEFT JOIN과 INNER JOIN의 차이는 짝이 없는 행이 있을 때만 결과에 나타난다.
+```
+
+## 2026-12-04 10:39:07 · Append the web page entry to the process log
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $entry = @'
+
+## 2026-12-04 · 진단 리포트 웹페이지
+
+- 한 일:
+  - `tools/export_results.py`를 만들었다. `sql/analysis/`의 SQL 파일을 이름 순서대로 `mysql --login-path=chess --xml`로 실행하고, 결과 표(칸 이름 + 행)와 SQL 원문을 `docs/data/results.js`에 `window.RESULTS = {...}` 형태로 저장한다. 값은 MySQL이 출력한 글자 그대로 두고 NULL은 null로 둔다.
+  - `docs/index.html`을 만들었다. 순서: 한 줄 결론 → 공부 추천(백 Pirc, 흑 Ruy Lopez) → 레퍼토리 경고(Q5 표 + Q3 첫 응수 비율) → 강한·약한 Top 3(Q6) → 근거(Q1, Q4, Q2) → 데이터와 방법. 선택 버튼은 백·흑만 넣었고, 카드마다 "SQL 보기"에서 그 SQL 파일 원문을 그대로 펼친다. 디자인은 book-cover-project/next의 글꼴·색·카드 스타일을 참고했다.
+  - 페이지에 필요한데 SQL 결과에 없던 숫자는 SQL을 고치거나 새로 만들어서 냈다.
+    - Q3 주 표에 `share_pct`(응수별 비율) 칸을 더했다. 분모는 서브쿼리로 센 "흑으로 1.e4를 만난 판"(544판)이다. 1...e5 = 93.9%, 1...c5 = 1.1%.
+    - `sql/analysis/q0_data_summary.sql`을 새로 만들었다. 전체 1,708판(블리츠 1,173, 래피드 535), 레이팅 반영 1,666판, 기간 2026-03-08 ~ 2026-11-26, 테이블 5개, 테이블별 행 수.
+  - 확인: 같은 SQL 파일을 MySQL에서 `--table`로 따로 실행해, 화면의 숫자와 하나씩 비교했다. 흑 화면과 백 화면 모두 같았다. "SQL 보기"에 나오는 글자 수도 파일과 같았다(예: q6 5,026자).
+    - 브라우저 확인은 `python -m http.server`로 `docs/`를 띄워서 했다(`.claude/launch.json`). Claude 앱의 미리보기 창은 파일을 직접 열면 옆의 `data/results.js`를 읽지 못해서다. 일반 브라우저에서 더블클릭으로 여는 것과 GitHub Pages에서는 서버 없이 읽힌다.
+- AI 제안:
+  - 결론 문장의 "94%"를 SQL 결과 그대로 "93.9%"로 썼다. 페이지에서 반올림하면 JavaScript로 숫자를 바꾸는 것이 되기 때문이다.
+  - 비율과 데이터 요약 숫자를 페이지에서 계산하지 않도록 Q3에 share_pct를 더하고 Q0 SQL을 새로 만들었다.
+  - Q4 데이터 한계 문장의 "61%, 32%"도 SQL 결과 그대로 61.1%, 31.9%로 넣었다.
+  - 결과 파일 맨 위에 생성 시각(`window.RESULTS_GENERATED`)을 넣어 페이지 아래쪽에 보여 준다.
+- 내 판단·수정: (학생 확인 필요) — 위 AI 제안을 그대로 둘지 아직 정하지 않았다.
+- 최종 결정과 이유 (내가 정함):
+  - 화면의 모든 숫자는 `sql/analysis/`의 SQL 결과로만 만들고, JavaScript는 보여 주기만 한다.
+  - 결과 파일은 JSON이 아니라 `.js`로 한다: 책 표지 프로젝트처럼 더블클릭해도 열리게.
+  - 위치는 `docs/index.html`, GitHub Pages는 `docs/` 폴더로 연다. Pages 공개는 내가 직접 한다.
+  - 시간 제한 버튼은 넣지 않고 백·흑만. 다른 아이디 입력은 넣지 않는다(향후 계획).
+- 새로 이해한 것: 숫자를 SQL에서 끝내려면 비율의 분모도 SQL 안에 있어야 한다. 그래서 `COUNT(*)`를 분자로, 같은 조건의 전체 판 수를 서브쿼리로 분모에 넣었다. 또 SQL 파일 하나가 결과 표를 여러 개 내면, 페이지는 "몇 번째 표의 어느 행·어느 칸"을 골라 보여 주기만 하면 된다.
+'@; Add-Content docs\process-log.md -Value $entry -Encoding UTF8; (Get-Content docs\process-log.md -Encoding UTF8).Count
+```
+
+결과:
+
+```
+278
+```
