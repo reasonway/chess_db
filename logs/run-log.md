@@ -2011,3 +2011,23 @@ cd C:\Users\leeeu\Documents\chess-db; $entry = @'
 ```
 278
 ```
+
+## 2026-12-04 10:39:27 · Commit the report page and count unpushed commits
+
+```
+cd C:\Users\leeeu\Documents\chess-db; git add CLAUDE.md docs/index.html docs/data/results.js docs/process-log.md tools/export_results.py sql/analysis/q0_data_summary.sql sql/analysis/q3_black_vs_e4.sql .claude/launch.json logs/run-log.md; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg12.txt"; git status --short; git log --oneline -1; git rev-list --count origin/main..main
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q3_black_vs_e4.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.claude/launch.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q0_data_summary.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/export_results.py', LF will be replaced by CRLF the next time Git touches it
+61811ee 진단 리포트 웹페이지 (docs/index.html)
+10
+```
