@@ -1348,3 +1348,219 @@ Get-Content docs\process-log.md -Tail 5 -Encoding utf8
   - INNER JOIN: 계열이 NULL인 판은 2판이라 Top 10 순위에는 영향이 없다. 대신 몇 판이 빠졌는지 확인 쿼리로 보여 준다.
 - 새로 이해한 것: LIMIT은 GROUP BY로 묶인 뒤 결과 전체에 한 번만 걸린다. 묶음(색)마다 몇 개씩 자르려면 WHERE로 먼저 나눠야 한다. 또 INNER JOIN은 짝이 없는 행(family_id가 NULL)을 조용히 빼기 때문에, 빠진 행 수를 따로 세어 봐야 알 수 있다.
 ```
+
+## 2026-11-27 11:16:25 · Commit Q3 files and process log
+
+```
+git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg9.txt"; git log --oneline -n 1; git status -sb
+```
+
+결과:
+
+```
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q3_black_vs_e4.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/drafts/q3_v1.sql', LF will be replaced by CRLF the next time Git touches it
+78d4297 Q3: 흑으로 1.e4를 만났을 때 쓴 방어
+## main...origin/main [ahead 7]
+```
+
+## 2026-12-04 09:48:37 · Check push state against GitHub
+
+```
+git fetch origin 2>&1 | Out-Null; git status -sb | Select-Object -First 3; git log --oneline -n 3
+```
+
+결과:
+
+```
+## main...origin/main [ahead 7]
+ M logs/run-log.md
+78d4297 Q3: 흑으로 1.e4를 만났을 때 쓴 방어
+b9352cb Q1·Q2 최종 SQL을 sql/analysis/로 이동, Q2 캡처 추가
+9678451 Q2: 색별로 자주 둔 오프닝 계열 Top 10
+```
+
+## 2026-12-04 09:49:44 · Run Q4 first draft
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\drafts\q4_v1.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++------------+---------+--------------+
+| time_class | outcome | avg_accuracy |
++------------+---------+--------------+
+| blitz      | draw    |         69.6 |
+| blitz      | loss    |         64.7 |
+| blitz      | win     |         77.2 |
+| rapid      | draw    |         74.9 |
+| rapid      | loss    |         66.1 |
+| rapid      | win     |         80.1 |
++------------+---------+--------------+
+exit: 0
+```
+
+## 2026-12-04 09:49:59 · Run final Q4 queries
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\q4_accuracy_null.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++-----------+---------------+---------------+
+| all_games | with_accuracy | accuracy_null |
++-----------+---------------+---------------+
+|      1666 |          1013 |           653 |
++-----------+---------------+---------------+
++------------+---------+-------+---------------+--------------+--------------+------------------------+
+| time_class | outcome | games | with_accuracy | analyzed_pct | avg_accuracy | wrong_avg_if_null_is_0 |
++------------+---------+-------+---------------+--------------+--------------+------------------------+
+| blitz      | draw    |    53 |            16 |         30.2 |         69.6 |                   21.0 |
+| blitz      | loss    |   549 |           175 |         31.9 |         64.7 |                   20.6 |
+| blitz      | win     |   566 |           346 |         61.1 |         77.2 |                   47.2 |
+| rapid      | draw    |    19 |            18 |         94.7 |         74.9 |                   70.9 |
+| rapid      | loss    |   206 |           194 |         94.2 |         66.1 |                   62.3 |
+| rapid      | win     |   273 |           264 |         96.7 |         80.1 |                   77.4 |
++------------+---------+-------+---------------+--------------+--------------+------------------------+
+exit: 0
+```
+
+## 2026-12-04 09:50:10 · Show distribution of games per family by color
+
+```
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --table -e "USE chess_project; WITH fc AS (SELECT g.my_color, f.family_name, COUNT(*) AS games FROM games g JOIN openings o ON g.opening_id=o.opening_id JOIN families f ON o.family_id=f.family_id WHERE g.rated=1 GROUP BY g.my_color, f.family_name) SELECT my_color, COUNT(*) AS families, SUM(games>=10) AS ge10, SUM(games>=15) AS ge15, SUM(games>=20) AS ge20, SUM(games>=30) AS ge30, SUM(games>=50) AS ge50, SUM(games) AS total_games, SUM(CASE WHEN games>=20 THEN games ELSE 0 END) AS games_in_ge20 FROM fc GROUP BY my_color;"
+```
+
+결과:
+
+```
++----------+----------+------+------+------+------+------+-------------+---------------+
+| my_color | families | ge10 | ge15 | ge20 | ge30 | ge50 | total_games | games_in_ge20 |
++----------+----------+------+------+------+------+------+-------------+---------------+
+| black    |       52 |   22 |   14 |   10 |    8 |    5 |         829 |           580 |
+| white    |       21 |   12 |   10 |   10 |    8 |    6 |         835 |           781 |
++----------+----------+------+------+------+------+------+-------------+---------------+
+```
+
+## 2026-12-04 09:50:19 · Preview families with 10+ games, losses and score
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\q6_preview.sql"'
+```
+
+결과:
+
+```
++----------+-------------------------+-------+--------+-----------+
+| my_color | family_name             | games | losses | score_pct |
++----------+-------------------------+-------+--------+-----------+
+| black    | Four Knights Game       |    95 |     49 |      45.8 |
+| black    | Italian Game            |   107 |     38 |      61.7 |
+| black    | King's Pawn Opening     |    77 |     33 |      55.2 |
+| black    | Queen's Pawn Game       |    63 |     31 |      48.4 |
+| black    | Indian Defense          |    63 |     28 |      54.8 |
+| black    | Ruy Lopez               |    46 |     27 |      40.2 |
+| black    | Bishop's Opening        |    37 |     21 |      43.2 |
+| black    | Scotch Game             |    47 |     18 |      53.2 |
+| black    | Vienna Game             |    24 |     12 |      47.9 |
+| black    | Petrov's Defense        |    18 |     11 |      38.9 |
+| black    | London System           |    15 |     10 |      33.3 |
+| black    | Center Game Accepted    |    21 |      9 |      54.8 |
+| black    | Van't Kruijs Opening    |    12 |      7 |      41.7 |
+| black    | French Defense          |    15 |      7 |      50.0 |
+| black    | Queen's Gambit Declined |    15 |      6 |      56.7 |
+| black    | Nimzo-Indian Defense    |    13 |      6 |      53.8 |
+| black    | Nimzo-Larsen Attack     |    11 |      5 |      50.0 |
+| black    | Scandinavian Defense    |    10 |      5 |      45.0 |
+| black    | English Opening         |    10 |      5 |      50.0 |
+| black    | Ponziani Opening        |    14 |      4 |      67.9 |
+| black    | Hungarian Opening       |    11 |      3 |      72.7 |
+| black    | Réti Opening            |    11 |      3 |      63.6 |
+| white    | Italian Game            |   315 |    112 |      63.3 |
+| white    | Scandinavian Defense    |    99 |     38 |      56.6 |
+| white    | King's Pawn Opening     |    76 |     36 |      50.7 |
+| white    | Caro-Kann Defense       |    59 |     32 |      44.9 |
+| white    | French Defense          |    44 |     28 |      34.1 |
+| white    | Philidor Defense        |    56 |     28 |      50.0 |
+| white    | Sicilian Defense        |    56 |     25 |      53.6 |
+| white    | Petrov's Defense        |    31 |     17 |      45.2 |
+| white    | Pirc Defense            |    21 |     15 |      28.6 |
+| white    | Modern Defense          |    24 |      9 |      58.3 |
+| white    | Owen Defense            |    12 |      7 |      37.5 |
+| white    | Nimzowitsch Defense     |    14 |      4 |      67.9 |
++----------+-------------------------+-------+--------+-----------+
+```
+
+## 2026-12-04 09:52:29 · Run Q6 first draft with original criterion
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\drafts\q6_v1.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++----------------------+-------+--------+-----------+
+| family_name          | games | losses | score_pct |
++----------------------+-------+--------+-----------+
+| Italian Game         |   315 |    112 |      63.3 |
+| Scandinavian Defense |    99 |     38 |      56.6 |
+| King's Pawn Opening  |    76 |     36 |      50.7 |
++----------------------+-------+--------+-----------+
+exit: 0
+```
+
+## 2026-12-04 09:53:01 · Run final Q6 queries
+
+```
+cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\q6_weak_strong.sql'; "exit: $LASTEXITCODE"
+```
+
+결과:
+
+```
++-------------------+-------+--------+-----------+
+| family_name       | games | losses | score_pct |
++-------------------+-------+--------+-----------+
+| Pirc Defense      |    21 |     15 |      28.6 |
+| French Defense    |    44 |     28 |      34.1 |
+| Caro-Kann Defense |    59 |     32 |      44.9 |
++-------------------+-------+--------+-----------+
++----------------------+-------+--------+-----------+
+| family_name          | games | losses | score_pct |
++----------------------+-------+--------+-----------+
+| Italian Game         |   315 |    112 |      63.3 |
+| Modern Defense       |    24 |      9 |      58.3 |
+| Scandinavian Defense |    99 |     38 |      56.6 |
++----------------------+-------+--------+-----------+
++-------------------+-------+--------+-----------+
+| family_name       | games | losses | score_pct |
++-------------------+-------+--------+-----------+
+| Ruy Lopez         |    46 |     27 |      40.2 |
+| Bishop's Opening  |    37 |     21 |      43.2 |
+| Four Knights Game |    95 |     49 |      45.8 |
++-------------------+-------+--------+-----------+
++---------------------+-------+--------+-----------+
+| family_name         | games | losses | score_pct |
++---------------------+-------+--------+-----------+
+| Italian Game        |   107 |     38 |      61.7 |
+| King's Pawn Opening |    77 |     33 |      55.2 |
+| Indian Defense      |    63 |     28 |      54.8 |
++---------------------+-------+--------+-----------+
++----------+--------------+-------+--------+-----------+
+| my_color | family_name  | games | losses | score_pct |
++----------+--------------+-------+--------+-----------+
+| white    | Pirc Defense |    21 |     15 |      28.6 |
++----------+--------------+-------+--------+-----------+
++----------+-------------+-------+--------+-----------+
+| my_color | family_name | games | losses | score_pct |
++----------+-------------+-------+--------+-----------+
+| black    | Ruy Lopez   |    46 |     27 |      40.2 |
++----------+-------------+-------+--------+-----------+
+exit: 0
+```
