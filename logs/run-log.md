@@ -2263,3 +2263,35 @@ cd C:\Users\leeeu\Documents\chess-db; $entry = @'
 ```
 310
 ```
+
+## 2026-12-04 10:59:02 · Commit the report changes and count unpushed commits
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $p = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg14.txt"; $msg = @'
+진단 리포트: 수정 1~5와 대시보드 요소 추가
+
+- Q4 ORDER BY를 승 -> 무 -> 패로 (CASE로 순서 번호)
+- 결론에 백 한 줄 (Q5 Italian 315판, 63.3%)
+- repertoire 이탈리안 메모 변경 -> build_sql.py, DB 재구축
+- 데이터와 방법에 테이블 연결 그림, 판 수에 천 단위 쉼표(표시만)
+- q0: 최근 레이팅, 전체 승·무·패 / q2: 승·무·패 비율, 평균 대비 ±점, 색별 평균
+- 맨 위 요약 카드, Q2 막대, Q6 초록·빨강 카드 (ChessStalker 요소 참고)
+- export 다시 실행, MySQL 결과와 83행 모두 일치 확인
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+'@; [IO.File]::WriteAllText($p, $msg, (New-Object Text.UTF8Encoding $false)); git add CLAUDE.md docs/index.html docs/data/results.js docs/process-log.md sql/analysis/q0_data_summary.sql sql/analysis/q2_family_top10.sql sql/analysis/q4_accuracy_null.sql sql/02_data.sql tools/build_sql.py logs/run-log.md; git commit -q -F $p; git status --short; git log --oneline -1; git rev-list --count origin/main..main
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q0_data_summary.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q2_family_top10.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q4_accuracy_null.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/build_sql.py', LF will be replaced by CRLF the next time Git touches it
+3cbfb18 진단 리포트: 수정 1~5와 대시보드 요소 추가
+12
+```
