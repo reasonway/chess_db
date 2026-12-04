@@ -43,6 +43,7 @@
   - 결과 파일: `tools/export_results.py`가 `sql/analysis/*.sql`을 실행해 `docs/data/results.js`(`window.RESULTS`)로 저장한다. 더블클릭해도 열리게 JSON이 아니라 .js. **SQL을 고치면 스크립트를 다시 실행한다.**
   - 페이지: `docs/index.html`, GitHub Pages는 `docs/` 폴더로 연다. 선택 버튼은 백·흑만(시간 제한 버튼 없음).
   - 미리보기: `.claude/launch.json`의 `report`(python http.server로 docs/를 띄움). 앱 미리보기 창은 파일을 직접 열면 results.js를 못 읽는다.
+- 2026-12-04 추가: 맨 위 요약 카드(q0 4·5번 표), Q2 승·무·패 막대와 평균 대비 ±점(q2 win_pct·draw_pct·loss_pct·vs_avg, 4번 표 = 색별 평균), Q6 초록·빨강 카드, 테이블 연결 그림. 참고한 사이트: ChessStalker(chessstalker.com)의 계열별 표와 강점·약점 카드 — 요소만 참고, 보고서 레퍼런스에 넣는다.
 - 아직 정하지 않은 것: 저장소가 Public인지 (무료 GitHub Pages는 Public 저장소가 필요하다)
 
 ## 학생에 대해 (작업 방식에 반영할 것)
@@ -68,7 +69,7 @@
 | openings | Chess.com 세부 오프닝, family_id로 계열에 연결 | 620행. family_match: auto/manual/none. family_id는 NULL 가능('Undefined' 1개만 NULL). 연결 규칙: 첫 수가 아니라 Chess.com 이름 기준 |
 | results | Chess.com 결과 코드 → win/draw/loss | 11행 |
 | games | 대국 1판 | 1,708행. result_code, opening_id 참조. my_accuracy는 NULL 가능(669판) |
-| repertoire | 학생이 공부 중인 계열 (직접 작성, `build_sql.py`의 REPERTOIRE) | 3행 (2026-12-04): 백 Italian Game(에반스 갬빗 포함), 흑 Sicilian Defense(엑셀드래곤, 안티 시실리안 대응 포함), 흑 Nimzo-Indian Defense(1.d4 상대). 계열 단위만 분석하고 세부 라인은 향후 계획 |
+| repertoire | 학생이 공부 중인 계열 (직접 작성, `build_sql.py`의 REPERTOIRE) | 3행 (2026-12-04): 백 Italian Game(메모 2026-12-04 변경: 에반스 갬빗, 폴레리오 디펜스 위주로 공부), 흑 Sicilian Defense(엑셀드래곤, 안티 시실리안 대응 포함), 흑 Nimzo-Indian Defense(1.d4 상대). 계열 단위만 분석하고 세부 라인은 향후 계획 |
 
 입력 순서: families, results → openings → games → repertoire (순서가 틀리면 Error 1452).
 상대(opponents) 테이블은 만들지 않기로 했다. 상대가 거의 겹치지 않기 때문이다(1,947판에 1,859명).

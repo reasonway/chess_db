@@ -1,10 +1,10 @@
 // 자동 생성 파일: tools/export_results.py 가 sql/analysis/ 의 SQL을 MySQL에서 실행한 결과다.
 // 직접 고치지 말 것. SQL을 고쳤으면 스크립트를 다시 실행한다.
-window.RESULTS_GENERATED = "2026-12-04 10:38";   // 생성 시각 (페이지 아래쪽에 표시)
+window.RESULTS_GENERATED = "2026-12-04 10:57";   // 생성 시각 (페이지 아래쪽에 표시)
 window.RESULTS = {
  "q0": {
   "file": "sql/analysis/q0_data_summary.sql",
-  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 만들었다.\nUSE chess_project;\n\n-- 1) 대국 수와 기간: 전체, 블리츠, 래피드, 레이팅 반영, 첫 판과 마지막 판 (한국 시간)\nSELECT COUNT(*)                                              AS all_games,\n       SUM(CASE WHEN time_class = 'blitz' THEN 1 ELSE 0 END) AS blitz_games,\n       SUM(CASE WHEN time_class = 'rapid' THEN 1 ELSE 0 END) AS rapid_games,\n       SUM(CASE WHEN rated = 1 THEN 1 ELSE 0 END)            AS rated_games,\n       DATE(MIN(played_at))                                  AS first_day,\n       DATE(MAX(played_at))                                  AS last_day\nFROM games;\n\n-- 2) 테이블 수: 이 DB(chess_project)에 있는 테이블 개수 (information_schema는 MySQL이 DB 정보를 담아 두는 곳)\nSELECT COUNT(*) AS table_count\nFROM information_schema.tables\nWHERE table_schema = 'chess_project';\n\n-- 3) 테이블별 행 수 (03_check.sql 1번과 같은 쿼리)\nSELECT 'families' AS table_name, COUNT(*) AS row_count FROM families\nUNION ALL SELECT 'openings',   COUNT(*) FROM openings\nUNION ALL SELECT 'results',    COUNT(*) FROM results\nUNION ALL SELECT 'games',      COUNT(*) FROM games\nUNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;\n",
+  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 만들었다.\nUSE chess_project;\n\n-- 1) 대국 수와 기간: 전체, 블리츠, 래피드, 레이팅 반영, 첫 판과 마지막 판 (한국 시간)\nSELECT COUNT(*)                                              AS all_games,\n       SUM(CASE WHEN time_class = 'blitz' THEN 1 ELSE 0 END) AS blitz_games,\n       SUM(CASE WHEN time_class = 'rapid' THEN 1 ELSE 0 END) AS rapid_games,\n       SUM(CASE WHEN rated = 1 THEN 1 ELSE 0 END)            AS rated_games,\n       DATE(MIN(played_at))                                  AS first_day,\n       DATE(MAX(played_at))                                  AS last_day\nFROM games;\n\n-- 2) 테이블 수: 이 DB(chess_project)에 있는 테이블 개수 (information_schema는 MySQL이 DB 정보를 담아 두는 곳)\nSELECT COUNT(*) AS table_count\nFROM information_schema.tables\nWHERE table_schema = 'chess_project';\n\n-- 3) 테이블별 행 수 (03_check.sql 1번과 같은 쿼리)\nSELECT 'families' AS table_name, COUNT(*) AS row_count FROM families\nUNION ALL SELECT 'openings',   COUNT(*) FROM openings\nUNION ALL SELECT 'results',    COUNT(*) FROM results\nUNION ALL SELECT 'games',      COUNT(*) FROM games\nUNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;\n\n-- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating\n--    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.\n--    괄호 안 SELECT(서브쿼리)가 '같은 시간 제한에서 가장 늦은 종료 시각'을 찾고, 바깥 WHERE가 그 판을 고른다.\nSELECT g.time_class,\n       g.played_at  AS last_played,       -- 마지막 판이 끝난 시각 (한국 시간)\n       g.my_rating  AS latest_rating      -- 그 판이 끝난 뒤 레이팅\nFROM games g\nWHERE g.rated = 1\n  AND g.played_at = (SELECT MAX(g2.played_at)\n                       FROM games g2\n                      WHERE g2.rated = 1\n                        AND g2.time_class = g.time_class)   -- 바깥 행과 같은 시간 제한\nORDER BY g.time_class;\n\n-- 5) (2026-12-04 추가) 전체 승·무·패와 점수율: 레이팅 반영 판 (다른 분석과 같은 기준)\nSELECT COUNT(*) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct\nFROM games g\nINNER JOIN results r ON g.result_code = r.result_code\nWHERE g.rated = 1;\n",
   "tables": [
    {
     "columns": [
@@ -61,6 +61,43 @@ window.RESULTS = {
      [
       "repertoire",
       "3"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "time_class",
+     "last_played",
+     "latest_rating"
+    ],
+    "rows": [
+     [
+      "blitz",
+      "2026-11-26 19:54:57",
+      "822"
+     ],
+     [
+      "rapid",
+      "2026-11-22 17:01:11",
+      "1267"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "games",
+     "wins",
+     "draws",
+     "losses",
+     "score_pct"
+    ],
+    "rows": [
+     [
+      "1666",
+      "839",
+      "72",
+      "755",
+      "52.5"
      ]
     ]
    }
@@ -123,7 +160,7 @@ window.RESULTS = {
  },
  "q2": {
   "file": "sql/analysis/q2_family_top10.sql",
-  "sql": "-- Q2 (최종, 2026-11-27): 색별로 가장 자주 둔 오프닝 계열 10개와 계열별 승·무·패, 점수율\n-- 기준 (학생이 정함)\n--   - 백·흑을 나눠서 각각 Top 10 (계열마다 색이 한쪽으로 쏠려 있어서, 합치면 내가 고른 오프닝과\n--     상대가 고른 오프닝이 섞인다. 예: Caro-Kann 59판은 전부 내가 백 = 상대가 고른 방어)\n--   - 점수율 = (승 + 0.5 x 무) / 판 수, 레이팅 반영 판만 (Q1과 같음)\n--   - 3개 테이블을 INNER JOIN한다. 계열이 NULL인 판(Undefined)은 빠진다 -> 3) 에서 몇 판인지 확인\n-- 첫 버전(sql/drafts/q2_v1.sql)은 색 x 계열로 묶고 LIMIT 10을 했더니, LIMIT이 색마다가 아니라\n-- 결과 전체에서 10행을 잘라 백·흑이 섞인 10행이 나왔다. 그래서 색마다 쿼리를 나누고 WHERE로 먼저 걸렀다.\nUSE chess_project;\n\n-- 1) 백일 때 Top 10\nSELECT f.family_name,                                                -- 오프닝 계열\n       COUNT(*) AS games,                                            -- 판 수\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,    -- 승\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,   -- 무\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,  -- 패\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct  -- 점수율(%)\nFROM games g\nINNER JOIN openings o ON g.opening_id  = o.opening_id                -- 대국 -> 세부 오프닝\nINNER JOIN families f ON o.family_id   = f.family_id                 -- 세부 오프닝 -> 계열 (NULL이면 짝이 없어 빠짐)\nINNER JOIN results  r ON g.result_code = r.result_code               -- 결과 코드 -> 승/무/패\nWHERE g.rated = 1\n  AND g.my_color = 'white'                                           -- 백 판만 먼저 거른다\nGROUP BY f.family_name                                               -- 계열별로 묶는다\nORDER BY games DESC, f.family_name                                   -- 많이 둔 순, 판 수가 같으면 이름순\nLIMIT 10;                                                            -- 이제 '백 안에서' 10개\n\n-- 2) 흑일 때 Top 10 (1)과 같고 색만 다르다)\nSELECT f.family_name,\n       COUNT(*) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct\nFROM games g\nINNER JOIN openings o ON g.opening_id  = o.opening_id\nINNER JOIN families f ON o.family_id   = f.family_id\nINNER JOIN results  r ON g.result_code = r.result_code\nWHERE g.rated = 1\n  AND g.my_color = 'black'                                           -- 흑 판만\nGROUP BY f.family_name\nORDER BY games DESC, f.family_name\nLIMIT 10;\n\n-- 3) 확인: INNER JOIN으로 families까지 붙였을 때 빠지는 판 수 (레이팅 반영 판 기준)\n--    games와 openings만 붙이면 모든 판이 남고, families까지 붙이면 family_id가 NULL인 판이 빠진다.\nSELECT COUNT(*)                                        AS rated_games,     -- 레이팅 반영 판 전체\n       COUNT(o.family_id)                              AS with_family,     -- 계열이 있는 판 (NULL은 안 셈)\n       COUNT(*) - COUNT(o.family_id)                   AS dropped_by_join  -- INNER JOIN에서 빠지는 판\nFROM games g\nINNER JOIN openings o ON g.opening_id = o.opening_id\nWHERE g.rated = 1;\n",
+  "sql": "-- Q2 (최종, 2026-11-27): 색별로 가장 자주 둔 오프닝 계열 10개와 계열별 승·무·패, 점수율\n-- 기준 (학생이 정함)\n--   - 백·흑을 나눠서 각각 Top 10 (계열마다 색이 한쪽으로 쏠려 있어서, 합치면 내가 고른 오프닝과\n--     상대가 고른 오프닝이 섞인다. 예: Caro-Kann 59판은 전부 내가 백 = 상대가 고른 방어)\n--   - 점수율 = (승 + 0.5 x 무) / 판 수, 레이팅 반영 판만 (Q1과 같음)\n--   - 3개 테이블을 INNER JOIN한다. 계열이 NULL인 판(Undefined)은 빠진다 -> 3) 에서 몇 판인지 확인\n-- 첫 버전(sql/drafts/q2_v1.sql)은 색 x 계열로 묶고 LIMIT 10을 했더니, LIMIT이 색마다가 아니라\n-- 결과 전체에서 10행을 잘라 백·흑이 섞인 10행이 나왔다. 그래서 색마다 쿼리를 나누고 WHERE로 먼저 걸렀다.\n-- 2026-12-04 추가 (진단 리포트의 막대와 ±점): win_pct·draw_pct·loss_pct(승·무·패 비율)와\n-- vs_avg(평균 대비 ±점)를 더했다. 평균 = 같은 색의 레이팅 반영 판 전체 점수율 -> 4) 에서 확인.\n-- vs_avg는 반올림하기 전 값끼리 빼고 마지막에 한 번만 반올림한다 (반올림한 값끼리 빼면 0.1 차이가 날 수 있다).\nUSE chess_project;\n\n-- 1) 백일 때 Top 10\nSELECT f.family_name,                                                -- 오프닝 계열\n       COUNT(*) AS games,                                            -- 판 수\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,    -- 승\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,   -- 무\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,  -- 패\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct, -- 점수율(%)\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) / COUNT(*), 1) AS win_pct,   -- 승 비율(%) = 막대의 초록 길이\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) / COUNT(*), 1) AS draw_pct,  -- 무 비율(%)\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) / COUNT(*), 1) AS loss_pct,  -- 패 비율(%)\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*)\n             - (SELECT 100 * SUM(CASE WHEN r2.outcome = 'win'  THEN 1        -- 괄호 안: 백 전체 점수율(평균)\n                                      WHEN r2.outcome = 'draw' THEN 0.5\n                                      ELSE 0 END) / COUNT(*)\n                  FROM games g2\n                  INNER JOIN results r2 ON g2.result_code = r2.result_code\n                 WHERE g2.rated = 1\n                   AND g2.my_color = 'white'), 1) AS vs_avg          -- 이 계열 점수율 - 평균 (+면 평균보다 잘함)\nFROM games g\nINNER JOIN openings o ON g.opening_id  = o.opening_id                -- 대국 -> 세부 오프닝\nINNER JOIN families f ON o.family_id   = f.family_id                 -- 세부 오프닝 -> 계열 (NULL이면 짝이 없어 빠짐)\nINNER JOIN results  r ON g.result_code = r.result_code               -- 결과 코드 -> 승/무/패\nWHERE g.rated = 1\n  AND g.my_color = 'white'                                           -- 백 판만 먼저 거른다\nGROUP BY f.family_name                                               -- 계열별로 묶는다\nORDER BY games DESC, f.family_name                                   -- 많이 둔 순, 판 수가 같으면 이름순\nLIMIT 10;                                                            -- 이제 '백 안에서' 10개\n\n-- 2) 흑일 때 Top 10 (1)과 같고 색만 다르다)\nSELECT f.family_name,\n       COUNT(*) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) / COUNT(*), 1) AS win_pct,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) / COUNT(*), 1) AS draw_pct,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) / COUNT(*), 1) AS loss_pct,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*)\n             - (SELECT 100 * SUM(CASE WHEN r2.outcome = 'win'  THEN 1        -- 괄호 안: 흑 전체 점수율(평균)\n                                      WHEN r2.outcome = 'draw' THEN 0.5\n                                      ELSE 0 END) / COUNT(*)\n                  FROM games g2\n                  INNER JOIN results r2 ON g2.result_code = r2.result_code\n                 WHERE g2.rated = 1\n                   AND g2.my_color = 'black'), 1) AS vs_avg\nFROM games g\nINNER JOIN openings o ON g.opening_id  = o.opening_id\nINNER JOIN families f ON o.family_id   = f.family_id\nINNER JOIN results  r ON g.result_code = r.result_code\nWHERE g.rated = 1\n  AND g.my_color = 'black'                                           -- 흑 판만\nGROUP BY f.family_name\nORDER BY games DESC, f.family_name\nLIMIT 10;\n\n-- 3) 확인: INNER JOIN으로 families까지 붙였을 때 빠지는 판 수 (레이팅 반영 판 기준)\n--    games와 openings만 붙이면 모든 판이 남고, families까지 붙이면 family_id가 NULL인 판이 빠진다.\nSELECT COUNT(*)                                        AS rated_games,     -- 레이팅 반영 판 전체\n       COUNT(o.family_id)                              AS with_family,     -- 계열이 있는 판 (NULL은 안 셈)\n       COUNT(*) - COUNT(o.family_id)                   AS dropped_by_join  -- INNER JOIN에서 빠지는 판\nFROM games g\nINNER JOIN openings o ON g.opening_id = o.opening_id\nWHERE g.rated = 1;\n\n-- 4) (2026-12-04 추가) 평균: 색별 레이팅 반영 판 전체 점수율 (1), 2)의 vs_avg 기준)\n--    계열이 NULL인 판도 들어간다 (families를 붙이지 않았으므로)\nSELECT g.my_color,\n       COUNT(*) AS games,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct\nFROM games g\nINNER JOIN results r ON g.result_code = r.result_code\nWHERE g.rated = 1\nGROUP BY g.my_color\nORDER BY g.my_color DESC;                                            -- white, black 순\n",
   "tables": [
    {
     "columns": [
@@ -132,7 +169,11 @@ window.RESULTS = {
      "wins",
      "draws",
      "losses",
-     "score_pct"
+     "score_pct",
+     "win_pct",
+     "draw_pct",
+     "loss_pct",
+     "vs_avg"
     ],
     "rows": [
      [
@@ -141,7 +182,11 @@ window.RESULTS = {
       "196",
       "7",
       "112",
-      "63.3"
+      "63.3",
+      "62.2",
+      "2.2",
+      "35.6",
+      "8.8"
      ],
      [
       "Scandinavian Defense",
@@ -149,7 +194,11 @@ window.RESULTS = {
       "51",
       "10",
       "38",
-      "56.6"
+      "56.6",
+      "51.5",
+      "10.1",
+      "38.4",
+      "2.0"
      ],
      [
       "King's Pawn Opening",
@@ -157,7 +206,11 @@ window.RESULTS = {
       "37",
       "3",
       "36",
-      "50.7"
+      "50.7",
+      "48.7",
+      "3.9",
+      "47.4",
+      "-3.9"
      ],
      [
       "Caro-Kann Defense",
@@ -165,7 +218,11 @@ window.RESULTS = {
       "26",
       "1",
       "32",
-      "44.9"
+      "44.9",
+      "44.1",
+      "1.7",
+      "54.2",
+      "-9.6"
      ],
      [
       "Philidor Defense",
@@ -173,7 +230,11 @@ window.RESULTS = {
       "28",
       "0",
       "28",
-      "50.0"
+      "50.0",
+      "50.0",
+      "0.0",
+      "50.0",
+      "-4.6"
      ],
      [
       "Sicilian Defense",
@@ -181,7 +242,11 @@ window.RESULTS = {
       "29",
       "2",
       "25",
-      "53.6"
+      "53.6",
+      "51.8",
+      "3.6",
+      "44.6",
+      "-1.0"
      ],
      [
       "French Defense",
@@ -189,7 +254,11 @@ window.RESULTS = {
       "14",
       "2",
       "28",
-      "34.1"
+      "34.1",
+      "31.8",
+      "4.5",
+      "63.6",
+      "-20.5"
      ],
      [
       "Petrov's Defense",
@@ -197,7 +266,11 @@ window.RESULTS = {
       "14",
       "0",
       "17",
-      "45.2"
+      "45.2",
+      "45.2",
+      "0.0",
+      "54.8",
+      "-9.4"
      ],
      [
       "Modern Defense",
@@ -205,7 +278,11 @@ window.RESULTS = {
       "13",
       "2",
       "9",
-      "58.3"
+      "58.3",
+      "54.2",
+      "8.3",
+      "37.5",
+      "3.8"
      ],
      [
       "Pirc Defense",
@@ -213,7 +290,11 @@ window.RESULTS = {
       "6",
       "0",
       "15",
-      "28.6"
+      "28.6",
+      "28.6",
+      "0.0",
+      "71.4",
+      "-26.0"
      ]
     ]
    },
@@ -224,7 +305,11 @@ window.RESULTS = {
      "wins",
      "draws",
      "losses",
-     "score_pct"
+     "score_pct",
+     "win_pct",
+     "draw_pct",
+     "loss_pct",
+     "vs_avg"
     ],
     "rows": [
      [
@@ -233,7 +318,11 @@ window.RESULTS = {
       "63",
       "6",
       "38",
-      "61.7"
+      "61.7",
+      "58.9",
+      "5.6",
+      "35.5",
+      "11.2"
      ],
      [
       "Four Knights Game",
@@ -241,7 +330,11 @@ window.RESULTS = {
       "41",
       "5",
       "49",
-      "45.8"
+      "45.8",
+      "43.2",
+      "5.3",
+      "51.6",
+      "-4.7"
      ],
      [
       "King's Pawn Opening",
@@ -249,7 +342,11 @@ window.RESULTS = {
       "41",
       "3",
       "33",
-      "55.2"
+      "55.2",
+      "53.2",
+      "3.9",
+      "42.9",
+      "4.7"
      ],
      [
       "Indian Defense",
@@ -257,7 +354,11 @@ window.RESULTS = {
       "34",
       "1",
       "28",
-      "54.8"
+      "54.8",
+      "54.0",
+      "1.6",
+      "44.4",
+      "4.3"
      ],
      [
       "Queen's Pawn Game",
@@ -265,7 +366,11 @@ window.RESULTS = {
       "29",
       "3",
       "31",
-      "48.4"
+      "48.4",
+      "46.0",
+      "4.8",
+      "49.2",
+      "-2.1"
      ],
      [
       "Scotch Game",
@@ -273,7 +378,11 @@ window.RESULTS = {
       "21",
       "8",
       "18",
-      "53.2"
+      "53.2",
+      "44.7",
+      "17.0",
+      "38.3",
+      "2.7"
      ],
      [
       "Ruy Lopez",
@@ -281,7 +390,11 @@ window.RESULTS = {
       "18",
       "1",
       "27",
-      "40.2"
+      "40.2",
+      "39.1",
+      "2.2",
+      "58.7",
+      "-10.3"
      ],
      [
       "Bishop's Opening",
@@ -289,7 +402,11 @@ window.RESULTS = {
       "16",
       "0",
       "21",
-      "43.2"
+      "43.2",
+      "43.2",
+      "0.0",
+      "56.8",
+      "-7.2"
      ],
      [
       "Vienna Game",
@@ -297,7 +414,11 @@ window.RESULTS = {
       "11",
       "1",
       "12",
-      "47.9"
+      "47.9",
+      "45.8",
+      "4.2",
+      "50.0",
+      "-2.6"
      ],
      [
       "Center Game Accepted",
@@ -305,7 +426,11 @@ window.RESULTS = {
       "11",
       "1",
       "9",
-      "54.8"
+      "54.8",
+      "52.4",
+      "4.8",
+      "42.9",
+      "4.3"
      ]
     ]
    },
@@ -320,6 +445,25 @@ window.RESULTS = {
       "1666",
       "1664",
       "2"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "my_color",
+     "games",
+     "score_pct"
+    ],
+    "rows": [
+     [
+      "white",
+      "835",
+      "54.6"
+     ],
+     [
+      "black",
+      "831",
+      "50.5"
      ]
     ]
    }
@@ -540,7 +684,7 @@ window.RESULTS = {
  },
  "q4": {
   "file": "sql/analysis/q4_accuracy_null.sql",
-  "sql": "-- Q4 (최종, 2026-12-04): 정확도가 있는 판과 없는 판, 시간 제한 x 결과별 평균 정확도\n-- 기준 (학생이 정함): 레이팅 반영 판만, 승·무·패 3행, 블리츠·래피드 나눔\n-- 첫 버전(sql/drafts/q4_v1.sql)은 AVG만 구해서, 평균이 몇 판으로 계산됐는지(NULL이 몇 판 빠졌는지) 보이지 않았다.\n-- 그래서 COUNT(*)와 COUNT(my_accuracy)를 나란히 두고, NULL을 0처럼 다루면 어떻게 틀어지는지 비교 칸을 더했다.\n-- 한계: 정확도는 내가 Chess.com에서 분석을 돌린 판에만 있다. 어떤 판을 분석할지 내가 골랐기 때문에\n--       정확도가 있는 판은 전체 판을 대표하지 못하고 치우칠 수 있다.\nUSE chess_project;\n\n-- 1) 전체: 정확도가 있는 판과 없는 판\nSELECT COUNT(*)                        AS all_games,      -- 모든 행을 센다 (NULL 상관없음)\n       COUNT(g.my_accuracy)            AS with_accuracy,  -- my_accuracy가 NULL이 아닌 행만 센다\n       COUNT(*) - COUNT(g.my_accuracy) AS accuracy_null   -- 둘의 차이 = NULL인 판\nFROM games g\nWHERE g.rated = 1;\n\n-- 2) 시간 제한 x 결과별: 판 수, 정확도 있는 판, 비율, 평균 두 가지\nSELECT g.time_class,\n       r.outcome,\n       COUNT(*)                                     AS games,           -- 그 묶음의 전체 판\n       COUNT(g.my_accuracy)                         AS with_accuracy,   -- 그중 정확도가 있는 판\n       ROUND(100 * COUNT(g.my_accuracy) / COUNT(*), 1) AS analyzed_pct, -- 분석을 돌린 비율(%)\n       ROUND(AVG(g.my_accuracy), 1)                 AS avg_accuracy,    -- AVG: NULL은 빼고 평균 (분모 = COUNT(my_accuracy))\n       ROUND(SUM(g.my_accuracy) / COUNT(*), 1)      AS wrong_avg_if_null_is_0  -- 비교용: 분모에 NULL 판까지 넣으면 (틀린 평균)\nFROM games g\nINNER JOIN results r ON g.result_code = r.result_code\nWHERE g.rated = 1\nGROUP BY g.time_class, r.outcome\nORDER BY g.time_class, r.outcome;\n",
+  "sql": "-- Q4 (최종, 2026-12-04): 정확도가 있는 판과 없는 판, 시간 제한 x 결과별 평균 정확도\n-- 기준 (학생이 정함): 레이팅 반영 판만, 승·무·패 3행, 블리츠·래피드 나눔\n-- 첫 버전(sql/drafts/q4_v1.sql)은 AVG만 구해서, 평균이 몇 판으로 계산됐는지(NULL이 몇 판 빠졌는지) 보이지 않았다.\n-- 그래서 COUNT(*)와 COUNT(my_accuracy)를 나란히 두고, NULL을 0처럼 다루면 어떻게 틀어지는지 비교 칸을 더했다.\n-- 한계: 정확도는 내가 Chess.com에서 분석을 돌린 판에만 있다. 어떤 판을 분석할지 내가 골랐기 때문에\n--       정확도가 있는 판은 전체 판을 대표하지 못하고 치우칠 수 있다.\nUSE chess_project;\n\n-- 1) 전체: 정확도가 있는 판과 없는 판\nSELECT COUNT(*)                        AS all_games,      -- 모든 행을 센다 (NULL 상관없음)\n       COUNT(g.my_accuracy)            AS with_accuracy,  -- my_accuracy가 NULL이 아닌 행만 센다\n       COUNT(*) - COUNT(g.my_accuracy) AS accuracy_null   -- 둘의 차이 = NULL인 판\nFROM games g\nWHERE g.rated = 1;\n\n-- 2) 시간 제한 x 결과별: 판 수, 정확도 있는 판, 비율, 평균 두 가지\nSELECT g.time_class,\n       r.outcome,\n       COUNT(*)                                     AS games,           -- 그 묶음의 전체 판\n       COUNT(g.my_accuracy)                         AS with_accuracy,   -- 그중 정확도가 있는 판\n       ROUND(100 * COUNT(g.my_accuracy) / COUNT(*), 1) AS analyzed_pct, -- 분석을 돌린 비율(%)\n       ROUND(AVG(g.my_accuracy), 1)                 AS avg_accuracy,    -- AVG: NULL은 빼고 평균 (분모 = COUNT(my_accuracy))\n       ROUND(SUM(g.my_accuracy) / COUNT(*), 1)      AS wrong_avg_if_null_is_0  -- 비교용: 분모에 NULL 판까지 넣으면 (틀린 평균)\nFROM games g\nINNER JOIN results r ON g.result_code = r.result_code\nWHERE g.rated = 1\nGROUP BY g.time_class, r.outcome\nORDER BY g.time_class,                       -- 블리츠 먼저, 그다음 래피드 (알파벳 순)\n         CASE r.outcome WHEN 'win'  THEN 1    -- 2026-12-04 수정: r.outcome 그대로 정렬하면 알파벳 순(draw, loss, win)이라\n                        WHEN 'draw' THEN 2    --   무 -> 패 -> 승으로 나왔다. 승 -> 무 -> 패로 보이도록 순서 번호를 붙여 정렬한다.\n                        ELSE 3 END;\n",
   "tables": [
    {
     "columns": [
@@ -569,6 +713,15 @@ window.RESULTS = {
     "rows": [
      [
       "blitz",
+      "win",
+      "566",
+      "346",
+      "61.1",
+      "77.2",
+      "47.2"
+     ],
+     [
+      "blitz",
       "draw",
       "53",
       "16",
@@ -586,13 +739,13 @@ window.RESULTS = {
       "20.6"
      ],
      [
-      "blitz",
+      "rapid",
       "win",
-      "566",
-      "346",
-      "61.1",
-      "77.2",
-      "47.2"
+      "273",
+      "264",
+      "96.7",
+      "80.1",
+      "77.4"
      ],
      [
       "rapid",
@@ -611,15 +764,6 @@ window.RESULTS = {
       "94.2",
       "66.1",
       "62.3"
-     ],
-     [
-      "rapid",
-      "win",
-      "273",
-      "264",
-      "96.7",
-      "80.1",
-      "77.4"
      ]
     ]
    }
@@ -646,7 +790,7 @@ window.RESULTS = {
       "1",
       "white",
       "Italian Game",
-      "에반스 갬빗 포함",
+      "에반스 갬빗, 폴레리오 디펜스 위주로 공부",
       "315",
       "196",
       "7",

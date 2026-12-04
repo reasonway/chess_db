@@ -25,4 +25,7 @@ FROM games g
 INNER JOIN results r ON g.result_code = r.result_code
 WHERE g.rated = 1
 GROUP BY g.time_class, r.outcome
-ORDER BY g.time_class, r.outcome;
+ORDER BY g.time_class,                       -- 블리츠 먼저, 그다음 래피드 (알파벳 순)
+         CASE r.outcome WHEN 'win'  THEN 1    -- 2026-12-04 수정: r.outcome 그대로 정렬하면 알파벳 순(draw, loss, win)이라
+                        WHEN 'draw' THEN 2    --   무 -> 패 -> 승으로 나왔다. 승 -> 무 -> 패로 보이도록 순서 번호를 붙여 정렬한다.
+                        ELSE 3 END;

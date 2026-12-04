@@ -2505,6 +2505,6 @@ INSERT INTO games (game_id, played_at, time_class, time_control, rated, my_color
 
 -- 5) repertoire : 내가 공부 중인 오프닝 계열 (2026-12-04 학생이 정한 3개, 계열 단위)
 INSERT INTO repertoire (repertoire_id, family_id, my_side, note) VALUES
-(1, 62, 'white', '에반스 갬빗 포함'),
+(1, 62, 'white', '에반스 갬빗, 폴레리오 디펜스 위주로 공부'),
 (2, 128, 'black', '엑셀드래곤, 안티 시실리안 대응 포함'),
 (3, 90, 'black', '1.d4 상대');

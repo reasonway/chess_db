@@ -139,7 +139,7 @@ out.append(",\n".join(rows) + ";\n")
 
 out.append("-- 5) repertoire : 내가 공부 중인 오프닝 계열 (2026-12-04 학생이 정한 3개, 계열 단위)")
 REPERTOIRE = [  # (색, 계열 이름, 메모) - 세부 라인(에반스 갬빗 등)은 메모로만 남기고 분석은 계열 단위로 한다
-    ("white", "Italian Game", "에반스 갬빗 포함"),
+    ("white", "Italian Game", "에반스 갬빗, 폴레리오 디펜스 위주로 공부"),
     ("black", "Sicilian Defense", "엑셀드래곤, 안티 시실리안 대응 포함"),
     ("black", "Nimzo-Indian Defense", "1.d4 상대"),
 ]

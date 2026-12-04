@@ -22,3 +22,29 @@ UNION ALL SELECT 'openings',   COUNT(*) FROM openings
 UNION ALL SELECT 'results',    COUNT(*) FROM results
 UNION ALL SELECT 'games',      COUNT(*) FROM games
 UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;
+
+-- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating
+--    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.
+--    괄호 안 SELECT(서브쿼리)가 '같은 시간 제한에서 가장 늦은 종료 시각'을 찾고, 바깥 WHERE가 그 판을 고른다.
+SELECT g.time_class,
+       g.played_at  AS last_played,       -- 마지막 판이 끝난 시각 (한국 시간)
+       g.my_rating  AS latest_rating      -- 그 판이 끝난 뒤 레이팅
+FROM games g
+WHERE g.rated = 1
+  AND g.played_at = (SELECT MAX(g2.played_at)
+                       FROM games g2
+                      WHERE g2.rated = 1
+                        AND g2.time_class = g.time_class)   -- 바깥 행과 같은 시간 제한
+ORDER BY g.time_class;
+
+-- 5) (2026-12-04 추가) 전체 승·무·패와 점수율: 레이팅 반영 판 (다른 분석과 같은 기준)
+SELECT COUNT(*) AS games,
+       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,
+       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,
+       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,
+       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                            WHEN r.outcome = 'draw' THEN 0.5
+                            ELSE 0 END) / COUNT(*), 1) AS score_pct
+FROM games g
+INNER JOIN results r ON g.result_code = r.result_code
+WHERE g.rated = 1;

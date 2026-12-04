@@ -2031,3 +2031,235 @@ warning: in the working copy of 'tools/export_results.py', LF will be replaced b
 61811ee 진단 리포트 웹페이지 (docs/index.html)
 10
 ```
+
+## 2026-12-04 10:45:53 · Commit the process-log decision and count unpushed commits
+
+```
+cd C:\Users\leeeu\Documents\chess-db; Set-Content -Path "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg13.txt" -Encoding UTF8 -Value "process-log: 결론 문장 93.9% 그대로 두기로 결정`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; git add docs/process-log.md logs/run-log.md; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg13.txt"; git log --oneline -1; git rev-list --count origin/main..main
+```
+
+결과:
+
+```
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+62fc94b ﻿process-log: 결론 문장 93.9% 그대로 두기로 결정
+11
+```
+
+## 2026-12-04 10:46:00 · Rewrite the last commit message without the BOM
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $p = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg13.txt"; [IO.File]::WriteAllText($p, "process-log: 결론 문장 93.9% 그대로 두기로 결정`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`n", (New-Object Text.UTF8Encoding $false)); git commit -q --amend -F $p; git log --oneline -1
+```
+
+결과:
+
+```
+3444747 process-log: 결론 문장 93.9% 그대로 두기로 결정
+```
+
+## 2026-12-04 10:55:33 · Append rating and overall result queries to the Q0 summary SQL
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $add = @'
+
+-- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating
+--    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.
+--    괄호 안 SELECT(서브쿼리)가 '같은 시간 제한에서 가장 늦은 종료 시각'을 찾고, 바깥 WHERE가 그 판을 고른다.
+SELECT g.time_class,
+       g.played_at  AS last_played,       -- 마지막 판이 끝난 시각 (한국 시간)
+       g.my_rating  AS latest_rating      -- 그 판이 끝난 뒤 레이팅
+FROM games g
+WHERE g.rated = 1
+  AND g.played_at = (SELECT MAX(g2.played_at)
+                       FROM games g2
+                      WHERE g2.rated = 1
+                        AND g2.time_class = g.time_class)   -- 바깥 행과 같은 시간 제한
+ORDER BY g.time_class;
+
+-- 5) (2026-12-04 추가) 전체 승·무·패와 점수율: 레이팅 반영 판 (다른 분석과 같은 기준)
+SELECT COUNT(*) AS games,
+       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,
+       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,
+       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,
+       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                            WHEN r.outcome = 'draw' THEN 0.5
+                            ELSE 0 END) / COUNT(*), 1) AS score_pct
+FROM games g
+INNER JOIN results r ON g.result_code = r.result_code
+WHERE g.rated = 1;
+'@; Add-Content sql\analysis\q0_data_summary.sql -Value $add -Encoding UTF8
+```
+
+결과:
+
+```
+{
+  "stdout": "",
+  "stderr": "",
+  "interrupted": false,
+  "isImage": false
+}
+```
+
+## 2026-12-04 10:55:58 · Append the color-average query to Q2 and run Q0, Q2, Q4
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $add = @'
+
+-- 4) (2026-12-04 추가) 평균: 색별 레이팅 반영 판 전체 점수율 (1), 2)의 vs_avg 기준)
+--    계열이 NULL인 판도 들어간다 (families를 붙이지 않았으므로)
+SELECT g.my_color,
+       COUNT(*) AS games,
+       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                            WHEN r.outcome = 'draw' THEN 0.5
+                            ELSE 0 END) / COUNT(*), 1) AS score_pct
+FROM games g
+INNER JOIN results r ON g.result_code = r.result_code
+WHERE g.rated = 1
+GROUP BY g.my_color
+ORDER BY g.my_color DESC;                                            -- white, black 순
+'@; Add-Content sql\analysis\q2_family_top10.sql -Value $add -Encoding UTF8; $m = '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table'; cmd /c "$m < sql\analysis\q0_data_summary.sql & $m < sql\analysis\q2_family_top10.sql & $m < sql\analysis\q4_accuracy_null.sql"
+```
+
+결과:
+
+```
++-----------+-------------+-------------+-------------+------------+------------+
+| all_games | blitz_games | rapid_games | rated_games | first_day  | last_day   |
++-----------+-------------+-------------+-------------+------------+------------+
+|      1708 |        1173 |         535 |        1666 | 2026-03-08 | 2026-11-26 |
++-----------+-------------+-------------+-------------+------------+------------+
++-------------+
+| table_count |
++-------------+
+|           5 |
++-------------+
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| openings   |       620 |
+| results    |        11 |
+| games      |      1708 |
+| repertoire |         3 |
++------------+-----------+
++------------+---------------------+---------------+
+| time_class | last_played         | latest_rating |
++------------+---------------------+---------------+
+| blitz      | 2026-11-26 19:54:57 |           822 |
+| rapid      | 2026-11-22 17:01:11 |          1267 |
++------------+---------------------+---------------+
++-------+------+-------+--------+-----------+
+| games | wins | draws | losses | score_pct |
++-------+------+-------+--------+-----------+
+|  1666 |  839 |    72 |    755 |      52.5 |
++-------+------+-------+--------+-----------+
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
+| family_name          | games | wins | draws | losses | score_pct | win_pct | draw_pct | loss_pct | vs_avg |
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
+| Italian Game         |   315 |  196 |     7 |    112 |      63.3 |    62.2 |      2.2 |     35.6 |    8.8 |
+| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |    51.5 |     10.1 |     38.4 |    2.0 |
+| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |    48.7 |      3.9 |     47.4 |   -3.9 |
+| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |    44.1 |      1.7 |     54.2 |   -9.6 |
+| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |    50.0 |      0.0 |     50.0 |   -4.6 |
+| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |    51.8 |      3.6 |     44.6 |   -1.0 |
+| French Defense       |    44 |   14 |     2 |     28 |      34.1 |    31.8 |      4.5 |     63.6 |  -20.5 |
+| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |    45.2 |      0.0 |     54.8 |   -9.4 |
+| Modern Defense       |    24 |   13 |     2 |      9 |      58.3 |    54.2 |      8.3 |     37.5 |    3.8 |
+| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |    28.6 |      0.0 |     71.4 |  -26.0 |
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
+| family_name          | games | wins | draws | losses | score_pct | win_pct | draw_pct | loss_pct | vs_avg |
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
+| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |    58.9 |      5.6 |     35.5 |   11.2 |
+| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |    43.2 |      5.3 |     51.6 |   -4.7 |
+| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |    53.2 |      3.9 |     42.9 |    4.7 |
+| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |    54.0 |      1.6 |     44.4 |    4.3 |
+| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |    46.0 |      4.8 |     49.2 |   -2.1 |
+| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |    44.7 |     17.0 |     38.3 |    2.7 |
+| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |    39.1 |      2.2 |     58.7 |  -10.3 |
+| Bishop's Opening     | 
+... (이하 2151자 생략)
+```
+
+## 2026-12-04 10:57:40 · Re-run the export of SQL results
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py
+```
+
+결과:
+
+```
+q0_data_summary.sql: 결과 표 5개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 4개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 6개
+저장: docs\data\results.js
+```
+
+## 2026-12-04 10:57:53 · Compare results.js with a fresh MySQL run cell by cell
+
+```
+python C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\check_results.py C:\Users\leeeu\Documents\chess-db
+```
+
+결과:
+
+```
+q0 tables 5 rows 10
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 6 rows 14
+MISMATCHES: 0
+```
+
+## 2026-12-04 10:58:50 · Append today's report changes to the process log
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $entry = @'
+
+## 2026-12-04 · 진단 리포트 수정과 대시보드 요소 추가
+
+- 한 일:
+  - 기존 페이지 수정 (내가 요청한 1~5)
+    1. Q4 표를 승 → 무 → 패 순서로: 화면이 아니라 `q4_accuracy_null.sql`의 ORDER BY를 고쳤다. `r.outcome`을 그대로 정렬하면 알파벳 순(draw, loss, win)이라, `CASE`로 win=1, draw=2, loss=3 번호를 붙여 정렬했다.
+    2. 결론에 백 쪽 한 줄 추가: "백은 공부한 이탈리안이 315판, 점수율 63.3%로 가장 많이 두고 가장 강하다." 숫자는 Q5 결과(Italian Game 행)에서 가져온다.
+    3. repertoire 이탈리안 메모를 '에반스 갬빗, 폴레리오 디펜스 위주로 공부'로 바꿨다. `build_sql.py` → `02_data.sql` 재생성(바뀐 줄은 repertoire 1줄뿐) → 01 → 02 → 03 재실행(행 수 기대값 모두 일치) → export.
+    4. 「데이터와 방법」에 테이블 연결 그림을 넣었다: games → openings → families, games → results, repertoire → families. 화살표 위에 연결 칸(opening_id, family_id, result_code), 상자에 PK와 행 수, 그림 아래에 테이블마다 한 줄 설명.
+    5. 판 수·행 수에 천 단위 쉼표(1,708). 값은 그대로 두고 글자 사이에 쉼표만 끼운다.
+  - 대시보드 요소 추가 (참고: ChessStalker(chessstalker.com)의 계열별 표와 강점·약점 카드. 로고와 배치는 따라 하지 않고 요소만 참고)
+    6. 맨 위 요약 카드 4개: 판 수와 기간, 전체 승·무·패, 블리츠·래피드 최근 레이팅. `q0_data_summary.sql`에 4) 최근 레이팅, 5) 전체 승·무·패를 추가했다. 결과: 블리츠 822(2026-11-26), 래피드 1267(2026-11-22), 839승 72무 755패, 점수율 52.5%.
+    7. Q2 표에 승·무·패 비율 막대와 "평균 대비 ±점" 칸: `q2_family_top10.sql`에 win_pct, draw_pct, loss_pct, vs_avg 칸과 4) 색별 평균 표를 더했다. 평균은 같은 색 rated 전체 점수율(백 54.6%, 흑 50.5%)이고, 서브쿼리로 구한다. 페이지는 막대 길이에 win_pct 등을 그대로 쓴다.
+    8. Q6 강한 Top 3는 초록 테두리, 약한 Top 3는 빨강 테두리 카드로 바꿨다.
+  - 확인:
+    - results.js와 MySQL을 따로 실행한 결과(`--batch`)를 칸 하나하나 비교: 7개 파일, 83행, 다른 칸 0개.
+    - 화면도 백·흑 모두 SQL 결과와 같았다. 손 확인: 백 Italian 63.33 − 54.55 = 8.78 → +8.8. 반올림한 값끼리 빼면 8.7이 되므로 SQL에서 빼고 나서 한 번만 반올림했다.
+- AI 제안 (내가 정하지 않은 부분을 AI가 정함):
+  - 최근 레이팅은 레이팅 반영(rated) 판 중 가장 늦게 끝난 판의 my_rating으로 셌다. 전체 승·무·패도 rated 판(1,666판) 기준이다. 다른 분석과 기준을 맞추려고.
+  - 레이팅(822, 1267)에는 쉼표를 찍지 않았다. 레이팅은 보통 쉼표 없이 쓰기 때문이다.
+  - ±점이 양수면 화면에서 '+'를 붙이고 초록, 음수는 빨강으로 보였다(값은 SQL 그대로).
+  - 요약 카드는 결론보다 위(페이지 맨 위)에 두었다.
+- 내 판단·수정: (학생 확인 필요) — 위 AI 제안 4개.
+- 최종 결정과 이유 (내가 정함):
+  - 막대 비율과 ±점은 모두 SQL에서 계산한다. 화면의 숫자는 SQL 결과로만 만든다는 규칙 때문.
+  - 평균은 같은 색 rated 전체 점수율.
+  - Q4 순서는 화면이 아니라 SQL에서 고친다.
+  - 테이블 연결 그림은 보고서의 정규화 과정 설명에 쓴다.
+  - ChessStalker는 보고서 레퍼런스에 넣는다.
+- 새로 이해한 것: ORDER BY에는 칸 이름뿐 아니라 CASE 식도 쓸 수 있어서, 알파벳 순이 아닌 순서(승 → 무 → 패)로 정렬할 수 있다. 또 반올림은 계산 마지막에 한 번만 해야 차이가 생기지 않는다.
+'@; Add-Content docs\process-log.md -Value $entry -Encoding UTF8; (Get-Content docs\process-log.md -Encoding UTF8).Count
+```
+
+결과:
+
+```
+310
+```
