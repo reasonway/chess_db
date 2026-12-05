@@ -15,12 +15,12 @@
   -->
   <style>
     /* v3 (2026-12-06): 검정 배경 + 파랑 강조색 하나. 숫자와 기능은 v2와 같고 겉모습만 바꿨다.
-       강점 = 파랑, 약점 = 밝은 회색(흰색 계열), 나머지 = 어두운 회색 */
+       강점 = 파랑, 약점 = 주황, 나머지 = 어두운 회색 */
     :root {
       --bg: #050505; --card: #111111; --card-2: #181818; --line: #262626; --line-2: #3a3a3a;
       --ink: #f2f2f2; --ink-2: #c8c8c8; --muted: #8c8c8c;
       --accent: #3d63f0; --accent-ink: #7f9cf5; --accent-bg: rgb(61 99 240 / 0.16);
-      --weak: #e4e4e4; --weak-bg: rgb(255 255 255 / 0.08);
+      --weak: #f0883e; --weak-bg: rgb(240 136 62 / 0.16);   /* 약점 = 주황 (2026-12-06 학생 요청) */
       --draw: #4a4a4a; --track: #232323; --focus: #7f9cf5;
       --radius: 14px; --radius-sm: 8px;
       --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -81,9 +81,9 @@
     .profile__name { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
     .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; }
-    .badge { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
     .badge b { font-weight: 700; color: var(--ink); }
-    .badge--win b { color: var(--accent-ink); }
+    .badge--win b:first-of-type { color: var(--accent-ink); }
 
     /* ---------- 탭 내용과 카드 ---------- */
     main { padding: 12px 0 48px; }
@@ -211,7 +211,7 @@
     <div class="landing__main">
       <div class="landing__box">
         <div class="brand">내 체스 <span>기록실</span></div>
-        <h1 class="landing__title">내 대국으로 찾는 다음 공부 오프닝</h1>
+        <h1 class="landing__title">내 대국으로 찾는<br>다음 공부 오프닝</h1>
         <form class="landing__form" id="id-form" method="get" action="">
           <label for="uid">Chess.com 아이디</label>
           <div class="landing__row">
@@ -245,13 +245,13 @@
     <section class="profile" aria-label="프로필">
       <div class="profile__name"><span class="avatar" aria-hidden="true">e</span>eeeuro</div>
       <div class="badges">
-        <span class="badge"><b class="num"><span data-v="q0:0:all_games">–</span>판</b><span class="num"><span data-v="q0:0:first_day">–</span> ~ <span data-v="q0:0:last_day">–</span></span></span>
-        <span class="badge">블리츠 <b class="num" data-v="q0:3:time_class=blitz:latest_rating">–</b></span>
-        <span class="badge">래피드 <b class="num" data-v="q0:3:time_class=rapid:latest_rating">–</b></span>
-        <span class="badge badge--win"><b class="num" data-v="q0:4:wins">–</b>승</span>
-        <span class="badge"><b class="num" data-v="q0:4:draws">–</b>무</span>
-        <span class="badge badge--loss"><b class="num" data-v="q0:4:losses">–</b>패</span>
-        <span class="badge">점수율 <b class="num"><span data-v="q0:4:score_pct">–</span>%</b></span>
+        <!-- 요약 줄 (2026-12-06 수정): 판 수와 레이팅을 구분하고, 승·무·패는 레이팅 반영 판 기준이라고 밝힌다 -->
+        <span class="badge">전체 <b class="num"><span data-v="q0:0:all_games">–</span>판</b> (레이팅 <span class="num" data-v="q0:0:rated_games">–</span>판)</span>
+        <span class="badge"><span class="num"><span data-v="q0:0:first_day">–</span> ~ <span data-v="q0:0:last_day">–</span></span></span>
+        <span class="badge">블리츠 <b class="num"><span data-v="q0:0:blitz_games">–</span>판</b> · 래피드 <b class="num"><span data-v="q0:0:rapid_games">–</span>판</b></span>
+        <span class="badge">현재 레이팅 블리츠 <b class="num" data-v="q0:3:time_class=blitz:latest_rating">–</b> · 래피드 <b class="num" data-v="q0:3:time_class=rapid:latest_rating">–</b></span>
+        <span class="badge badge--win">레이팅 기준 (<span class="num" data-v="q0:4:games">–</span>판) <b class="num" data-v="q0:4:wins">–</b>승 <b class="num" data-v="q0:4:draws">–</b>무 <b class="num" data-v="q0:4:losses">–</b>패</span>
+        <span class="badge">레이팅 기준 점수율 <b class="num"><span data-v="q0:4:score_pct">–</span>%</b></span>
       </div>
     </section>
 

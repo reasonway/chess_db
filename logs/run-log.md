@@ -3044,3 +3044,346 @@ M README.md
 ?? "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_375.png"
 ?? "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_768.png"
 ```
+
+## 2026-12-06 00:48:40 · Commit the redesign, screenshots and records
+
+```
+cd C:\Users\leeeu\Documents\chess-db; Get-ChildItem docs\img | Select-Object Name, Length
+$msg = @'
+진단 리포트 디자인: 검정 배경과 나이트 사진, 첫 화면 넘침 수정
+
+- 숫자·기능은 그대로, 겉모습만 바꿈 (강조색 파랑 하나)
+- 첫 화면: 768px 이상 오른쪽 절반 사진, 375px 배경 사진 + 그라데이션
+- 제목·데모 문구가 카드 밖으로 넘치던 버그 수정 (1280/768/375 확인)
+- 추천·강점 카드 점수율 크게, SQL 보기 고정폭 글꼴
+- 사진 출처(Thomas Lai on Unsplash)를 화면과 README에 표시
+- results.js 다시 생성(생성 시각만 바뀜), 캡처 6장 추가
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+'@
+$p = "$env:TEMP\commitmsg.txt"; [IO.File]::WriteAllText($p, $msg, (New-Object Text.UTF8Encoding $false))
+git add README.md docs/index.html docs/data/results.js docs/process-log.md logs/run-log.md docs/img/knight.jpg screenshots/20261206_web_*.png; if ($?) { git commit -F $p }; git status --short; git log --oneline -1
+```
+
+결과:
+
+```
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+[main 076f45d] 진단 리포트 디자인: 검정 배경과 나이트 사진, 첫 화면 넘침 수정
+ 12 files changed, 604 insertions(+), 121 deletions(-)
+ create mode 100644 docs/img/knight.jpg
+ create mode 100644 "screenshots/20261206_web_\354\247\204\353\213\250_1280.png"
+ create mode 100644 "screenshots/20261206_web_\354\247\204\353\213\250_375.png"
+ create mode 100644 "screenshots/20261206_web_\354\247\204\353\213\250_768.png"
+ create mode 100644 "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_1280.png"
+ create mode 100644 "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_375.png"
+ create mode 100644 "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_768.png"
+076f45d 진단 리포트 디자인: 검정 배경과 나이트 사진, 첫 화면 넘침 수정
+Name       Length
+----       ------
+knight.jpg  47637
+```
+
+## 2026-12-06 00:55:36 · Count games by time class and rated games by color
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $q = @'
+USE chess_project;
+SELECT time_class, COUNT(*) FROM games GROUP BY time_class;
+SELECT time_class, rated, COUNT(*) FROM games GROUP BY time_class, rated;
+SELECT my_color, COUNT(*) AS rated_games FROM games WHERE rated = 1 GROUP BY my_color;
+'@; $p="$env:TEMP\chk.sql"; [IO.File]::WriteAllText($p,$q,(New-Object Text.UTF8Encoding $false)); cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < $p"
+```
+
+결과:
+
+```
++------------+----------+
+| time_class | COUNT(*) |
++------------+----------+
+| rapid      |      535 |
+| blitz      |     1173 |
++------------+----------+
++------------+-------+----------+
+| time_class | rated | COUNT(*) |
++------------+-------+----------+
+| rapid      |     1 |      498 |
+| rapid      |     0 |       37 |
+| blitz      |     1 |     1168 |
+| blitz      |     0 |        5 |
++------------+-------+----------+
++----------+-------------+
+| my_color | rated_games |
++----------+-------------+
+| black    |         831 |
+| white    |         835 |
++----------+-------------+
+```
+
+## 2026-12-06 00:55:45 · Show q0 result tables and weak color uses
+
+```
+python -c "
+import json;t=open('docs/data/results.js',encoding='utf-8').read();R=json.loads(t[t.index('window.RESULTS = ')+17:].rstrip().rstrip(';'))
+for i,x in enumerate(R['q0']['tables']):print(i,x['columns'],x['rows'][:3])"; grep -n 'fill--weak\|tag--weak\|--weak' docs/index.html | head -20
+```
+
+결과:
+
+```
+0 ['all_games', 'blitz_games', 'rapid_games', 'rated_games', 'first_day', 'last_day'] [['1708', '1173', '535', '1666', '2026-03-08', '2026-11-26']]
+1 ['table_count'] [['5']]
+2 ['table_name', 'row_count'] [['families', '149'], ['openings', '620'], ['results', '11']]
+3 ['time_class', 'last_played', 'latest_rating'] [['blitz', '2026-11-26 19:54:57', '822'], ['rapid', '2026-11-22 17:01:11', '1267']]
+4 ['games', 'wins', 'draws', 'losses', 'score_pct'] [['1666', '839', '72', '755', '52.5']]
+23:      --weak: #e4e4e4; --weak-bg: rgb(255 255 255 / 0.08);
+98:    .tag--weak { background: var(--weak-bg); color: var(--weak); }
+100:    .card--weak { border-top: 3px solid var(--weak); }
+103:    .note--warn { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--card-2); border-left: 3px solid var(--weak); color: var(--ink-2); }
+122:    .fill--strong { background: var(--accent); } .fill--weak { background: var(--weak); } .fill--ink { background: #8c8c8c; }
+264:          <article class="card card--weak">
+265:            <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note">백일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
+276:          <article class="card card--weak">
+277:            <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note">흑일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
+310:            <div class="legend"><span><i style="background:var(--accent)"></i>강한 Top 3</span><span><i style="background:var(--weak)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-v="q2:3:my_color=white:score_pct">–</span>%</span></div>
+319:            <div class="legend"><span><i style="background:var(--accent)"></i>강한 Top 3</span><span><i style="background:var(--weak)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-v="q2:3:my_color=black:score_pct">–</span>%</span></div>
+364:          <article class="card card--weak">
+365:            <div class="card__head"><span class="tag tag--weak">약한 Top 3</span><span class="note">백 · 점수율 낮은 순</span></div>
+383:          <article class="card card--weak">
+384:            <div class="card__head"><span class="tag tag--weak">약한 Top 3</span><span class="note">흑 · 점수율 낮은 순</span></div>
+440:          <article class="card card--weak">
+441:            <div class="card__head"><span class="tag tag--weak">데이터 한계</span><span class="tag">Q4</span><h2 class="card__title">정확도</h2></div>
+657:          var cls = strong.indexOf(name) >= 0 ? 'fill--strong' : (weak.indexOf(name) >= 0 ? 'fill--weak' : '');
+674:          var cls = m === '1.e4 e5' ? 'fill--weak' : (m === '1.e4 c5' ? 'fill--strong' : '');
+679:      weak3: function (box, c) { top3(box, Q6[c].weak, 'fill--weak'); },
+```
+
+## 2026-12-06 00:56:02 · Rewrite summary badges, title break, and weak color
+
+```
+python - <<'EOF'
+p='docs/index.html'
+s=open(p,encoding='utf-8').read()
+old_start=s.index('        <span class="badge"><b class="num"><span data-v="q0:0:all_games">')
+old_end=s.index('</span></span>\n',s.index('data-v="q0:4:score_pct"'))+len('</span></span>\n')
+new='''        <!-- 요약 줄 (2026-12-06 수정): 판 수와 레이팅을 구분하고, 승·무·패는 레이팅 반영 판 기준이라고 밝힌다 -->
+        <span class="badge">전체 <b class="num"><span data-v="q0:0:all_games">–</span>판</b>(레이팅 <span class="num" data-v="q0:0:rated_games">–</span>판)</span>
+        <span class="badge"><span class="num"><span data-v="q0:0:first_day">–</span> ~ <span data-v="q0:0:last_day">–</span></span></span>
+        <span class="badge">블리츠 <b class="num"><span data-v="q0:0:blitz_games">–</span>판</b>· 래피드 <b class="num"><span data-v="q0:0:rapid_games">–</span>판</b></span>
+        <span class="badge">현재 레이팅 블리츠 <b class="num" data-v="q0:3:time_class=blitz:latest_rating">–</b>· 래피드 <b class="num" data-v="q0:3:time_class=rapid:latest_rating">–</b></span>
+        <span class="badge badge--win">레이팅 기준(<span class="num" data-v="q0:4:games">–</span>판) <b class="num" data-v="q0:4:wins">–</b>승 <b class="num" data-v="q0:4:draws">–</b>무 <b class="num" data-v="q0:4:losses">–</b>패</span>
+        <span class="badge">레이팅 기준 점수율 <b class="num"><span data-v="q0:4:score_pct">–</span>%</b></span>
+'''
+print(repr(s[old_start:old_end][-80:]))
+s=s[:old_start]+new+s[old_end:]
+for a,b in [('<h1 class="landing__title">내 대국으로 찾는 다음 공부 오프닝</h1>','<h1 class="landing__title">내 대국으로 찾는<br>다음 공부 오프닝</h1>'),
+            ('--weak: #e4e4e4; --weak-bg: rgb(255 255 255 / 0.08);','--weak: #f0883e; --weak-bg: rgb(240 136 62 / 0.16);   /* 약점 = 주황 (2026-12-06 학생 요청) */'),
+            ('       강점 = 파랑, 약점 = 밝은 회색(흰색 계열), 나머지 = 어두운 회색','       강점 = 파랑, 약점 = 주황, 나머지 = 어두운 회색'),
+            ('.badge--win b { color: var(--accent-ink); }','.badge--win b:first-of-type { color: var(--accent-ink); }')]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+sed -n 244,256p docs/index.html
+```
+
+결과:
+
+```
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+ValueError: substring not found
+    <!-- 프로필 머리말 (q0 결과) -->
+    <section class="profile" aria-label="프로필">
+      <div class="profile__name"><span class="avatar" aria-hidden="true">e</span>eeeuro</div>
+      <div class="badges">
+        <span class="badge"><b class="num"><span data-v="q0:0:all_games">–</span>판</b><span class="num"><span data-v="q0:0:first_day">–</span> ~ <span data-v="q0:0:last_day">–</span></span></span>
+        <span class="badge">블리츠 <b class="num" data-v="q0:3:time_class=blitz:latest_rating">–</b></span>
+        <span class="badge">래피드 <b class="num" data-v="q0:3:time_class=rapid:latest_rating">–</b></span>
+        <span class="badge badge--win"><b class="num" data-v="q0:4:wins">–</b>승</span>
+        <span class="badge"><b class="num" data-v="q0:4:draws">–</b>무</span>
+        <span class="badge badge--loss"><b class="num" data-v="q0:4:losses">–</b>패</span>
+        <span class="badge">점수율 <b class="num"><span data-v="q0:4:score_pct">–</span>%</b></span>
+      </div>
+    </section>
+```
+
+## 2026-12-06 00:56:12 · Rewrite summary badges, title break, and weak color
+
+```
+python - <<'EOF'
+p='docs/index.html'
+s=open(p,encoding='utf-8').read()
+a=s.index('        <span class="badge"><b class="num"><span data-v="q0:0:all_games">')
+b=s.index('      </div>\n    </section>',a)
+new='''        <!-- 요약 줄 (2026-12-06 수정): 판 수와 레이팅을 구분하고, 승·무·패는 레이팅 반영 판 기준이라고 밝힌다 -->
+        <span class="badge">전체 <b class="num"><span data-v="q0:0:all_games">–</span>판</b>(레이팅 <span class="num" data-v="q0:0:rated_games">–</span>판)</span>
+        <span class="badge"><span class="num"><span data-v="q0:0:first_day">–</span> ~ <span data-v="q0:0:last_day">–</span></span></span>
+        <span class="badge">블리츠 <b class="num"><span data-v="q0:0:blitz_games">–</span>판</b>· 래피드 <b class="num"><span data-v="q0:0:rapid_games">–</span>판</b></span>
+        <span class="badge">현재 레이팅 블리츠 <b class="num" data-v="q0:3:time_class=blitz:latest_rating">–</b>· 래피드 <b class="num" data-v="q0:3:time_class=rapid:latest_rating">–</b></span>
+        <span class="badge badge--win">레이팅 기준(<span class="num" data-v="q0:4:games">–</span>판) <b class="num" data-v="q0:4:wins">–</b>승 <b class="num" data-v="q0:4:draws">–</b>무 <b class="num" data-v="q0:4:losses">–</b>패</span>
+        <span class="badge">레이팅 기준 점수율 <b class="num"><span data-v="q0:4:score_pct">–</span>%</b></span>
+'''
+s=s[:a]+new+s[b:]
+for x,y in [('<h1 class="landing__title">내 대국으로 찾는 다음 공부 오프닝</h1>','<h1 class="landing__title">내 대국으로 찾는<br>다음 공부 오프닝</h1>'),
+            ('--weak: #e4e4e4; --weak-bg: rgb(255 255 255 / 0.08);','--weak: #f0883e; --weak-bg: rgb(240 136 62 / 0.16);   /* 약점 = 주황 (2026-12-06 학생 요청) */'),
+            ('       강점 = 파랑, 약점 = 밝은 회색(흰색 계열), 나머지 = 어두운 회색','       강점 = 파랑, 약점 = 주황, 나머지 = 어두운 회색'),
+            ('.badge--win b { color: var(--accent-ink); }','.badge--win b:first-of-type { color: var(--accent-ink); }')]:
+    assert s.count(x)==1,x; s=s.replace(x,y)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+sed -n 247,256p docs/index.html
+```
+
+결과:
+
+```
+<div class="badges">
+        <!-- 요약 줄 (2026-12-06 수정): 판 수와 레이팅을 구분하고, 승·무·패는 레이팅 반영 판 기준이라고 밝힌다 -->
+        <span class="badge">전체 <b class="num"><span data-v="q0:0:all_games">–</span>판</b>(레이팅 <span class="num" data-v="q0:0:rated_games">–</span>판)</span>
+        <span class="badge"><span class="num"><span data-v="q0:0:first_day">–</span> ~ <span data-v="q0:0:last_day">–</span></span></span>
+        <span class="badge">블리츠 <b class="num"><span data-v="q0:0:blitz_games">–</span>판</b>· 래피드 <b class="num"><span data-v="q0:0:rapid_games">–</span>판</b></span>
+        <span class="badge">현재 레이팅 블리츠 <b class="num" data-v="q0:3:time_class=blitz:latest_rating">–</b>· 래피드 <b class="num" data-v="q0:3:time_class=rapid:latest_rating">–</b></span>
+        <span class="badge badge--win">레이팅 기준(<span class="num" data-v="q0:4:games">–</span>판) <b class="num" data-v="q0:4:wins">–</b>승 <b class="num" data-v="q0:4:draws">–</b>무 <b class="num" data-v="q0:4:losses">–</b>패</span>
+        <span class="badge">레이팅 기준 점수율 <b class="num"><span data-v="q0:4:score_pct">–</span>%</b></span>
+      </div>
+    </section>
+```
+
+## 2026-12-06 00:56:25 · Re-export, verify, and recount summary numbers directly in SQL
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py | Select-Object -Last 1; python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\check_results.py" . | Select-Object -Last 1
+$q = @'
+USE chess_project;
+SELECT COUNT(*) AS all_games, SUM(time_class='blitz') AS blitz_games, SUM(time_class='rapid') AS rapid_games, SUM(rated=1) AS rated_games FROM games;
+SELECT COUNT(*) AS rated_games, SUM(r.outcome='win') AS wins, SUM(r.outcome='draw') AS draws, SUM(r.outcome='loss') AS losses FROM games g JOIN results r ON g.result_code=r.result_code WHERE g.rated=1;
+SELECT COUNT(*) AS white_rated_games FROM games WHERE rated=1 AND my_color='white';
+'@; $p="$env:TEMP\chk.sql"; [IO.File]::WriteAllText($p,$q,(New-Object Text.UTF8Encoding $false)); cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < $p"
+```
+
+결과:
+
+```
+저장: docs\data\results.js
+MISMATCHES: 0
++-----------+-------------+-------------+-------------+
+| all_games | blitz_games | rapid_games | rated_games |
++-----------+-------------+-------------+-------------+
+|      1708 |        1173 |         535 |        1666 |
++-----------+-------------+-------------+-------------+
++-------------+------+-------+--------+
+| rated_games | wins | draws | losses |
++-------------+------+-------+--------+
+|        1666 |  839 |    72 |    755 |
++-------------+------+-------+--------+
++-------------------+
+| white_rated_games |
++-------------------+
+|               835 |
++-------------------+
+```
+
+## 2026-12-06 00:56:48 · Retake 1280 and 768 screenshots
+
+```
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; $S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\edge4"; $D = "C:\Users\leeeu\Documents\chess-db\screenshots"
+foreach ($w in 1280, 768) {
+  $h = if ($w -eq 768) { 2250 } else { 1950 }
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--screenshot=`"$D\20261206_web_첫화면_$w.png`"","--window-size=$w,900","http://localhost:8765/index.html?v=$(Get-Random)"
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--virtual-time-budget=3000","--screenshot=`"$D\20261206_web_진단_$w.png`"","--window-size=$w,$h","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)"
+}
+"ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 00:56:58 · Make summary badges inline text with normal spacing
+
+```
+python - <<'EOF'
+p='docs/index.html'
+s=open(p,encoding='utf-8').read()
+for x,y in [('.badge { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px;','.badge { display: inline-block; padding: 4px 12px;'),
+            ('판</b>(레이팅 <span','판</b> (레이팅 <span'),
+            ('판</b>· 래피드','판</b> · 래피드'),
+            ('rating">–</b>· 래피드','rating">–</b> · 래피드'),
+            ('레이팅 기준(<span class="num" data-v="q0:4:games">–</span>판) <b','레이팅 기준 (<span class="num" data-v="q0:4:games">–</span>판) <b')]:
+    assert s.count(x)==1,x; s=s.replace(x,y)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+echo ok
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 00:57:09 · Retake result-screen screenshots at 1280 and 768
+
+```
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; $S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\edge5"; $D = "C:\Users\leeeu\Documents\chess-db\screenshots"
+foreach ($w in 1280, 768) {
+  $h = if ($w -eq 768) { 2250 } else { 1950 }
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--virtual-time-budget=3000","--screenshot=`"$D\20261206_web_진단_$w.png`"","--window-size=$w,$h","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)"
+}
+"ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 00:57:24 · Save the 375 screenshots as PNG
+
+```
+Add-Type -AssemblyName System.Drawing; $d="C:\Users\leeeu\.claude\projects\C--Users-leeeu-Documents-chess-db\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\tool-results"; $o="C:\Users\leeeu\Documents\chess-db\screenshots"
+$map=@{"mcp-Claude_Browser-blob-1796486236204-zeu438.jpg"="20261206_web_첫화면_375.png";"mcp-Claude_Browser-blob-1796486240072-m31xjg.jpg"="20261206_web_진단_375.png"}
+foreach($k in $map.Keys){ $i=[Drawing.Image]::FromFile("$d\$k"); $i.Save("$o\$($map[$k])",[Drawing.Imaging.ImageFormat]::Png); $i.Dispose() }; "saved"
+```
+
+결과:
+
+```
+saved
+```
+
+## 2026-12-06 00:57:41 · Append process-log entry
+
+```
+cat >> docs/process-log.md <<'EOF'
+
+## 2026-12-06 · 요약 줄 숫자 오류 수정 (판 수와 레이팅 구분)
+
+- 한 일:
+  - 진단 탭 요약 줄에서 블리츠 822 + 래피드 1267 = 2,089가 전체 1,708판보다 많았다. SQL로 다시 셌다.
+    - `SELECT time_class, COUNT(*) FROM games GROUP BY time_class;` → 블리츠 1,173 · 래피드 535 (합 1,708).
+    - 822와 1267은 판 수가 아니라 시간 제한별 **가장 최근 레이팅**(q0 SQL 4번 결과, `latest_rating`)이었다. 화면에 "블리츠 822", "래피드 1267"이라고만 쓰여 있어서 판 수처럼 읽혔다. SQL 값은 틀리지 않았고 화면 이름표가 문제였다.
+  - 요약 줄을 나눴다: "전체 1,708판 (레이팅 1,666판)", "블리츠 1,173판 · 래피드 535판"(q0 1번 결과), "현재 레이팅 블리츠 822 · 래피드 1267", "레이팅 기준 (1,666판) 839승 72무 755패", "레이팅 기준 점수율 52.5%". 새 SQL은 필요 없었다(필요한 값이 q0 결과에 이미 있음).
+  - 레퍼토리 "백 Italian 315판 37.7%"의 분모 = 백으로 둔 레이팅 반영 판 835판 (`SELECT COUNT(*) FROM games WHERE rated=1 AND my_color='white';`). 315 ÷ 835 = 37.7%.
+  - 첫 화면 제목을 "내 대국으로 찾는<br>다음 공부 오프닝"으로 줄바꿈.
+  - 약점 색을 밝은 회색에서 주황(#f08a3e 계열)으로 바꿨다. 색 이름 하나(`--weak`)를 바꿔서 막대, 범례, 공부 추천 카드 테두리·태그가 함께 바뀐다.
+  - 확인: export_results.py 다시 실행 → MySQL 결과와 results.js 모두 같음. 요약 줄 숫자 13칸을 results.js와 비교해 모두 같음. 1,708 = 1,173 + 535, 1,666 = 839 + 72 + 755. 캡처 6장(`screenshots/20261206_web_*`) 다시 찍음.
+- AI 제안: 822·1267은 레이팅이므로 숫자를 고치지 않고 이름표를 "현재 레이팅"으로 바꾸고, 판 수(1,173·535)를 따로 보이자고 했다.
+- 내 판단·수정: "숫자를 더해 보니 블리츠+래피드가 전체 판 수보다 많아서 오류를 발견함"
+  - 앞 단계의 AI 제안(약점 = 밝은 회색)을 주황으로 바꿨다. (이유 보충 필요)
+- 최종 결정과 이유: 판 수와 레이팅을 같은 모양으로 나란히 두면 더해서 읽게 된다. 숫자마다 무엇인지(판 / 레이팅 / 레이팅 기준)를 붙인다.
+- 새로 이해한 것: 숫자가 SQL 결과와 같아도, 이름표가 없으면 다른 뜻으로 읽힐 수 있다. 합계가 맞는지 더해 보는 것이 화면 검증 방법이 된다.
+EOF
+sed -i 's/주황(#f08a3e 계열)/주황(#f0883e)/' docs/process-log.md; echo ok
+```
+
+결과:
+
+```
+ok
+```
