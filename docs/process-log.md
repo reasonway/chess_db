@@ -529,7 +529,7 @@
   - `sql/analysis/` q0~q7을 로컬과 TiDB에서 각각 실행해 결과 파일을 글자 단위로 비교했다. 숫자는 모두 같았다. q0의 테이블별 행 수 표만 **행 순서**가 달랐다(TiDB는 repertoire가 openings보다 먼저 나옴).
     - 원인: `UNION ALL`은 행 순서를 정해 주지 않는다. 로컬은 우연히 쓴 순서대로 나왔을 뿐이다. → q0에 `ORDER BY table_name`을 넣어 순서를 고정했다. export_results.py 다시 실행 → results.js는 이 표의 행 순서만 바뀌었다(페이지는 테이블 이름으로 값을 찾으므로 화면 숫자는 같다). 다시 비교하니 q0~q7 8개 파일 모두 완전히 같았다.
     - `03_check.sql` 1번도 같은 UNION ALL이라 순서가 바뀌어 나왔지만(값은 같음), 이번에는 고치지 않았다.
-  - TiDB에 웹앱용 읽기 전용 계정 `<prefix>.reader`를 만들었다(`CREATE USER`와 비밀번호는 내가 직접 실행). `GRANT SELECT ON chess_project.*`만 주고 `SHOW GRANTS`로 확인: `USAGE ON *.*`(접속만 가능) + `SELECT ON chess_project.*`.
+  - TiDB에 웹앱용 읽기 전용 계정 `<TIDB_PREFIX>.reader`를 만들었다(`CREATE USER`와 비밀번호는 내가 직접 실행). `GRANT SELECT ON chess_project.*`만 주고 `SHOW GRANTS`로 확인: `USAGE ON *.*`(접속만 가능) + `SELECT ON chess_project.*`.
 - AI 제안: collation이 다르니 Q1~Q7 비교할 때 "확인"하겠다고 했다. q0 순서 차이는 값은 같다고 보고 그대로 두려 했다.
 - 내 판단·수정:
   - "AI Studio 앱이 내 컴퓨터 MySQL에 접속할 수 없어서 MySQL 호환 클라우드 DB인 TiDB에 같은 SQL 파일을 그대로 올림. 앱에는 SELECT만 되는 계정을 줘서 데이터가 바뀌지 않게 함"
@@ -540,3 +540,33 @@
   - "MySQL 호환"이어도 기본 설정(collation)이 다를 수 있다. 문자 비교·정렬 결과는 데이터가 아니라 collation이 정한다.
   - ORDER BY가 없으면 행 순서는 보장되지 않는다. 같은 SQL이 DB에 따라 다른 순서로 나올 수 있다.
   - 계정 권한은 DB 단위로 줄 수 있다. SELECT만 주면 앱이 데이터를 읽기만 하고 바꿀 수 없다.
+
+## 2026-12-06 · 웹앱용 SQL(sql/app/): 필터를 ? 자리표시자로 받기
+
+- 한 일:
+  - `sql/app/`에 AI Studio 웹앱이 쓸 SQL 3개를 만들었다. 계산은 기존 분석 SQL과 같고, 사용자가 고르는 값만 `?`로 받는다. 각 파일 맨 위에 `?` 순서와 원래 쿼리를 적었다.
+    - `app_summary.sql` (q0 1번·5번에서): 기간 안의 전체 판 수, 레이팅 판 수, 승·무·패, 점수율. ? = 기간 시작, 기간 끝.
+      전체 판 수도 세야 해서 `rated = 1`은 WHERE가 아니라 `CASE WHEN g.rated = 1`로 넣었다. 한 줄로 묶기만 하므로 최소 판 수(HAVING)는 없다.
+    - `app_family.sql` (Q6 7번·8번에서, 계산은 Q2·Q6과 같음): 색별 계열 점수율. ? = 기간 시작, 기간 끝, 최소 판 수.
+      Q6은 백·흑을 SELECT 두 개로 나눴지만 웹앱이 쿼리 하나로 받도록 `GROUP BY g.my_color, f.family_name`으로 합쳤다.
+    - `app_variations.sql` (Q7에서): 바리에이션별 판 수·승무패·점수율, 0판 포함. ? = 기간 시작, 기간 끝, 기간 시작, 기간 끝.
+      기간 필터는 LEFT JOIN games의 ON에 넣었다(WHERE에 넣으면 0판 행이 사라진다). 서브쿼리(이탈리안 전체 점수율)에도 같은 기간이 들어가서 같은 값을 두 번 넘긴다.
+      백·흑을 쿼리 하나로 만들려고 색 목록 `(SELECT 'white' UNION ALL SELECT 'black') c`를 variations와 CROSS JOIN 했다(색 2 x 바리에이션 8 = 16행).
+  - `03_check.sql` 1번(테이블별 행 수)에도 `ORDER BY table_name`을 넣었다(q0과 같은 이유).
+  - 확인 (TiDB, root 계정 login-path `tidb`): 파일 내용을 그대로 `PREPARE`하고 `EXECUTE ... USING`으로 ?에 값을 넣어 실행했다(웹앱이 값을 넘기는 방식과 같다). 전체 기간(2026-01-01 00:00 이상 ~ 2026-11-27 00:00 미만) + 최소 20판.
+    - app_summary: 1708판, 레이팅 1666판, 839승 72무 755패, 52.5% = q0 1번·5번과 같음
+    - app_family: 20행(백 10, 흑 10) = Q6 7번·8번과 글자 하나까지 같음
+    - app_variations: 16행 = Q7 1번·2번과 글자 하나까지 같음 (REGEXP 포함)
+    - 처음 비교할 때 Q6 결과 표 번호를 잘못 세서(5·6번 표는 첫 칸 이름이 my_color라 빠짐) "다름"으로 나왔다. 표를 다시 세서 비교하니 같았다.
+  - TiDB 계정 접두어를 저장소 파일에서 `<TIDB_PREFIX>`로 바꿨다(logs/run-log.md 자동 기록에 남아 있었음). 저장소가 Public이 될 수 있어서다.
+- AI 제안:
+  - app_summary에는 최소 판 수 ?를 넣지 않았다(묶음이 하나뿐이라 거를 것이 없음).
+  - app_family·app_variations는 백·흑을 쿼리 하나로 합쳤다(prepared statement는 한 번에 문장 하나만 실행할 수 있어서). app_variations의 CROSS JOIN은 수업에서 안 배운 방법이라, 대신 색을 ?로 받아 백·흑을 따로 부르는 방법도 있다.
+  - 테스트는 리터럴로 바꿔 붙이지 않고 PREPARE / EXECUTE USING으로 ?에 값을 넘겨서 했다.
+- 내 판단·수정: "웹앱에서 사용자가 고른 값(기간, 최소 판 수)을 SQL 문자열에 직접 붙이지 않고
+    ? 자리표시자로 넘기게 함. 입력값이 SQL로 실행되는 것(SQL 인젝션)을 막기 위해"
+- 최종 결정과 이유: 위 내 판단과 같음. AI 제안(위 세 가지)은 학생 확인 필요.
+- 새로 이해한 것:
+  - ?는 값이 들어갈 자리만 표시한다. DB가 SQL 모양을 먼저 정하고 값은 나중에 "값"으로만 넣기 때문에, 입력값에 SQL 문장이 들어 있어도 실행되지 않는다.
+  - ?는 이름이 없고 SQL에 나온 순서대로 채워진다. 같은 값이 두 군데 필요하면 두 번 넘긴다.
+  - 기간 조건도 LEFT JOIN에서는 ON에 둬야 0판 행이 남는다.

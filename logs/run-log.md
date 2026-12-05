@@ -11,30 +11,30 @@ Get-ChildItem "C:\Program Files\MySQL" -ErrorAction SilentlyContinue | Select-Ob
 결과:
 
 ```
-Name                  
-----                  
-MySQL Server 9.7      
-MySQL Workbench 8.0 CE
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
+Name                  
+----                  
+MySQL Server 9.7      
+MySQL Workbench 8.0 CE
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
+                      
 MySQL
 ```
 
@@ -47,26 +47,26 @@ Get-ChildItem "C:\Program Files\MySQL\MySQL Server 9.7\bin" -Filter "mysql*.exe"
 결과:
 
 ```
-mysql.exe
-mysqladmin.exe
-mysqlbinlog.exe
-mysqlcheck.exe
-mysqld.exe
-mysqldump.exe
-mysqlimport.exe
-mysqlrouter.exe
-mysqlrouter_bootstrap.exe
-mysqlrouter_keyring.exe
-mysqlrouter_mrs_client.exe
-mysqlrouter_passwd.exe
-mysqlrouter_plugin_info.exe
-mysqlshow.exe
-mysqlslap.exe
-mysql_configurator.exe
-mysql_config_editor.exe
-mysql_migrate_keyring.exe
-mysql_secure_installation.exe
-mysql_tzinfo_to_sql.exe
+mysql.exe
+mysqladmin.exe
+mysqlbinlog.exe
+mysqlcheck.exe
+mysqld.exe
+mysqldump.exe
+mysqlimport.exe
+mysqlrouter.exe
+mysqlrouter_bootstrap.exe
+mysqlrouter_keyring.exe
+mysqlrouter_mrs_client.exe
+mysqlrouter_passwd.exe
+mysqlrouter_plugin_info.exe
+mysqlshow.exe
+mysqlslap.exe
+mysql_configurator.exe
+mysql_config_editor.exe
+mysql_migrate_keyring.exe
+mysql_secure_installation.exe
+mysql_tzinfo_to_sql.exe
 MySQL Running
 ```
 
@@ -79,19 +79,19 @@ MySQL Running
 결과:
 
 ```
-VERSION()	CURRENT_USER()
-9.7.2	root@localhost
-Database
-anki_chess
-attend_db
-chess_archive
-information_schema
-mysql
-performance_schema
-sakila
-shop_db
-sys
-users
+VERSION()	CURRENT_USER()
+9.7.2	root@localhost
+Database
+anki_chess
+attend_db
+chess_archive
+information_schema
+mysql
+performance_schema
+sakila
+shop_db
+sys
+users
 world
 ```
 
@@ -106,49 +106,49 @@ if ($LASTEXITCODE -eq 0) { cmd /c "$m --table < sql\03_check.sql"; "[03_check] e
 결과:
 
 ```
-[01_schema] exit code: 0
-[02_data] exit code: 0
-+------------+-----------+
-| table_name | row_count |
-+------------+-----------+
-| families   |       149 |
-| results    |        11 |
-| openings   |        84 |
-| games      |       100 |
-| repertoire |         1 |
-+------------+-----------+
-+-----------+---------------+---------------+
-| all_games | with_accuracy | accuracy_null |
-+-----------+---------------+---------------+
-|       100 |            38 |            62 |
-+-----------+---------------+---------------+
-+----------+---------+-------+
-| my_color | outcome | games |
-+----------+---------+-------+
-| black    | loss    |    23 |
-| black    | win     |    26 |
-| white    | draw    |     4 |
-| white    | loss    |    29 |
-| white    | win     |    18 |
-+----------+---------+-------+
-+----------------------------------------------------------------------+---------------------+
-| opening_name                                                         | family_name         |
-+----------------------------------------------------------------------+---------------------+
-| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                 | Sicilian Defense    |
-| Indian Game Knights Variation 2...e6 3.Nc3 d5                        | Indian Defense      |
-| Indian Game London System 3...c5 4.e3 Nc6                            | Indian Defense      |
-| Indian Game East Indian Seirawan Attack                              | Indian Defense      |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5          | Italian Game        |
-| Giuoco Piano Game Evans Accepted Pierce Compromised Defense          | Italian Game        |
-| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                  | Alekhine Defense    |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                | Italian Game        |
-| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7              | Queen's Pawn Game   |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6       | Italian Game        |
-| Indian Game London System 3...c5 4.e3 Qb6                            | Indian Defense      |
-| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5 | Queen's Pawn Game   |
-| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5   | Nimzo-Larsen Attack |
-| Queens Pawn Opening Accelerated London System 2...Nf6                | Queen's Pawn Game   |
-+----------------------------------------------------------------------+---------------------+
+[01_schema] exit code: 0
+[02_data] exit code: 0
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| results    |        11 |
+| openings   |        84 |
+| games      |       100 |
+| repertoire |         1 |
++------------+-----------+
++-----------+---------------+---------------+
+| all_games | with_accuracy | accuracy_null |
++-----------+---------------+---------------+
+|       100 |            38 |            62 |
++-----------+---------------+---------------+
++----------+---------+-------+
+| my_color | outcome | games |
++----------+---------+-------+
+| black    | loss    |    23 |
+| black    | win     |    26 |
+| white    | draw    |     4 |
+| white    | loss    |    29 |
+| white    | win     |    18 |
++----------+---------+-------+
++----------------------------------------------------------------------+---------------------+
+| opening_name                                                         | family_name         |
++----------------------------------------------------------------------+---------------------+
+| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                 | Sicilian Defense    |
+| Indian Game Knights Variation 2...e6 3.Nc3 d5                        | Indian Defense      |
+| Indian Game London System 3...c5 4.e3 Nc6                            | Indian Defense      |
+| Indian Game East Indian Seirawan Attack                              | Indian Defense      |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5          | Italian Game        |
+| Giuoco Piano Game Evans Accepted Pierce Compromised Defense          | Italian Game        |
+| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                  | Alekhine Defense    |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                | Italian Game        |
+| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7              | Queen's Pawn Game   |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6       | Italian Game        |
+| Indian Game London System 3...c5 4.e3 Qb6                            | Indian Defense      |
+| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5 | Queen's Pawn Game   |
+| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5   | Nimzo-Larsen Attack |
+| Queens Pawn Opening Accelerated London System 2...Nf6                | Queen's Pawn Game   |
++----------------------------------------------------------------------+---------------------+
 [03_check] exit code: 0
 ```
 
@@ -161,17 +161,17 @@ if ($LASTEXITCODE -eq 0) { cmd /c "$m --table < sql\03_check.sql"; "[03_check] e
 결과:
 
 ```
-anki_chess
-attend_db
-chess_archive
-chess_project
-information_schema
-mysql
-performance_schema
-sakila
-shop_db
-sys
-users
+anki_chess
+attend_db
+chess_archive
+chess_project
+information_schema
+mysql
+performance_schema
+sakila
+shop_db
+sys
+users
 world
 ```
 
@@ -185,20 +185,20 @@ git --version; Get-ChildItem -Recurse -Force -File | Where-Object FullName -notm
 
 ```
 git version 2.56.0.windows.4
-       126  .gitignore
-      6991  CLAUDE.md
-      1477  README.md
-       317  .claude\settings.json
-      2217  .claude\hooks\log_run.py
-     17412  data\games_100.json
-      3069  data\lichess_families.json
-      3372  docs\process-log.md
-         0  logs\.gitkeep
-      5910  logs\run-log.md
-         0  screenshots\.gitkeep
-      2801  sql\01_schema.sql
-     30436  sql\02_data.sql
-      1167  sql\03_check.sql
+       126  .gitignore
+      6991  CLAUDE.md
+      1477  README.md
+       317  .claude\settings.json
+      2217  .claude\hooks\log_run.py
+     17412  data\games_100.json
+      3069  data\lichess_families.json
+      3372  docs\process-log.md
+         0  logs\.gitkeep
+      5910  logs\run-log.md
+         0  screenshots\.gitkeep
+      2801  sql\01_schema.sql
+     30436  sql\02_data.sql
+      1167  sql\03_check.sql
       6364  tools\build_sql.py
 ```
 
@@ -211,36 +211,36 @@ Get-Content .gitignore; "---settings"; Get-Content .claude\settings.json; "---pe
 결과:
 
 ```
-# 媛쒖씤 ?ㅼ젙 (怨듭쑀?섏? ?딆쓬)
-.claude/settings.local.json
-.my.cnf
-*.cnf
-
-# ?뚯씠???꾩떆 ?뚯씪
-__pycache__/
-*.pyc
----settings
-{
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_run.py"],
-            "timeout": 20
-          }
-        ]
-      }
-    ]
-  }
-}
----peek
-100
-['188053526908', 1795690497, 'blitz', '180+2', 1, 'black', 822, 837, '1.e4 c5', 69.49, 'resigned', 'B36', 'https://www.chess.com/openings/Sicilian-Defense-Old-Sicilian-Open-Accelerated-Dragon-Variation-5.Bc4-Bg7']
-['187243028032', 1794724661, 'blitz', '180', 1, 'white', 882, 848, '1.e4 c6', 56.62, 'win', 'B10', 'https://www.chess.com/openings/Caro-Kann-Defense-Two-Knights-Attack...4.Nxe4-Nf6-5.Qe2-Nxe4-6.Qxe4']
+# 媛쒖씤 ?ㅼ젙 (怨듭쑀?섏? ?딆쓬)
+.claude/settings.local.json
+.my.cnf
+*.cnf
+
+# ?뚯씠???꾩떆 ?뚯씪
+__pycache__/
+*.pyc
+---settings
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_run.py"],
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}
+---peek
+100
+['188053526908', 1795690497, 'blitz', '180+2', 1, 'black', 822, 837, '1.e4 c5', 69.49, 'resigned', 'B36', 'https://www.chess.com/openings/Sicilian-Defense-Old-Sicilian-Open-Accelerated-Dragon-Variation-5.Bc4-Bg7']
+['187243028032', 1794724661, 'blitz', '180', 1, 'white', 882, 848, '1.e4 c6', 56.62, 'win', 'B10', 'https://www.chess.com/openings/Caro-Kann-Defense-Two-Knights-Attack...4.Nxe4-Nf6-5.Qe2-Nxe4-6.Qxe4']
 ['str']
 ```
 
@@ -373,7 +373,7 @@ python -c "t=open('data/games_100.json',encoding='utf-8').read();print(repr(t[:3
 결과:
 
 ```
-'[["188053526908",1795690497,"blitz","180+2",1,"black",822,837,"1.e4 c5",69.49,"resigned","B36","https://www.chess.com/openings/Sicilian-Defense-Old-Sicilian-Open-Accelerated-Dragon-Variation-5.Bc4-Bg7"],["188053297098",1795690302,"blitz","180+2",1,"white",830,794,"1.e4 c6",81.4,"win","B10","https://'
+'[["188053526908",1795690497,"blitz","180+2",1,"black",822,837,"1.e4 c5",69.49,"resigned","B36","https://www.chess.com/openings/Sicilian-Defense-Old-Sicilian-Open-Accelerated-Dragon-Variation-5.Bc4-Bg7"],["188053297098",1795690302,"blitz","180+2",1,"white",830,794,"1.e4 c6",81.4,"win","B10","https://'
 1
 ```
 
@@ -386,15 +386,15 @@ python tools/fetch_games.py
 결과:
 
 ```
-2026-03: 50판
-2026-04: 86판
-2026-05: 259판
-2026-06: 241판
-2026-07: 72판
-2026-08: 46판
-2026-09: 305판
-2026-10: 386판
-2026-11: 502판
+2026-03: 50판
+2026-04: 86판
+2026-05: 259판
+2026-06: 241판
+2026-07: 72판
+2026-08: 46판
+2026-09: 305판
+2026-10: 386판
+2026-11: 502판
 저장: games_all.json 1708 판 / 제외: {'rules': 7, 'time_class': 232, 'after_cutoff': 0}
 ```
 
@@ -407,12 +407,12 @@ python -I "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73
 결과:
 
 ```
-ids unique: True
-trial games missing: 0 | differing cells: 0
-time_class: Counter({'blitz': 1173, 'rapid': 535})
-result codes: Counter({'win': 873, 'resigned': 557, 'checkmated': 133, 'timeout': 67, 'repetition': 21, 'stalemate': 20, 'insufficient': 12, 'timevsinsufficient': 12, 'agreed': 11, 'abandoned': 2})
-None counts: {'acc': 669}
-range: 2026-03-08 19:41:32+09:00 ~ 2026-11-26 19:54:57+09:00
+ids unique: True
+trial games missing: 0 | differing cells: 0
+time_class: Counter({'blitz': 1173, 'rapid': 535})
+result codes: Counter({'win': 873, 'resigned': 557, 'checkmated': 133, 'timeout': 67, 'repetition': 21, 'stalemate': 20, 'insufficient': 12, 'timevsinsufficient': 12, 'agreed': 11, 'abandoned': 2})
+None counts: {'acc': 669}
+range: 2026-03-08 19:41:32+09:00 ~ 2026-11-26 19:54:57+09:00
 distinct eco urls: 620
 ```
 
@@ -425,19 +425,19 @@ python -I "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73
 결과:
 
 ```
-unique unmatched urls: 20 games: 43
-  13��   5��  Van-t-Kruijs-Opening  ECO=A00
-   8��   4��  Owens-Defense  ECO=B00
-   4��   2��  Owens  ECO=B00
-   4��   1��  Kings-Fianchetto-Opening  ECO=A00
-   3��   2��  Kings-Fianchetto-Opening-Indian-Defense  ECO=A00
-   2��   1��  Birds-Opening-Dutch-Variation  ECO=A03
-   2��   1��  Kings-Fianchetto  ECO=A00
-   2��   1��  Birds-Opening  ECO=A02
-   2��   1��  Undefined  ECO=A00
-   2��   1��  Kings-Fianchetto-Opening-Catalan-Formation  ECO=A00
-   1��   1��  Anderssen-Opening-Creepy-Crawly-Formation-Classical-Defense  ECO=A00
-
+unique unmatched urls: 20 games: 43
+  13��   5��  Van-t-Kruijs-Opening  ECO=A00
+   8��   4��  Owens-Defense  ECO=B00
+   4��   2��  Owens  ECO=B00
+   4��   1��  Kings-Fianchetto-Opening  ECO=A00
+   3��   2��  Kings-Fianchetto-Opening-Indian-Defense  ECO=A00
+   2��   1��  Birds-Opening-Dutch-Variation  ECO=A03
+   2��   1��  Kings-Fianchetto  ECO=A00
+   2��   1��  Birds-Opening  ECO=A02
+   2��   1��  Undefined  ECO=A00
+   2��   1��  Kings-Fianchetto-Opening-Catalan-Formation  ECO=A00
+   1��   1��  Anderssen-Opening-Creepy-Crawly-Formation-Classical-Defense  ECO=A00
+
 lichess families sample matching keywords:
 ```
 
@@ -450,22 +450,22 @@ python -I "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73
 결과:
 
 ```
-Kruijs -> ["Van't Kruijs Opening"]
-Owen -> ['Owen Defense']
-Bird -> ['Bird Opening']
-Anderssen -> ["Anderssen's Opening"]
-Hungarian -> ['Hungarian Opening']
-Fianchetto -> []
-Catalan -> ['Catalan Opening']
-Dutch -> ['Dutch Defense']
-Indian -> ['Bogo-Indian Defense', 'East Indian Defense', 'Indian Defense', "King's Indian Attack", "King's Indian Attack, with Bf5", "King's Indian Attack, with e6", "King's Indian Defense", 'Nimzo-Indian Defense', 'Old Indian Defense', "Pseudo Queen's Indian Defense", "Queen's Indian Accelerated", "Queen's Indian Defense", "Queen's Indian Defense, with e3", "Queen's Indian Defense, with e3, Bb4+ Line", 'Slav Indian']
-Benko -> ['Benko Gambit', 'Benko Gambit Accepted', 'Benko Gambit Declined']
-Zukertort -> ['Zukertort Defense', 'Zukertort Opening']
-Van-t-Kruijs {('black', '1.e3 e5'): 4, ('black', '1.e3 Nf6'): 6, ('white', '1.e3 d5'): 1, ('black', '1.e3 e6'): 1, ('black', '1.e3 d5'): 1}
-Owens {('white', '1.e4 b6'): 8, ('white', '1.e4 e6'): 4}
-Kings-Fianchetto {('black', '1.g3 Nf6'): 9, ('black', '1.g3 e6'): 1, ('black', '1.g3 d5'): 1}
-Birds-Opening {('black', '1.f4 Nf6'): 2, ('black', '1.f4 d5'): 2}
-Undefined {('black', '1.a4 Nf6'): 1, ('black', '1.Nh3 e5'): 1}
+Kruijs -> ["Van't Kruijs Opening"]
+Owen -> ['Owen Defense']
+Bird -> ['Bird Opening']
+Anderssen -> ["Anderssen's Opening"]
+Hungarian -> ['Hungarian Opening']
+Fianchetto -> []
+Catalan -> ['Catalan Opening']
+Dutch -> ['Dutch Defense']
+Indian -> ['Bogo-Indian Defense', 'East Indian Defense', 'Indian Defense', "King's Indian Attack", "King's Indian Attack, with Bf5", "King's Indian Attack, with e6", "King's Indian Defense", 'Nimzo-Indian Defense', 'Old Indian Defense', "Pseudo Queen's Indian Defense", "Queen's Indian Accelerated", "Queen's Indian Defense", "Queen's Indian Defense, with e3", "Queen's Indian Defense, with e3, Bb4+ Line", 'Slav Indian']
+Benko -> ['Benko Gambit', 'Benko Gambit Accepted', 'Benko Gambit Declined']
+Zukertort -> ['Zukertort Defense', 'Zukertort Opening']
+Van-t-Kruijs {('black', '1.e3 e5'): 4, ('black', '1.e3 Nf6'): 6, ('white', '1.e3 d5'): 1, ('black', '1.e3 e6'): 1, ('black', '1.e3 d5'): 1}
+Owens {('white', '1.e4 b6'): 8, ('white', '1.e4 e6'): 4}
+Kings-Fianchetto {('black', '1.g3 Nf6'): 9, ('black', '1.g3 e6'): 1, ('black', '1.g3 d5'): 1}
+Birds-Opening {('black', '1.f4 Nf6'): 2, ('black', '1.f4 d5'): 2}
+Undefined {('black', '1.a4 Nf6'): 1, ('black', '1.Nh3 e5'): 1}
 Anderssen {('black', '1.h3 e5'): 1}
 ```
 
@@ -478,7 +478,7 @@ python -I -c "import json,sys;sys.stdout.reconfigure(encoding='utf-8');f=json.lo
 결과:
 
 ```
-['Amar Opening', 'Clemenz Opening', 'Grob Opening', 'Polish Defense', 'Polish Opening', 'Polish Opening, with d5', 'Ware Defense', 'Ware Opening']
+['Amar Opening', 'Clemenz Opening', 'Grob Opening', 'Polish Defense', 'Polish Opening', 'Polish Opening, with d5', 'Ware Defense', 'Ware Opening']
 ['https://www.chess.com/openings/Anderssen-Opening-Creepy-Crawly-Formation-Classical-Defense', 'https://www.chess.com/openings/Ruy-Lopez-Opening-Morphy-Defense-Anderssen-Variation-5...b5-6.Bb3-Be7-7.Nc3', 'https://www.chess.com/openings/Scandinavian-Defense-Mieses-Kotrc-Main-Line-Anderssen-Goteborg-System', 'https://www.chess.com/openings/Undefined', 'https://www.chess.com/openings/Vienna-Game-Anderssen-Defense-3.Bc4-Nf6']
 ```
 
@@ -503,12 +503,12 @@ python tools/build_sql.py; "exit: $LASTEXITCODE"; Get-Content sql\02_data.sql -T
 결과:
 
 ```
-games: 1708 openings: 620 auto: 477 manual: 142 none: 1
-exit: 0
--- 02_data.sql : tools/build_sql.py 가 data/ 의 원본으로 만든 파일 (직접 고치지 말 것)
--- 대국 1708판, 오프닝 620개, 계열 149개, 결과 코드 11개
-
-(375, 'A00', 'https://www.chess.com/openings/Undefined', 'Undefined', NULL, 'none'),
+games: 1708 openings: 620 auto: 477 manual: 142 none: 1
+exit: 0
+-- 02_data.sql : tools/build_sql.py 가 data/ 의 원본으로 만든 파일 (직접 고치지 말 것)
+-- 대국 1708판, 오프닝 620개, 계열 149개, 결과 코드 11개
+
+(375, 'A00', 'https://www.chess.com/openings/Undefined', 'Undefined', NULL, 'none'),
 294,564 bytes
 ```
 
@@ -529,69 +529,69 @@ $lines[0..($starts[3]+7)]; "... (4번 표 생략) ..."; $lines[$starts[4]..($lin
 결과:
 
 ```
-[01_schema] exit code: 0
-[02_data] exit code: 0
-[03_check] exit code: 0
-tables found: 0 (starts at lines )
-+------------+-----------+
-| table_name | row_count |
-+------------+-----------+
-| families   |       149 |
-| results    |        11 |
-| openings   |       620 |
-| games      |      1708 |
-| repertoire |         1 |
-... (4번 표 생략) ...
-+------------+-----------+
-| table_name | row_count |
-+------------+-----------+
-| families   |       149 |
-| results    |        11 |
-| openings   |       620 |
-| games      |      1708 |
-| repertoire |         1 |
-+------------+-----------+
-+-----------+---------------+---------------+
-| all_games | with_accuracy | accuracy_null |
-+-----------+---------------+---------------+
-|      1708 |          1039 |           669 |
-+-----------+---------------+---------------+
-+----------+---------+-------+
-| my_color | outcome | games |
-+----------+---------+-------+
-| black    | draw    |    42 |
-| black    | loss    |   394 |
-| black    | win     |   414 |
-| white    | draw    |    34 |
-| white    | loss    |   365 |
-| white    | win     |   459 |
-+----------+---------+-------+
-+----------------------------------------------------------------------------------+----------------------+
-| opening_name                                                                     | family_name          |
-+----------------------------------------------------------------------------------+----------------------+
-| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                             | Sicilian Defense     |
-| Indian Game Knights Variation 2...e6 3.Nc3 d5                                    | Indian Defense       |
-| Indian Game London System 3...c5 4.e3 Nc6                                        | Indian Defense       |
-| Indian Game East Indian Seirawan Attack                                          | Indian Defense       |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5                      | Italian Game         |
-| Giuoco Piano Game Evans Accepted Pierce Compromised Defense                      | Italian Game         |
-| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                              | Alekhine Defense     |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                            | Italian Game         |
-| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7                          | Queen's Pawn Game    |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6                   | Italian Game         |
-| Indian Game London System 3...c5 4.e3 Qb6                                        | Indian Defense       |
-| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5             | Queen's Pawn Game    |
-| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5               | Nimzo-Larsen Attack  |
-| Queens Pawn Opening Accelerated London System 2...Nf6                            | Queen's Pawn Game    |
-| Queens Pawn Opening 1...d5 2.c3 Nf6                                              | Queen's Pawn Game    |
-| Nimzowitsch Larsen Attack Classical Variation 2.Bb2 Nf6                          | Nimzo-Larsen Attack  |
-| Giuoco Piano Game Center Attack Greco Attack                                     | Italian Game         |
-| Queens Pawn Opening 1...d5 2.e3 Nf6                                              | Queen's Pawn Game    |
-| Giuoco Piano Game Evans Accepted McDonnell Defense 6.d4 exd4 7.O-O               | Italian Game         |
-| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c5                          | Queen's Pawn Game    |
-| Giuoco Piano Game Giuoco Pianissimo Italian Four Knights Canal Variation 6...Na5 | Italian Game         |
-| Giuoco Piano Game Four Knights Naroditsky Variation                              | Italian Game         |
-| Kings Fianchetto Opening 1...d5 2.Bg2 Nf6                                        | Hungarian Opening    |
+[01_schema] exit code: 0
+[02_data] exit code: 0
+[03_check] exit code: 0
+tables found: 0 (starts at lines )
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| results    |        11 |
+| openings   |       620 |
+| games      |      1708 |
+| repertoire |         1 |
+... (4번 표 생략) ...
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| results    |        11 |
+| openings   |       620 |
+| games      |      1708 |
+| repertoire |         1 |
++------------+-----------+
++-----------+---------------+---------------+
+| all_games | with_accuracy | accuracy_null |
++-----------+---------------+---------------+
+|      1708 |          1039 |           669 |
++-----------+---------------+---------------+
++----------+---------+-------+
+| my_color | outcome | games |
++----------+---------+-------+
+| black    | draw    |    42 |
+| black    | loss    |   394 |
+| black    | win     |   414 |
+| white    | draw    |    34 |
+| white    | loss    |   365 |
+| white    | win     |   459 |
++----------+---------+-------+
++----------------------------------------------------------------------------------+----------------------+
+| opening_name                                                                     | family_name          |
++----------------------------------------------------------------------------------+----------------------+
+| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                             | Sicilian Defense     |
+| Indian Game Knights Variation 2...e6 3.Nc3 d5                                    | Indian Defense       |
+| Indian Game London System 3...c5 4.e3 Nc6                                        | Indian Defense       |
+| Indian Game East Indian Seirawan Attack                                          | Indian Defense       |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5                      | Italian Game         |
+| Giuoco Piano Game Evans Accepted Pierce Compromised Defense                      | Italian Game         |
+| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                              | Alekhine Defense     |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                            | Italian Game         |
+| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7                          | Queen's Pawn Game    |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6                   | Italian Game         |
+| Indian Game London System 3...c5 4.e3 Qb6                                        | Indian Defense       |
+| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5             | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5               | Nimzo-Larsen Attack  |
+| Queens Pawn Opening Accelerated London System 2...Nf6                            | Queen's Pawn Game    |
+| Queens Pawn Opening 1...d5 2.c3 Nf6                                              | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Classical Variation 2.Bb2 Nf6                          | Nimzo-Larsen Attack  |
+| Giuoco Piano Game Center Attack Greco Attack                                     | Italian Game         |
+| Queens Pawn Opening 1...d5 2.e3 Nf6                                              | Queen's Pawn Game    |
+| Giuoco Piano Game Evans Accepted McDonnell Defense 6.d4 exd4 7.O-O               | Italian Game         |
+| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c5                          | Queen's Pawn Game    |
+| Giuoco Piano Game Giuoco Pianissimo Italian Four Knights Canal Variation 6...Na5 | Italian Game         |
+| Giuoco Piano Game Four Knights Naroditsky Variation                              | Italian Game         |
+| Kings Fianchetto Opening 1...d5 2.Bg2 Nf6                                        | Hungarian Opening    |
 | Giu
 ... (이하 13343자 생략)
 ```
@@ -612,29 +612,29 @@ $changed = $old | Where-Object { $p = $_ -split "`t"; $newMap[$p[0]] -ne $p[1] }
 결과:
 
 ```
-old mappings: 84, changed or missing: 0
-+--------------+----------+
-| family_match | openings |
-+--------------+----------+
-| auto         |      477 |
-| manual       |      142 |
-| none         |        1 |
-+--------------+----------+
-+-----------+-------------------+
-| all_games | family_null_games |
-+-----------+-------------------+
-|      1708 |                 2 |
-+-----------+-------------------+
-+------------+-------+
-| time_class | games |
-+------------+-------+
-| rapid      |   535 |
-| blitz      |  1173 |
-+------------+-------+
-+---------------------+---------------------+
-| MIN(played_at)      | MAX(played_at)      |
-+---------------------+---------------------+
-| 2026-03-08 19:41:32 | 2026-11-26 19:54:57 |
+old mappings: 84, changed or missing: 0
++--------------+----------+
+| family_match | openings |
++--------------+----------+
+| auto         |      477 |
+| manual       |      142 |
+| none         |        1 |
++--------------+----------+
++-----------+-------------------+
+| all_games | family_null_games |
++-----------+-------------------+
+|      1708 |                 2 |
++-----------+-------------------+
++------------+-------+
+| time_class | games |
++------------+-------+
+| rapid      |   535 |
+| blitz      |  1173 |
++------------+-------+
++---------------------+---------------------+
+| MIN(played_at)      | MAX(played_at)      |
++---------------------+---------------------+
+| 2026-03-08 19:41:32 | 2026-11-26 19:54:57 |
 +---------------------+---------------------+
 ```
 
@@ -706,9 +706,9 @@ Get-ChildItem screenshots -File | ForEach-Object Name; "--- gh:"; (Get-Command g
 결과:
 
 ```
-.gitkeep
---- gh:
---- remote:
+.gitkeep
+--- gh:
+--- remote:
  M logs/run-log.md
 ```
 
@@ -737,7 +737,7 @@ git fetch origin 2>$null; git status -sb | Select-Object -First 1; git log --one
 결과:
 
 ```
-## main...origin/main
+## main...origin/main
 37bb508 run-log 갱신 (GitHub 연결 전)
 7f29b50 데이터 범위를 래피드·블리츠 전체 1,708판으로 확장
 d14e849 첫 커밋: 100판 시험판으로 DB 구축
@@ -763,7 +763,7 @@ git add CLAUDE.md docs/process-log.md logs/run-log.md; git commit -q -m "GitHub 
 ```
 warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
 warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
-exit: 0
+exit: 0
 ## main...origin/main
 ```
 
@@ -779,17 +779,17 @@ git remote -v; git branch -vv; git fetch origin 2>&1 | Out-String; "--- local vs
 origin	https://github.com/reasonway/chess_db.git (fetch)
 origin	https://github.com/reasonway/chess_db.git (push)
 * main 85e7ee6 [origin/main] GitHub 연결 기록
-
---- local vs origin:
+
+--- local vs origin:
 85e7ee6 (HEAD -> main, origin/main, origin/HEAD) GitHub 연결 기록
 37bb508 run-log 갱신 (GitHub 연결 전)
 7f29b50 데이터 범위를 래피드·블리츠 전체 1,708판으로 확장
 d14e849 첫 커밋: 100판 시험판으로 DB 구축
---- ahead/behind (local...origin/main):
+--- ahead/behind (local...origin/main):
 0	0
---- status:
+--- status:
  M logs/run-log.md
---- diff stat:
+--- diff stat:
  logs/run-log.md | 24 ++++++++++++++++++++++++
  1 file changed, 24 insertions(+)
 ```
@@ -858,21 +858,21 @@ index 3b477cd..e9c9044 100644
 결과:
 
 ```
-+------------+--------------+-------+
-| time_class | time_control | games |
-+------------+--------------+-------+
-| blitz      | 180          |   576 |
-| blitz      | 300          |   398 |
-| rapid      | 600          |   260 |
-| rapid      | 900+10       |   259 |
-| blitz      | 180+2        |   199 |
-| rapid      | 600+5        |    16 |
-+------------+--------------+-------+
-+------------+-------------+---------------+
-| time_class | rated_games | unrated_games |
-+------------+-------------+---------------+
-| rapid      |         498 |            37 |
-| blitz      |        1168 |             5 |
++------------+--------------+-------+
+| time_class | time_control | games |
++------------+--------------+-------+
+| blitz      | 180          |   576 |
+| blitz      | 300          |   398 |
+| rapid      | 600          |   260 |
+| rapid      | 900+10       |   259 |
+| blitz      | 180+2        |   199 |
+| rapid      | 600+5        |    16 |
++------------+--------------+-------+
++------------+-------------+---------------+
+| time_class | rated_games | unrated_games |
++------------+-------------+---------------+
+| rapid      |         498 |            37 |
+| blitz      |        1168 |             5 |
 +------------+-------------+---------------+
 ```
 
@@ -885,22 +885,22 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+----------+------------+---------+-------+
-| my_color | time_class | outcome | games |
-+----------+------------+---------+-------+
-| black    | blitz      | draw    |    26 |
-| black    | blitz      | loss    |   278 |
-| black    | blitz      | win     |   277 |
-| white    | blitz      | draw    |    27 |
-| white    | blitz      | loss    |   271 |
-| white    | blitz      | win     |   289 |
-| black    | rapid      | draw    |    13 |
-| black    | rapid      | loss    |   114 |
-| black    | rapid      | win     |   123 |
-| white    | rapid      | draw    |     6 |
-| white    | rapid      | loss    |    92 |
-| white    | rapid      | win     |   150 |
-+----------+------------+---------+-------+
++----------+------------+---------+-------+
+| my_color | time_class | outcome | games |
++----------+------------+---------+-------+
+| black    | blitz      | draw    |    26 |
+| black    | blitz      | loss    |   278 |
+| black    | blitz      | win     |   277 |
+| white    | blitz      | draw    |    27 |
+| white    | blitz      | loss    |   271 |
+| white    | blitz      | win     |   289 |
+| black    | rapid      | draw    |    13 |
+| black    | rapid      | loss    |   114 |
+| black    | rapid      | win     |   123 |
+| white    | rapid      | draw    |     6 |
+| white    | rapid      | loss    |    92 |
+| white    | rapid      | win     |   150 |
++----------+------------+---------+-------+
 exit: 0
 ```
 
@@ -913,14 +913,14 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+------------+----------+-------+------+-------+--------+-----------+
-| time_class | my_color | games | wins | draws | losses | score_pct |
-+------------+----------+-------+------+-------+--------+-----------+
-| blitz      | black    |   581 |  277 |    26 |    278 |      49.9 |
-| blitz      | white    |   587 |  289 |    27 |    271 |      51.5 |
-| rapid      | black    |   250 |  123 |    13 |    114 |      51.8 |
-| rapid      | white    |   248 |  150 |     6 |     92 |      61.7 |
-+------------+----------+-------+------+-------+--------+-----------+
++------------+----------+-------+------+-------+--------+-----------+
+| time_class | my_color | games | wins | draws | losses | score_pct |
++------------+----------+-------+------+-------+--------+-----------+
+| blitz      | black    |   581 |  277 |    26 |    278 |      49.9 |
+| blitz      | white    |   587 |  289 |    27 |    271 |      51.5 |
+| rapid      | black    |   250 |  123 |    13 |    114 |      51.8 |
+| rapid      | white    |   248 |  150 |     6 |     92 |      61.7 |
++------------+----------+-------+------+-------+--------+-----------+
 exit: 0
 ```
 
@@ -978,11 +978,11 @@ Get-ChildItem screenshots -File | ForEach-Object { "{0,10:N0}  {1}  {2}" -f $_.L
 결과:
 
 ```
-0  11-26 22:57  .gitkeep
-    67,167  11-27 10:29  03_check_1.png
-    56,912  11-27 10:30  03_check_2.png
-    49,189  11-27 10:31  03_check_3.png
-    81,290  11-27 10:31  03_check_4.png
+0  11-26 22:57  .gitkeep
+    67,167  11-27 10:29  03_check_1.png
+    56,912  11-27 10:30  03_check_2.png
+    49,189  11-27 10:31  03_check_3.png
+    81,290  11-27 10:31  03_check_4.png
     66,814  11-27 10:31  Q1_check.png
 ```
 
@@ -995,7 +995,7 @@ $b = [IO.File]::ReadAllBytes("sql\q1_color_timeclass.sql")[0..11]; ($b | ForEach
 결과:
 
 ```
-2D 2D 20 51 31 20 28 EC B5 9C EC A2
+2D 2D 20 51 31 20 28 EC B5 9C EC A2
 2D 2D 20 30 33 5F
 ```
 
@@ -1014,11 +1014,11 @@ Get-ChildItem -File | ForEach-Object Name
 결과:
 
 ```
-.gitkeep
-20261127_check1_행수.png
-20261127_check2_정확도NULL.png
-20261127_check3_색별결과.png
-20261127_check4_manual연결.png
+.gitkeep
+20261127_check1_행수.png
+20261127_check2_정확도NULL.png
+20261127_check3_색별결과.png
+20261127_check4_manual연결.png
 20261127_Q1_색시간별점수율.png
 ```
 
@@ -1054,26 +1054,26 @@ d9fa3b2 Workbench 캡처 추가 (03_check 1~4번, Q1)
 결과:
 
 ```
-+----------------------+-------+----------+----------+
-| family_name          | games | as_white | as_black |
-+----------------------+-------+----------+----------+
-| Italian Game         |   422 |      315 |      107 |
-| King's Pawn Opening  |   153 |       76 |       77 |
-| Scandinavian Defense |   109 |       99 |       10 |
-| Four Knights Game    |    99 |        4 |       95 |
-| Indian Defense       |    65 |        2 |       63 |
-| Sicilian Defense     |    64 |       56 |        8 |
-| Queen's Pawn Game    |    63 |        0 |       63 |
-| Caro-Kann Defense    |    59 |       59 |        0 |
-| French Defense       |    59 |       44 |       15 |
-| Philidor Defense     |    57 |       56 |        1 |
-| Petrov's Defense     |    49 |       31 |       18 |
-| Scotch Game          |    48 |        1 |       47 |
-+----------------------+-------+----------+----------+
-+-----------------+
-| families_played |
-+-----------------+
-|              55 |
++----------------------+-------+----------+----------+
+| family_name          | games | as_white | as_black |
++----------------------+-------+----------+----------+
+| Italian Game         |   422 |      315 |      107 |
+| King's Pawn Opening  |   153 |       76 |       77 |
+| Scandinavian Defense |   109 |       99 |       10 |
+| Four Knights Game    |    99 |        4 |       95 |
+| Indian Defense       |    65 |        2 |       63 |
+| Sicilian Defense     |    64 |       56 |        8 |
+| Queen's Pawn Game    |    63 |        0 |       63 |
+| Caro-Kann Defense    |    59 |       59 |        0 |
+| French Defense       |    59 |       44 |       15 |
+| Philidor Defense     |    57 |       56 |        1 |
+| Petrov's Defense     |    49 |       31 |       18 |
+| Scotch Game          |    48 |        1 |       47 |
++----------------------+-------+----------+----------+
++-----------------+
+| families_played |
++-----------------+
+|              55 |
 +-----------------+
 ```
 
@@ -1086,20 +1086,20 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+----------+----------------------+-------+
-| my_color | family_name          | games |
-+----------+----------------------+-------+
-| white    | Italian Game         |   315 |
-| black    | Italian Game         |   107 |
-| white    | Scandinavian Defense |    99 |
-| black    | Four Knights Game    |    95 |
-| black    | King's Pawn Opening  |    77 |
-| white    | King's Pawn Opening  |    76 |
-| black    | Indian Defense       |    63 |
-| black    | Queen's Pawn Game    |    63 |
-| white    | Caro-Kann Defense    |    59 |
-| white    | Philidor Defense     |    56 |
-+----------+----------------------+-------+
++----------+----------------------+-------+
+| my_color | family_name          | games |
++----------+----------------------+-------+
+| white    | Italian Game         |   315 |
+| black    | Italian Game         |   107 |
+| white    | Scandinavian Defense |    99 |
+| black    | Four Knights Game    |    95 |
+| black    | King's Pawn Opening  |    77 |
+| white    | King's Pawn Opening  |    76 |
+| black    | Indian Defense       |    63 |
+| black    | Queen's Pawn Game    |    63 |
+| white    | Caro-Kann Defense    |    59 |
+| white    | Philidor Defense     |    56 |
++----------+----------------------+-------+
 exit: 0
 ```
 
@@ -1112,39 +1112,39 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+----------------------+-------+------+-------+--------+-----------+
-| family_name          | games | wins | draws | losses | score_pct |
-+----------------------+-------+------+-------+--------+-----------+
-| Italian Game         |   315 |  196 |     7 |    112 |      63.3 |
-| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |
-| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |
-| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |
-| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |
-| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |
-| French Defense       |    44 |   14 |     2 |     28 |      34.1 |
-| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |
-| Modern Defense       |    24 |   13 |     2 |      9 |      58.3 |
-| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |
-+----------------------+-------+------+-------+--------+-----------+
-+----------------------+-------+------+-------+--------+-----------+
-| family_name          | games | wins | draws | losses | score_pct |
-+----------------------+-------+------+-------+--------+-----------+
-| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |
-| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |
-| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |
-| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |
-| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |
-| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |
-| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |
-| Bishop's Opening     |    37 |   16 |     0 |     21 |      43.2 |
-| Vienna Game          |    24 |   11 |     1 |     12 |      47.9 |
-| Center Game Accepted |    21 |   11 |     1 |      9 |      54.8 |
-+----------------------+-------+------+-------+--------+-----------+
-+-------------+-------------+-----------------+
-| rated_games | with_family | dropped_by_join |
-+-------------+-------------+-----------------+
-|        1666 |        1664 |               2 |
-+-------------+-------------+-----------------+
++----------------------+-------+------+-------+--------+-----------+
+| family_name          | games | wins | draws | losses | score_pct |
++----------------------+-------+------+-------+--------+-----------+
+| Italian Game         |   315 |  196 |     7 |    112 |      63.3 |
+| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |
+| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |
+| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |
+| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |
+| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |
+| French Defense       |    44 |   14 |     2 |     28 |      34.1 |
+| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |
+| Modern Defense       |    24 |   13 |     2 |      9 |      58.3 |
+| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |
++----------------------+-------+------+-------+--------+-----------+
++----------------------+-------+------+-------+--------+-----------+
+| family_name          | games | wins | draws | losses | score_pct |
++----------------------+-------+------+-------+--------+-----------+
+| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |
+| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |
+| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |
+| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |
+| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |
+| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |
+| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |
+| Bishop's Opening     |    37 |   16 |     0 |     21 |      43.2 |
+| Vienna Game          |    24 |   11 |     1 |     12 |      47.9 |
+| Center Game Accepted |    21 |   11 |     1 |      9 |      54.8 |
++----------------------+-------+------+-------+--------+-----------+
++-------------+-------------+-----------------+
+| rated_games | with_family | dropped_by_join |
++-------------+-------------+-----------------+
+|        1666 |        1664 |               2 |
++-------------+-------------+-----------------+
 exit: 0
 ```
 
@@ -1157,14 +1157,14 @@ exit: 0
 결과:
 
 ```
-+----------+----------------------+-------+
-| my_color | family_name          | games |
-+----------+----------------------+-------+
-| black    | Vienna Game          |    24 |
-| black    | Center Game Accepted |    21 |
-| black    | Petrov's Defense     |    18 |
-| white    | Modern Defense       |    24 |
-| white    | Pirc Defense         |    21 |
++----------+----------------------+-------+
+| my_color | family_name          | games |
++----------+----------------------+-------+
+| black    | Vienna Game          |    24 |
+| black    | Center Game Accepted |    21 |
+| black    | Petrov's Defense     |    18 |
+| white    | Modern Defense       |    24 |
+| white    | Pirc Defense         |    21 |
 +----------+----------------------+-------+
 ```
 
@@ -1199,12 +1199,12 @@ R  sql/q2_family_top10.sql -> sql/analysis/q2_family_top10.sql
 ?? "screenshots/20261127_Q2_JOIN\353\271\240\354\247\204\355\214\220.png"
 ?? "screenshots/20261127_Q2_\353\260\261Top10.png"
 ?? "screenshots/20261127_Q2_\355\235\221Top10.png"
-sql\01_schema.sql
-sql\02_data.sql
-sql\03_check.sql
-sql\analysis\q1_color_timeclass.sql
-sql\analysis\q2_family_top10.sql
-sql\drafts\q1_v1.sql
+sql\01_schema.sql
+sql\02_data.sql
+sql\03_check.sql
+sql\analysis\q1_color_timeclass.sql
+sql\analysis\q2_family_top10.sql
+sql\drafts\q1_v1.sql
 sql\drafts\q2_v1.sql
 ```
 
@@ -1217,7 +1217,7 @@ $p = "docs\process-log.md"; $t = [IO.File]::ReadAllText($p, [Text.UTF8Encoding]:
 결과:
 
 ```
-126
+126
 161
 ```
 
@@ -1234,18 +1234,18 @@ git add -A; git commit -q -F "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab
 warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
 warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
 b9352cb Q1·Q2 최종 SQL을 sql/analysis/로 이동, Q2 캡처 추가
-+-------------+-------+
-| first_moves | games |
-+-------------+-------+
-| 1.e4 e5     |   511 |
-| 1.e4 d5     |    14 |
-| 1.e4 e6     |    13 |
-| 1.e4 c5     |     6 |
-+-------------+-------+
-+-------------+------------------+-------------+----------+
-| black_rated | vs_e4_with_reply | e4_no_reply | no_moves |
-+-------------+------------------+-------------+----------+
-|         831 |              544 |           0 |        0 |
++-------------+-------+
+| first_moves | games |
++-------------+-------+
+| 1.e4 e5     |   511 |
+| 1.e4 d5     |    14 |
+| 1.e4 e6     |    13 |
+| 1.e4 c5     |     6 |
++-------------+-------+
++-------------+------------------+-------------+----------+
+| black_rated | vs_e4_with_reply | e4_no_reply | no_moves |
++-------------+------------------+-------------+----------+
+|         831 |              544 |           0 |        0 |
 +-------------+------------------+-------------+----------+
 ```
 
@@ -1258,32 +1258,32 @@ b9352cb Q1·Q2 최종 SQL을 sql/analysis/로 이동, Q2 캡처 추가
 결과:
 
 ```
-+------------------------+-------+
-| family_name            | games |
-+------------------------+-------+
-| Italian Game           |   107 |
-| Four Knights Game      |    95 |
-| King's Pawn Opening    |    76 |
-| Scotch Game            |    47 |
-| Ruy Lopez              |    46 |
-| Bishop's Opening       |    37 |
-| Vienna Game            |    24 |
-| Center Game Accepted   |    21 |
-| Petrov's Defense       |    17 |
-| Ponziani Opening       |    14 |
-| King's Gambit Declined |     9 |
-| Danish Gambit Declined |     5 |
-| Three Knights Opening  |     4 |
-| Danish Gambit          |     4 |
-| King's Gambit          |     2 |
-| Pirc Defense           |     2 |
-| King's Gambit Accepted |     1 |
-+------------------------+-------+
-+-------------+-------+
-| first_moves | games |
-+-------------+-------+
-| 1.e4 c5     |     5 |
-| 1.e4 e6     |     3 |
++------------------------+-------+
+| family_name            | games |
++------------------------+-------+
+| Italian Game           |   107 |
+| Four Knights Game      |    95 |
+| King's Pawn Opening    |    76 |
+| Scotch Game            |    47 |
+| Ruy Lopez              |    46 |
+| Bishop's Opening       |    37 |
+| Vienna Game            |    24 |
+| Center Game Accepted   |    21 |
+| Petrov's Defense       |    17 |
+| Ponziani Opening       |    14 |
+| King's Gambit Declined |     9 |
+| Danish Gambit Declined |     5 |
+| Three Knights Opening  |     4 |
+| Danish Gambit          |     4 |
+| King's Gambit          |     2 |
+| Pirc Defense           |     2 |
+| King's Gambit Accepted |     1 |
++------------------------+-------+
++-------------+-------+
+| first_moves | games |
++-------------+-------+
+| 1.e4 c5     |     5 |
+| 1.e4 e6     |     3 |
 +-------------+-------+
 ```
 
@@ -1296,40 +1296,40 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+-------------+-------+------+-------+--------+-----------+
-| first_moves | games | wins | draws | losses | score_pct |
-+-------------+-------+------+-------+--------+-----------+
-| 1.e4 e5     |   511 |  248 |    27 |    236 |      51.2 |
-| 1.e4 d5     |    14 |    7 |     1 |      6 |      53.6 |
-| 1.e4 e6     |    13 |    4 |     1 |      8 |      34.6 |
-| 1.e4 c5     |     6 |    2 |     0 |      4 |      33.3 |
-+-------------+-------+------+-------+--------+-----------+
-+------------------------+-------+------+-------+--------+-----------+
-| family_name            | games | wins | draws | losses | score_pct |
-+------------------------+-------+------+-------+--------+-----------+
-| Italian Game           |   107 |   63 |     6 |     38 |      61.7 |
-| Four Knights Game      |    95 |   41 |     5 |     49 |      45.8 |
-| King's Pawn Opening    |    76 |   41 |     3 |     32 |      55.9 |
-| Scotch Game            |    47 |   21 |     8 |     18 |      53.2 |
-| Ruy Lopez              |    46 |   18 |     1 |     27 |      40.2 |
-| Bishop's Opening       |    37 |   16 |     0 |     21 |      43.2 |
-| Vienna Game            |    24 |   11 |     1 |     12 |      47.9 |
-| Center Game Accepted   |    21 |   11 |     1 |      9 |      54.8 |
-| Petrov's Defense       |    17 |    6 |     0 |     11 |      35.3 |
-| Ponziani Opening       |    14 |    9 |     1 |      4 |      67.9 |
-| King's Gambit Declined |     9 |    4 |     0 |      5 |      44.4 |
-| Danish Gambit Declined |     5 |    1 |     0 |      4 |      20.0 |
-| Danish Gambit          |     4 |    2 |     1 |      1 |      62.5 |
-| Three Knights Opening  |     4 |    2 |     0 |      2 |      50.0 |
-| King's Gambit          |     2 |    1 |     0 |      1 |      50.0 |
-| Pirc Defense           |     2 |    0 |     0 |      2 |       0.0 |
-| King's Gambit Accepted |     1 |    1 |     0 |      0 |     100.0 |
-+------------------------+-------+------+-------+--------+-----------+
-+-------------------+
-| black_vs_e4_games |
-+-------------------+
-|               544 |
-+-------------------+
++-------------+-------+------+-------+--------+-----------+
+| first_moves | games | wins | draws | losses | score_pct |
++-------------+-------+------+-------+--------+-----------+
+| 1.e4 e5     |   511 |  248 |    27 |    236 |      51.2 |
+| 1.e4 d5     |    14 |    7 |     1 |      6 |      53.6 |
+| 1.e4 e6     |    13 |    4 |     1 |      8 |      34.6 |
+| 1.e4 c5     |     6 |    2 |     0 |      4 |      33.3 |
++-------------+-------+------+-------+--------+-----------+
++------------------------+-------+------+-------+--------+-----------+
+| family_name            | games | wins | draws | losses | score_pct |
++------------------------+-------+------+-------+--------+-----------+
+| Italian Game           |   107 |   63 |     6 |     38 |      61.7 |
+| Four Knights Game      |    95 |   41 |     5 |     49 |      45.8 |
+| King's Pawn Opening    |    76 |   41 |     3 |     32 |      55.9 |
+| Scotch Game            |    47 |   21 |     8 |     18 |      53.2 |
+| Ruy Lopez              |    46 |   18 |     1 |     27 |      40.2 |
+| Bishop's Opening       |    37 |   16 |     0 |     21 |      43.2 |
+| Vienna Game            |    24 |   11 |     1 |     12 |      47.9 |
+| Center Game Accepted   |    21 |   11 |     1 |      9 |      54.8 |
+| Petrov's Defense       |    17 |    6 |     0 |     11 |      35.3 |
+| Ponziani Opening       |    14 |    9 |     1 |      4 |      67.9 |
+| King's Gambit Declined |     9 |    4 |     0 |      5 |      44.4 |
+| Danish Gambit Declined |     5 |    1 |     0 |      4 |      20.0 |
+| Danish Gambit          |     4 |    2 |     1 |      1 |      62.5 |
+| Three Knights Opening  |     4 |    2 |     0 |      2 |      50.0 |
+| King's Gambit          |     2 |    1 |     0 |      1 |      50.0 |
+| Pirc Defense           |     2 |    0 |     0 |      2 |       0.0 |
+| King's Gambit Accepted |     1 |    1 |     0 |      0 |     100.0 |
++------------------------+-------+------+-------+--------+-----------+
++-------------------+
+| black_vs_e4_games |
++-------------------+
+|               544 |
++-------------------+
 exit: 0
 ```
 
@@ -1342,10 +1342,10 @@ Get-Content docs\process-log.md -Tail 5 -Encoding utf8
 결과:
 
 ```
-- 최종 결정과 이유:
-  - 색별 Top 10: 색을 합치면 내가 고른 오프닝과 상대가 고른 오프닝이 섞인다. 진단 리포트의 백·흑 선택과도 맞다.
-  - Q1과 같은 점수율, rated만: 질문끼리 숫자를 비교할 수 있다.
-  - INNER JOIN: 계열이 NULL인 판은 2판이라 Top 10 순위에는 영향이 없다. 대신 몇 판이 빠졌는지 확인 쿼리로 보여 준다.
+- 최종 결정과 이유:
+  - 색별 Top 10: 색을 합치면 내가 고른 오프닝과 상대가 고른 오프닝이 섞인다. 진단 리포트의 백·흑 선택과도 맞다.
+  - Q1과 같은 점수율, rated만: 질문끼리 숫자를 비교할 수 있다.
+  - INNER JOIN: 계열이 NULL인 판은 2판이라 Top 10 순위에는 영향이 없다. 대신 몇 판이 빠졌는지 확인 쿼리로 보여 준다.
 - 새로 이해한 것: LIMIT은 GROUP BY로 묶인 뒤 결과 전체에 한 번만 걸린다. 묶음(색)마다 몇 개씩 자르려면 WHERE로 먼저 나눠야 한다. 또 INNER JOIN은 짝이 없는 행(family_id가 NULL)을 조용히 빼기 때문에, 빠진 행 수를 따로 세어 봐야 알 수 있다.
 ```
 
@@ -1374,8 +1374,8 @@ git fetch origin 2>&1 | Out-Null; git status -sb | Select-Object -First 3; git l
 결과:
 
 ```
-## main...origin/main [ahead 7]
- M logs/run-log.md
+## main...origin/main [ahead 7]
+ M logs/run-log.md
 78d4297 Q3: 흑으로 1.e4를 만났을 때 쓴 방어
 b9352cb Q1·Q2 최종 SQL을 sql/analysis/로 이동, Q2 캡처 추가
 9678451 Q2: 색별로 자주 둔 오프닝 계열 Top 10
@@ -1390,16 +1390,16 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+------------+---------+--------------+
-| time_class | outcome | avg_accuracy |
-+------------+---------+--------------+
-| blitz      | draw    |         69.6 |
-| blitz      | loss    |         64.7 |
-| blitz      | win     |         77.2 |
-| rapid      | draw    |         74.9 |
-| rapid      | loss    |         66.1 |
-| rapid      | win     |         80.1 |
-+------------+---------+--------------+
++------------+---------+--------------+
+| time_class | outcome | avg_accuracy |
++------------+---------+--------------+
+| blitz      | draw    |         69.6 |
+| blitz      | loss    |         64.7 |
+| blitz      | win     |         77.2 |
+| rapid      | draw    |         74.9 |
+| rapid      | loss    |         66.1 |
+| rapid      | win     |         80.1 |
++------------+---------+--------------+
 exit: 0
 ```
 
@@ -1412,21 +1412,21 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+-----------+---------------+---------------+
-| all_games | with_accuracy | accuracy_null |
-+-----------+---------------+---------------+
-|      1666 |          1013 |           653 |
-+-----------+---------------+---------------+
-+------------+---------+-------+---------------+--------------+--------------+------------------------+
-| time_class | outcome | games | with_accuracy | analyzed_pct | avg_accuracy | wrong_avg_if_null_is_0 |
-+------------+---------+-------+---------------+--------------+--------------+------------------------+
-| blitz      | draw    |    53 |            16 |         30.2 |         69.6 |                   21.0 |
-| blitz      | loss    |   549 |           175 |         31.9 |         64.7 |                   20.6 |
-| blitz      | win     |   566 |           346 |         61.1 |         77.2 |                   47.2 |
-| rapid      | draw    |    19 |            18 |         94.7 |         74.9 |                   70.9 |
-| rapid      | loss    |   206 |           194 |         94.2 |         66.1 |                   62.3 |
-| rapid      | win     |   273 |           264 |         96.7 |         80.1 |                   77.4 |
-+------------+---------+-------+---------------+--------------+--------------+------------------------+
++-----------+---------------+---------------+
+| all_games | with_accuracy | accuracy_null |
++-----------+---------------+---------------+
+|      1666 |          1013 |           653 |
++-----------+---------------+---------------+
++------------+---------+-------+---------------+--------------+--------------+------------------------+
+| time_class | outcome | games | with_accuracy | analyzed_pct | avg_accuracy | wrong_avg_if_null_is_0 |
++------------+---------+-------+---------------+--------------+--------------+------------------------+
+| blitz      | draw    |    53 |            16 |         30.2 |         69.6 |                   21.0 |
+| blitz      | loss    |   549 |           175 |         31.9 |         64.7 |                   20.6 |
+| blitz      | win     |   566 |           346 |         61.1 |         77.2 |                   47.2 |
+| rapid      | draw    |    19 |            18 |         94.7 |         74.9 |                   70.9 |
+| rapid      | loss    |   206 |           194 |         94.2 |         66.1 |                   62.3 |
+| rapid      | win     |   273 |           264 |         96.7 |         80.1 |                   77.4 |
++------------+---------+-------+---------------+--------------+--------------+------------------------+
 exit: 0
 ```
 
@@ -1439,11 +1439,11 @@ exit: 0
 결과:
 
 ```
-+----------+----------+------+------+------+------+------+-------------+---------------+
-| my_color | families | ge10 | ge15 | ge20 | ge30 | ge50 | total_games | games_in_ge20 |
-+----------+----------+------+------+------+------+------+-------------+---------------+
-| black    |       52 |   22 |   14 |   10 |    8 |    5 |         829 |           580 |
-| white    |       21 |   12 |   10 |   10 |    8 |    6 |         835 |           781 |
++----------+----------+------+------+------+------+------+-------------+---------------+
+| my_color | families | ge10 | ge15 | ge20 | ge30 | ge50 | total_games | games_in_ge20 |
++----------+----------+------+------+------+------+------+-------------+---------------+
+| black    |       52 |   22 |   14 |   10 |    8 |    5 |         829 |           580 |
+| white    |       21 |   12 |   10 |   10 |    8 |    6 |         835 |           781 |
 +----------+----------+------+------+------+------+------+-------------+---------------+
 ```
 
@@ -1456,43 +1456,43 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+----------+-------------------------+-------+--------+-----------+
-| my_color | family_name             | games | losses | score_pct |
-+----------+-------------------------+-------+--------+-----------+
-| black    | Four Knights Game       |    95 |     49 |      45.8 |
-| black    | Italian Game            |   107 |     38 |      61.7 |
-| black    | King's Pawn Opening     |    77 |     33 |      55.2 |
-| black    | Queen's Pawn Game       |    63 |     31 |      48.4 |
-| black    | Indian Defense          |    63 |     28 |      54.8 |
-| black    | Ruy Lopez               |    46 |     27 |      40.2 |
-| black    | Bishop's Opening        |    37 |     21 |      43.2 |
-| black    | Scotch Game             |    47 |     18 |      53.2 |
-| black    | Vienna Game             |    24 |     12 |      47.9 |
-| black    | Petrov's Defense        |    18 |     11 |      38.9 |
-| black    | London System           |    15 |     10 |      33.3 |
-| black    | Center Game Accepted    |    21 |      9 |      54.8 |
-| black    | Van't Kruijs Opening    |    12 |      7 |      41.7 |
-| black    | French Defense          |    15 |      7 |      50.0 |
-| black    | Queen's Gambit Declined |    15 |      6 |      56.7 |
-| black    | Nimzo-Indian Defense    |    13 |      6 |      53.8 |
-| black    | Nimzo-Larsen Attack     |    11 |      5 |      50.0 |
-| black    | Scandinavian Defense    |    10 |      5 |      45.0 |
-| black    | English Opening         |    10 |      5 |      50.0 |
-| black    | Ponziani Opening        |    14 |      4 |      67.9 |
-| black    | Hungarian Opening       |    11 |      3 |      72.7 |
-| black    | Réti Opening            |    11 |      3 |      63.6 |
-| white    | Italian Game            |   315 |    112 |      63.3 |
-| white    | Scandinavian Defense    |    99 |     38 |      56.6 |
-| white    | King's Pawn Opening     |    76 |     36 |      50.7 |
-| white    | Caro-Kann Defense       |    59 |     32 |      44.9 |
-| white    | French Defense          |    44 |     28 |      34.1 |
-| white    | Philidor Defense        |    56 |     28 |      50.0 |
-| white    | Sicilian Defense        |    56 |     25 |      53.6 |
-| white    | Petrov's Defense        |    31 |     17 |      45.2 |
-| white    | Pirc Defense            |    21 |     15 |      28.6 |
-| white    | Modern Defense          |    24 |      9 |      58.3 |
-| white    | Owen Defense            |    12 |      7 |      37.5 |
-| white    | Nimzowitsch Defense     |    14 |      4 |      67.9 |
++----------+-------------------------+-------+--------+-----------+
+| my_color | family_name             | games | losses | score_pct |
++----------+-------------------------+-------+--------+-----------+
+| black    | Four Knights Game       |    95 |     49 |      45.8 |
+| black    | Italian Game            |   107 |     38 |      61.7 |
+| black    | King's Pawn Opening     |    77 |     33 |      55.2 |
+| black    | Queen's Pawn Game       |    63 |     31 |      48.4 |
+| black    | Indian Defense          |    63 |     28 |      54.8 |
+| black    | Ruy Lopez               |    46 |     27 |      40.2 |
+| black    | Bishop's Opening        |    37 |     21 |      43.2 |
+| black    | Scotch Game             |    47 |     18 |      53.2 |
+| black    | Vienna Game             |    24 |     12 |      47.9 |
+| black    | Petrov's Defense        |    18 |     11 |      38.9 |
+| black    | London System           |    15 |     10 |      33.3 |
+| black    | Center Game Accepted    |    21 |      9 |      54.8 |
+| black    | Van't Kruijs Opening    |    12 |      7 |      41.7 |
+| black    | French Defense          |    15 |      7 |      50.0 |
+| black    | Queen's Gambit Declined |    15 |      6 |      56.7 |
+| black    | Nimzo-Indian Defense    |    13 |      6 |      53.8 |
+| black    | Nimzo-Larsen Attack     |    11 |      5 |      50.0 |
+| black    | Scandinavian Defense    |    10 |      5 |      45.0 |
+| black    | English Opening         |    10 |      5 |      50.0 |
+| black    | Ponziani Opening        |    14 |      4 |      67.9 |
+| black    | Hungarian Opening       |    11 |      3 |      72.7 |
+| black    | Réti Opening            |    11 |      3 |      63.6 |
+| white    | Italian Game            |   315 |    112 |      63.3 |
+| white    | Scandinavian Defense    |    99 |     38 |      56.6 |
+| white    | King's Pawn Opening     |    76 |     36 |      50.7 |
+| white    | Caro-Kann Defense       |    59 |     32 |      44.9 |
+| white    | French Defense          |    44 |     28 |      34.1 |
+| white    | Philidor Defense        |    56 |     28 |      50.0 |
+| white    | Sicilian Defense        |    56 |     25 |      53.6 |
+| white    | Petrov's Defense        |    31 |     17 |      45.2 |
+| white    | Pirc Defense            |    21 |     15 |      28.6 |
+| white    | Modern Defense          |    24 |      9 |      58.3 |
+| white    | Owen Defense            |    12 |      7 |      37.5 |
+| white    | Nimzowitsch Defense     |    14 |      4 |      67.9 |
 +----------+-------------------------+-------+--------+-----------+
 ```
 
@@ -1505,13 +1505,13 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+----------------------+-------+--------+-----------+
-| family_name          | games | losses | score_pct |
-+----------------------+-------+--------+-----------+
-| Italian Game         |   315 |    112 |      63.3 |
-| Scandinavian Defense |    99 |     38 |      56.6 |
-| King's Pawn Opening  |    76 |     36 |      50.7 |
-+----------------------+-------+--------+-----------+
++----------------------+-------+--------+-----------+
+| family_name          | games | losses | score_pct |
++----------------------+-------+--------+-----------+
+| Italian Game         |   315 |    112 |      63.3 |
+| Scandinavian Defense |    99 |     38 |      56.6 |
+| King's Pawn Opening  |    76 |     36 |      50.7 |
++----------------------+-------+--------+-----------+
 exit: 0
 ```
 
@@ -1524,44 +1524,44 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+-------------------+-------+--------+-----------+
-| family_name       | games | losses | score_pct |
-+-------------------+-------+--------+-----------+
-| Pirc Defense      |    21 |     15 |      28.6 |
-| French Defense    |    44 |     28 |      34.1 |
-| Caro-Kann Defense |    59 |     32 |      44.9 |
-+-------------------+-------+--------+-----------+
-+----------------------+-------+--------+-----------+
-| family_name          | games | losses | score_pct |
-+----------------------+-------+--------+-----------+
-| Italian Game         |   315 |    112 |      63.3 |
-| Modern Defense       |    24 |      9 |      58.3 |
-| Scandinavian Defense |    99 |     38 |      56.6 |
-+----------------------+-------+--------+-----------+
-+-------------------+-------+--------+-----------+
-| family_name       | games | losses | score_pct |
-+-------------------+-------+--------+-----------+
-| Ruy Lopez         |    46 |     27 |      40.2 |
-| Bishop's Opening  |    37 |     21 |      43.2 |
-| Four Knights Game |    95 |     49 |      45.8 |
-+-------------------+-------+--------+-----------+
-+---------------------+-------+--------+-----------+
-| family_name         | games | losses | score_pct |
-+---------------------+-------+--------+-----------+
-| Italian Game        |   107 |     38 |      61.7 |
-| King's Pawn Opening |    77 |     33 |      55.2 |
-| Indian Defense      |    63 |     28 |      54.8 |
-+---------------------+-------+--------+-----------+
-+----------+--------------+-------+--------+-----------+
-| my_color | family_name  | games | losses | score_pct |
-+----------+--------------+-------+--------+-----------+
-| white    | Pirc Defense |    21 |     15 |      28.6 |
-+----------+--------------+-------+--------+-----------+
-+----------+-------------+-------+--------+-----------+
-| my_color | family_name | games | losses | score_pct |
-+----------+-------------+-------+--------+-----------+
-| black    | Ruy Lopez   |    46 |     27 |      40.2 |
-+----------+-------------+-------+--------+-----------+
++-------------------+-------+--------+-----------+
+| family_name       | games | losses | score_pct |
++-------------------+-------+--------+-----------+
+| Pirc Defense      |    21 |     15 |      28.6 |
+| French Defense    |    44 |     28 |      34.1 |
+| Caro-Kann Defense |    59 |     32 |      44.9 |
++-------------------+-------+--------+-----------+
++----------------------+-------+--------+-----------+
+| family_name          | games | losses | score_pct |
++----------------------+-------+--------+-----------+
+| Italian Game         |   315 |    112 |      63.3 |
+| Modern Defense       |    24 |      9 |      58.3 |
+| Scandinavian Defense |    99 |     38 |      56.6 |
++----------------------+-------+--------+-----------+
++-------------------+-------+--------+-----------+
+| family_name       | games | losses | score_pct |
++-------------------+-------+--------+-----------+
+| Ruy Lopez         |    46 |     27 |      40.2 |
+| Bishop's Opening  |    37 |     21 |      43.2 |
+| Four Knights Game |    95 |     49 |      45.8 |
++-------------------+-------+--------+-----------+
++---------------------+-------+--------+-----------+
+| family_name         | games | losses | score_pct |
++---------------------+-------+--------+-----------+
+| Italian Game        |   107 |     38 |      61.7 |
+| King's Pawn Opening |    77 |     33 |      55.2 |
+| Indian Defense      |    63 |     28 |      54.8 |
++---------------------+-------+--------+-----------+
++----------+--------------+-------+--------+-----------+
+| my_color | family_name  | games | losses | score_pct |
++----------+--------------+-------+--------+-----------+
+| white    | Pirc Defense |    21 |     15 |      28.6 |
++----------+--------------+-------+--------+-----------+
++----------+-------------+-------+--------+-----------+
+| my_color | family_name | games | losses | score_pct |
++----------+-------------+-------+--------+-----------+
+| black    | Ruy Lopez   |    46 |     27 |      40.2 |
++----------+-------------+-------+--------+-----------+
 exit: 0
 ```
 
@@ -1600,13 +1600,13 @@ Get-ChildItem C:\Users\leeeu\Documents\chess-db\screenshots -File -Filter *.png 
 결과:
 
 ```
-20261127_check1_행수.png
-20261127_check2_정확도NULL.png
-20261127_check3_색별결과.png
-20261127_check4_manual연결.png
-20261127_Q1_색시간별점수율.png
-20261127_Q2_JOIN빠진판.png
-20261127_Q2_백Top10.png
+20261127_check1_행수.png
+20261127_check2_정확도NULL.png
+20261127_check3_색별결과.png
+20261127_check4_manual연결.png
+20261127_Q1_색시간별점수율.png
+20261127_Q2_JOIN빠진판.png
+20261127_Q2_백Top10.png
 20261127_Q2_흑Top10.png
 ```
 
@@ -1622,27 +1622,27 @@ foreach ($f in '01_schema','02_data') { cmd /c "$m < sql\$f.sql"; "[$f] exit: $L
 결과:
 
 ```
-games: 1708 openings: 620 auto: 477 manual: 142 none: 1
-build exit: 0
+games: 1708 openings: 620 auto: 477 manual: 142 none: 1
+build exit: 0
  sql/02_data.sql | 6 ++++--
  1 file changed, 4 insertions(+), 2 deletions(-)
-[01_schema] exit: 0
-[02_data] exit: 0
-+------------+------+
-| t          | n    |
-+------------+------+
-| families   |  149 |
-| results    |   11 |
-| openings   |  620 |
-| games      | 1708 |
-| repertoire |    3 |
-+------------+------+
-+---------------+-----------+---------+----------------------------------------------------+----------------------+
-| repertoire_id | family_id | my_side | note                                               | family_name          |
-+---------------+-----------+---------+----------------------------------------------------+----------------------+
-|             1 |        62 | white   | 에반스 갬빗 포함                                   | Italian Game         |
-|             2 |       128 | black   | 엑셀드래곤, 안티 시실리안 대응 포함                | Sicilian Defense     |
-|             3 |        90 | black   | 1.d4 상대                                          | Nimzo-Indian Defense |
+[01_schema] exit: 0
+[02_data] exit: 0
++------------+------+
+| t          | n    |
++------------+------+
+| families   |  149 |
+| results    |   11 |
+| openings   |  620 |
+| games      | 1708 |
+| repertoire |    3 |
++------------+------+
++---------------+-----------+---------+----------------------------------------------------+----------------------+
+| repertoire_id | family_id | my_side | note                                               | family_name          |
++---------------+-----------+---------+----------------------------------------------------+----------------------+
+|             1 |        62 | white   | 에반스 갬빗 포함                                   | Italian Game         |
+|             2 |       128 | black   | 엑셀드래곤, 안티 시실리안 대응 포함                | Sicilian Defense     |
+|             3 |        90 | black   | 1.d4 상대                                          | Nimzo-Indian Defense |
 +---------------+-----------+---------+----------------------------------------------------+----------------------+
 ```
 
@@ -1655,13 +1655,13 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+---------+----------------------+-------+------+-------+--------+-----------+
-| my_side | family_name          | games | wins | draws | losses | score_pct |
-+---------+----------------------+-------+------+-------+--------+-----------+
-| white   | Italian Game         |   315 |  196 |     7 |    112 |      63.3 |
-| black   | Sicilian Defense     |     8 |    3 |     0 |      5 |      37.5 |
-| black   | Nimzo-Indian Defense |    13 |    7 |     0 |      6 |      53.8 |
-+---------+----------------------+-------+------+-------+--------+-----------+
++---------+----------------------+-------+------+-------+--------+-----------+
+| my_side | family_name          | games | wins | draws | losses | score_pct |
++---------+----------------------+-------+------+-------+--------+-----------+
+| white   | Italian Game         |   315 |  196 |     7 |    112 |      63.3 |
+| black   | Sicilian Defense     |     8 |    3 |     0 |      5 |      37.5 |
+| black   | Nimzo-Indian Defense |    13 |    7 |     0 |      6 |      53.8 |
++---------+----------------------+-------+------+-------+--------+-----------+
 exit: 0
 ```
 
@@ -1674,20 +1674,20 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
-| repertoire_id | my_side | family_name          | note                                               | games | wins | draws | losses | score_pct |
-+---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
-|             1 | white   | Italian Game         | 에반스 갬빗 포함                                   |   315 |  196 |     7 |    112 |      63.3 |
-|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                |     8 |    3 |     0 |      5 |      37.5 |
-|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                          |    13 |    7 |     0 |      6 |      53.8 |
-+---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
-+---------------+---------+----------------------+--------------+--------------+-----------+
-| repertoire_id | my_side | family_name          | a_inner_join | b_left_where | c_left_on |
-+---------------+---------+----------------------+--------------+--------------+-----------+
-|             1 | white   | Italian Game         |          315 |          315 |       315 |
-|             2 | black   | Sicilian Defense     |            8 |            8 |         8 |
-|             3 | black   | Nimzo-Indian Defense |           13 |           13 |        13 |
-+---------------+---------+----------------------+--------------+--------------+-----------+
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+| repertoire_id | my_side | family_name          | note                                               | games | wins | draws | losses | score_pct |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+|             1 | white   | Italian Game         | 에반스 갬빗 포함                                   |   315 |  196 |     7 |    112 |      63.3 |
+|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                |     8 |    3 |     0 |      5 |      37.5 |
+|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                          |    13 |    7 |     0 |      6 |      53.8 |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
++---------------+---------+----------------------+--------------+--------------+-----------+
+| repertoire_id | my_side | family_name          | a_inner_join | b_left_where | c_left_on |
++---------------+---------+----------------------+--------------+--------------+-----------+
+|             1 | white   | Italian Game         |          315 |          315 |       315 |
+|             2 | black   | Sicilian Defense     |            8 |            8 |         8 |
+|             3 | black   | Nimzo-Indian Defense |           13 |           13 |        13 |
++---------------+---------+----------------------+--------------+--------------+-----------+
 exit: 0
 ```
 
@@ -1701,18 +1701,18 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-+---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
-| repertoire_id | my_side | family_name          | note                                               | games | wins | draws | losses | score_pct |
-+---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
-|             1 | white   | Italian Game         | 에반스 갬빗 포함                                   |   315 |  196 |     7 |    112 |      63.3 |
-|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                |     8 |    3 |     0 |      5 |      37.5 |
-|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                          |    13 |    7 |     0 |      6 |      53.8 |
-+---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
-exit: 0
-+----------------+--------------------+
-| families_total | never_played_rated |
-+----------------+--------------------+
-|            149 |                 94 |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+| repertoire_id | my_side | family_name          | note                                               | games | wins | draws | losses | score_pct |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+|             1 | white   | Italian Game         | 에반스 갬빗 포함                                   |   315 |  196 |     7 |    112 |      63.3 |
+|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                |     8 |    3 |     0 |      5 |      37.5 |
+|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                          |    13 |    7 |     0 |      6 |      53.8 |
++---------------+---------+----------------------+----------------------------------------------------+-------+------+-------+--------+-----------+
+exit: 0
++----------------+--------------------+
+| families_total | never_played_rated |
++----------------+--------------------+
+|            149 |                 94 |
 +----------------+--------------------+
 ```
 
@@ -1744,35 +1744,35 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=che
 결과:
 
 ```
-<?xml version="1.0"?>
-
-<resultset statement="SELECT COUNT(*)                        AS all_games,      -- 모든 행을 센다 (NULL 상관없음)
-       COUNT(g.my_accuracy)            AS with_accuracy,  -- my_accuracy가 NULL이 아닌 행만 센다
-       COUNT(*) - COUNT(g.my_accuracy) AS accuracy_null   -- 둘의 차이 = NULL인 판
-FROM games g
-WHERE g.rated = 1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <row>
-	<field name="all_games">1666</field>
-	<field name="with_accuracy">1013</field>
-	<field name="accuracy_null">653</field>
-  </row>
-</resultset>
-<?xml version="1.0"?>
-
-<resultset statement="SELECT g.time_class,
-       r.outcome,
-       COUNT(*)                                     AS games,           -- 그 묶음의 전체 판
-       COUNT(g.my_accuracy)                         AS with_accuracy,   -- 그중 정확도가 있는 판
-       ROUND(100 * COUNT(g.my_accuracy) / COUNT(*), 1) AS analyzed_pct, -- 분석을 돌린 비율(%)
-       ROUND(AVG(g.my_accuracy), 1)                 AS avg_accuracy,    -- AVG: NULL은 빼고 평균 (분모 = COUNT(my_accuracy))
-       ROUND(SUM(g.my_accuracy) / COUNT(*), 1)      AS wrong_avg_if_null_is_0  -- 비교용: 분모에 NULL 판까지 넣으면 (틀린 평균)
-FROM games g
-INNER JOIN results r ON g.result_code = r.result_code
-WHERE g.rated = 1
-GROUP BY g.time_class, r.outcome
-ORDER BY g.time_class, r.outcome" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <row>
-	<field name="time_class">blitz</field>
+<?xml version="1.0"?>
+
+<resultset statement="SELECT COUNT(*)                        AS all_games,      -- 모든 행을 센다 (NULL 상관없음)
+       COUNT(g.my_accuracy)            AS with_accuracy,  -- my_accuracy가 NULL이 아닌 행만 센다
+       COUNT(*) - COUNT(g.my_accuracy) AS accuracy_null   -- 둘의 차이 = NULL인 판
+FROM games g
+WHERE g.rated = 1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="all_games">1666</field>
+	<field name="with_accuracy">1013</field>
+	<field name="accuracy_null">653</field>
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="SELECT g.time_class,
+       r.outcome,
+       COUNT(*)                                     AS games,           -- 그 묶음의 전체 판
+       COUNT(g.my_accuracy)                         AS with_accuracy,   -- 그중 정확도가 있는 판
+       ROUND(100 * COUNT(g.my_accuracy) / COUNT(*), 1) AS analyzed_pct, -- 분석을 돌린 비율(%)
+       ROUND(AVG(g.my_accuracy), 1)                 AS avg_accuracy,    -- AVG: NULL은 빼고 평균 (분모 = COUNT(my_accuracy))
+       ROUND(SUM(g.my_accuracy) / COUNT(*), 1)      AS wrong_avg_if_null_is_0  -- 비교용: 분모에 NULL 판까지 넣으면 (틀린 평균)
+FROM games g
+INNER JOIN results r ON g.result_code = r.result_code
+WHERE g.rated = 1
+GROUP BY g.time_class, r.outcome
+ORDER BY g.time_class, r.outcome" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="time_class">blitz</field>
 	<field name="outcome">draw</field>
 ```
 
@@ -1785,60 +1785,60 @@ foreach ($f in 'q0_data_summary','q3_black_vs_e4') { cmd /c "`"C:\Program Files\
 결과:
 
 ```
-+-----------+-------------+-------------+-------------+------------+------------+
-| all_games | blitz_games | rapid_games | rated_games | first_day  | last_day   |
-+-----------+-------------+-------------+-------------+------------+------------+
-|      1708 |        1173 |         535 |        1666 | 2026-03-08 | 2026-11-26 |
-+-----------+-------------+-------------+-------------+------------+------------+
-+-------------+
-| table_count |
-+-------------+
-|           5 |
-+-------------+
-+------------+-----------+
-| table_name | row_count |
-+------------+-----------+
-| families   |       149 |
-| openings   |       620 |
-| results    |        11 |
-| games      |      1708 |
-| repertoire |         3 |
-+------------+-----------+
-[q0_data_summary] exit: 0
-+-------------+-------+-----------+------+-------+--------+-----------+
-| first_moves | games | share_pct | wins | draws | losses | score_pct |
-+-------------+-------+-----------+------+-------+--------+-----------+
-| 1.e4 e5     |   511 |      93.9 |  248 |    27 |    236 |      51.2 |
-| 1.e4 d5     |    14 |       2.6 |    7 |     1 |      6 |      53.6 |
-| 1.e4 e6     |    13 |       2.4 |    4 |     1 |      8 |      34.6 |
-| 1.e4 c5     |     6 |       1.1 |    2 |     0 |      4 |      33.3 |
-+-------------+-------+-----------+------+-------+--------+-----------+
-+------------------------+-------+------+-------+--------+-----------+
-| family_name            | games | wins | draws | losses | score_pct |
-+------------------------+-------+------+-------+--------+-----------+
-| Italian Game           |   107 |   63 |     6 |     38 |      61.7 |
-| Four Knights Game      |    95 |   41 |     5 |     49 |      45.8 |
-| King's Pawn Opening    |    76 |   41 |     3 |     32 |      55.9 |
-| Scotch Game            |    47 |   21 |     8 |     18 |      53.2 |
-| Ruy Lopez              |    46 |   18 |     1 |     27 |      40.2 |
-| Bishop's Opening       |    37 |   16 |     0 |     21 |      43.2 |
-| Vienna Game            |    24 |   11 |     1 |     12 |      47.9 |
-| Center Game Accepted   |    21 |   11 |     1 |      9 |      54.8 |
-| Petrov's Defense       |    17 |    6 |     0 |     11 |      35.3 |
-| Ponziani Opening       |    14 |    9 |     1 |      4 |      67.9 |
-| King's Gambit Declined |     9 |    4 |     0 |      5 |      44.4 |
-| Danish Gambit Declined |     5 |    1 |     0 |      4 |      20.0 |
-| Danish Gambit          |     4 |    2 |     1 |      1 |      62.5 |
-| Three Knights Opening  |     4 |    2 |     0 |      2 |      50.0 |
-| King's Gambit          |     2 |    1 |     0 |      1 |      50.0 |
-| Pirc Defense           |     2 |    0 |     0 |      2 |       0.0 |
-| King's Gambit Accepted |     1 |    1 |     0 |      0 |     100.0 |
-+------------------------+-------+------+-------+--------+-----------+
-+-------------------+
-| black_vs_e4_games |
-+-------------------+
-|               544 |
-+-------------------+
++-----------+-------------+-------------+-------------+------------+------------+
+| all_games | blitz_games | rapid_games | rated_games | first_day  | last_day   |
++-----------+-------------+-------------+-------------+------------+------------+
+|      1708 |        1173 |         535 |        1666 | 2026-03-08 | 2026-11-26 |
++-----------+-------------+-------------+-------------+------------+------------+
++-------------+
+| table_count |
++-------------+
+|           5 |
++-------------+
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| openings   |       620 |
+| results    |        11 |
+| games      |      1708 |
+| repertoire |         3 |
++------------+-----------+
+[q0_data_summary] exit: 0
++-------------+-------+-----------+------+-------+--------+-----------+
+| first_moves | games | share_pct | wins | draws | losses | score_pct |
++-------------+-------+-----------+------+-------+--------+-----------+
+| 1.e4 e5     |   511 |      93.9 |  248 |    27 |    236 |      51.2 |
+| 1.e4 d5     |    14 |       2.6 |    7 |     1 |      6 |      53.6 |
+| 1.e4 e6     |    13 |       2.4 |    4 |     1 |      8 |      34.6 |
+| 1.e4 c5     |     6 |       1.1 |    2 |     0 |      4 |      33.3 |
++-------------+-------+-----------+------+-------+--------+-----------+
++------------------------+-------+------+-------+--------+-----------+
+| family_name            | games | wins | draws | losses | score_pct |
++------------------------+-------+------+-------+--------+-----------+
+| Italian Game           |   107 |   63 |     6 |     38 |      61.7 |
+| Four Knights Game      |    95 |   41 |     5 |     49 |      45.8 |
+| King's Pawn Opening    |    76 |   41 |     3 |     32 |      55.9 |
+| Scotch Game            |    47 |   21 |     8 |     18 |      53.2 |
+| Ruy Lopez              |    46 |   18 |     1 |     27 |      40.2 |
+| Bishop's Opening       |    37 |   16 |     0 |     21 |      43.2 |
+| Vienna Game            |    24 |   11 |     1 |     12 |      47.9 |
+| Center Game Accepted   |    21 |   11 |     1 |      9 |      54.8 |
+| Petrov's Defense       |    17 |    6 |     0 |     11 |      35.3 |
+| Ponziani Opening       |    14 |    9 |     1 |      4 |      67.9 |
+| King's Gambit Declined |     9 |    4 |     0 |      5 |      44.4 |
+| Danish Gambit Declined |     5 |    1 |     0 |      4 |      20.0 |
+| Danish Gambit          |     4 |    2 |     1 |      1 |      62.5 |
+| Three Knights Opening  |     4 |    2 |     0 |      2 |      50.0 |
+| King's Gambit          |     2 |    1 |     0 |      1 |      50.0 |
+| Pirc Defense           |     2 |    0 |     0 |      2 |       0.0 |
+| King's Gambit Accepted |     1 |    1 |     0 |      0 |     100.0 |
++------------------------+-------+------+-------+--------+-----------+
++-------------------+
+| black_vs_e4_games |
++-------------------+
+|               544 |
++-------------------+
 [q3_black_vs_e4] exit: 0
 ```
 
@@ -1851,23 +1851,23 @@ python tools/export_results.py; "exit: $LASTEXITCODE"; python -c "import re,json
 결과:
 
 ```
-q0_data_summary.sql: 결과 표 3개
-q1_color_timeclass.sql: 결과 표 1개
-q2_family_top10.sql: 결과 표 3개
-q3_black_vs_e4.sql: 결과 표 3개
-q4_accuracy_null.sql: 결과 표 2개
-q5_repertoire.sql: 결과 표 1개
-q6_weak_strong.sql: 결과 표 6개
-저장: docs\data\results.js
-exit: 0
-q0 sql/analysis/q0_data_summary.sql [(6, 1), (1, 1), (2, 5)]
-q1 sql/analysis/q1_color_timeclass.sql [(7, 4)]
-q2 sql/analysis/q2_family_top10.sql [(6, 10), (6, 10), (3, 1)]
-q3 sql/analysis/q3_black_vs_e4.sql [(7, 4), (6, 17), (1, 1)]
-q4 sql/analysis/q4_accuracy_null.sql [(3, 1), (7, 6)]
-q5 sql/analysis/q5_repertoire.sql [(9, 3)]
-q6 sql/analysis/q6_weak_strong.sql [(4, 3), (4, 3), (4, 3), (4, 3), (5, 1), (5, 1)]
-{'columns': ['my_color', 'family_name', 'games', 'losses', 'score_pct'], 'rows': [['white', 'Pirc Defense', '21', '15', '28.6']]}
+q0_data_summary.sql: 결과 표 3개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 3개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 6개
+저장: docs\data\results.js
+exit: 0
+q0 sql/analysis/q0_data_summary.sql [(6, 1), (1, 1), (2, 5)]
+q1 sql/analysis/q1_color_timeclass.sql [(7, 4)]
+q2 sql/analysis/q2_family_top10.sql [(6, 10), (6, 10), (3, 1)]
+q3 sql/analysis/q3_black_vs_e4.sql [(7, 4), (6, 17), (1, 1)]
+q4 sql/analysis/q4_accuracy_null.sql [(3, 1), (7, 6)]
+q5 sql/analysis/q5_repertoire.sql [(9, 3)]
+q6 sql/analysis/q6_weak_strong.sql [(4, 3), (4, 3), (4, 3), (4, 3), (5, 1), (5, 1)]
+{'columns': ['my_color', 'family_name', 'games', 'losses', 'score_pct'], 'rows': [['white', 'Pirc Defense', '21', '15', '28.6']]}
 ['blitz', 'loss', '549', '175', '31.9', '64.7', '20.6']
 ```
 
@@ -1892,12 +1892,12 @@ Get-ChildItem C:\Users\leeeu\Documents\chess-db\sql\analysis\*.sql | Sort-Object
 결과:
 
 ```
-q0_data_summary.sql len=1162
-q1_color_timeclass.sql len=1543
-q2_family_top10.sql len=3071
-q3_black_vs_e4.sql len=2878
-q4_accuracy_null.sql len=1435
-q5_repertoire.sql len=2460
+q0_data_summary.sql len=1162
+q1_color_timeclass.sql len=1543
+q2_family_top10.sql len=3071
+q3_black_vs_e4.sql len=2878
+q4_accuracy_null.sql len=1435
+q5_repertoire.sql len=2460
 q6_weak_strong.sql len=5026
 ```
 
@@ -1910,17 +1910,17 @@ cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py; Get-Conten
 결과:
 
 ```
-q0_data_summary.sql: 결과 표 3개
-q1_color_timeclass.sql: 결과 표 1개
-q2_family_top10.sql: 결과 표 3개
-q3_black_vs_e4.sql: 결과 표 3개
-q4_accuracy_null.sql: 결과 표 2개
-q5_repertoire.sql: 결과 표 1개
-q6_weak_strong.sql: 결과 표 6개
-저장: docs\data\results.js
-// 자동 생성 파일: tools/export_results.py 가 sql/analysis/ 의 SQL을 MySQL에서 실행한 결과다.
-// 직접 고치지 말 것. SQL을 고쳤으면 스크립트를 다시 실행한다.
-window.RESULTS_GENERATED = "2026-12-04 10:38";   // 생성 시각 (페이지 아래쪽에 표시)
+q0_data_summary.sql: 결과 표 3개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 3개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 6개
+저장: docs\data\results.js
+// 자동 생성 파일: tools/export_results.py 가 sql/analysis/ 의 SQL을 MySQL에서 실행한 결과다.
+// 직접 고치지 말 것. SQL을 고쳤으면 스크립트를 다시 실행한다.
+window.RESULTS_GENERATED = "2026-12-04 10:38";   // 생성 시각 (페이지 아래쪽에 표시)
 window.RESULTS = {
 ```
 
@@ -1933,46 +1933,46 @@ cd C:\Users\leeeu\Documents\chess-db; $c = Get-Content docs\process-log.md -Enco
 결과:
 
 ```
-255
-  - **막힌 점:** 많이 둔 계열일수록 진 판도 많아서, 점수율이 가장 높은 백 Italian Game(315판, 112패, 63.3%)이 약한 1위가 됐다. 강한 1위도 Italian Game이라 같은 계열이 양쪽에 나왔다. 흑도 Italian Game(38패, 61.7%)이 약한 2위였다.
-  - 최종(`sql/analysis/q6_weak_strong.sql`): 약한 쪽도 점수율 순으로 바꿨다. 색별로 약한 Top 3, 강한 Top 3, 공부 추천 숫자(약한 1위)를 구했다. 20판 기준은 `HAVING COUNT(*) >= 20`으로 걸렀다.
-  - 확인: 약한 Top 3와 강한 Top 3에 겹치는 계열이 없다. 흑 강한 3위의 동률(Indian Defense 63판, Center Game Accepted 21판 모두 54.8%)은 판 수가 많은 Indian Defense가 먼저 왔다. Pirc는 6승 0무 21판 → 6 ÷ 21 = 28.6%로 손으로 맞췄다.
-  - 결과:
-    - 백 약한: Pirc 28.6%(21판, 15패), French 34.1%(44판, 28패), Caro-Kann 44.9%(59판, 32패)
-    - 백 강한: Italian 63.3%(315판), Modern 58.3%(24판), Scandinavian 56.6%(99판)
-    - 흑 약한: Ruy Lopez 40.2%(46판, 27패), Bishop's Opening 43.2%(37판, 21패), Four Knights 45.8%(95판, 49패)
-    - 흑 강한: Italian 61.7%(107판), King's Pawn 55.2%(77판), Indian 54.8%(63판)
-    - 공부 추천(약한 1위): 백 = Pirc Defense(21판 중 15패, 28.6%), 흑 = Ruy Lopez(46판 중 27패, 40.2%)
-- AI 제안: 진 판 수 순으로 하면 Italian이 약한 1위이자 강한 1위가 된다는 걸 표로 보여 줬다. 그리고 약한 기준을 **B: 점수율 50% 미만 중 진 판 수 순**(추천) / C: 점수율 낮은 순 / A: 진 판 수 순 그대로 중에서 고르게 했다. 최소 판 수는 **20판**(추천) / 30판 / 10판, 동률은 **판 수 많은 쪽 먼저**(추천) / 이름순 중에서 고르게 했다.
-- 내 판단·수정:
-  - 처음 내가 정한 기준(진 판 수 순)을 바꿨다.
-  - AI가 추천한 B를 고르지 않고 **C: 점수율 낮은 순**을 골랐다.
-  - 최소 판 수와 동률 규칙은 추천대로 20판, 판 수 많은 쪽 먼저로 했다.
-- 최종 결정과 이유:
-  - 약한 기준을 진 판 수에서 점수율로 바꿨다: 진 판 수는 판 수에 비례해서, 많이 둔 계열이 약한 쪽으로 올라온다.
-  - B 대신 C를 고른 이유 (이유 보충 필요).
-  - 20판: 양쪽 색 모두 10개 계열이 남아 Q2 Top 10과 범위가 비슷하다. 20판이면 한 판이 점수율을 최대 5%p 움직인다.
-  - 동률은 판 수 많은 쪽 먼저: 판 수가 많을수록 믿을 만한 점수율이다.
-  - 해석 주의: 계열 이름에는 상대가 고른 오프닝이 섞인다. 백 Pirc는 상대가 흑으로 Pirc를 뒀을 때고, 흑 Ruy Lopez는 1.e4 e5 뒤에 상대가 백으로 Ruy Lopez를 뒀을 때다. 그래서 공부 추천은 "이 오프닝을 둔다"가 아니라 "상대의 이 오프닝에 대한 대응을 공부한다"로 써야 한다.
-- 새로 이해한 것: `WHERE`는 묶기 전에 한 판씩 거르고, `HAVING`은 GROUP BY로 묶은 뒤 묶음의 집계값(`COUNT(*)` 등)으로 거른다. 또 "많이 진 것"과 "자주 지는 것"은 다르다. 개수는 판 수에 비례하므로, 비교할 때는 비율(점수율)을 써야 한다.
-
-## 2026-12-04 · Q5 레퍼토리 계열의 실전 등장
-
-- 한 일:
-  - repertoire 테이블 구조는 그대로 두고 행을 1개에서 3개로 바꿨다. (백, Italian Game, '에반스 갬빗 포함'), (흑, Sicilian Defense, '엑셀드래곤, 안티 시실리안 대응 포함'), (흑, Nimzo-Indian Defense, '1.d4 상대')
-  - `tools/build_sql.py`의 REPERTOIRE 목록을 고쳐 `02_data.sql`을 다시 만들고, 01 → 02를 다시 실행했다. 02_data.sql은 repertoire 부분만 바뀌었다. 행 수는 repertoire만 1 → 3이고, 03_check.sql 기대값도 고쳤다.
-  - 첫 버전(`sql/drafts/q5_v1_inner.sql`): repertoire → families → openings → games → results를 INNER JOIN했다. 색은 `g.my_color = rp.my_side`로 맞췄다.
-  - 최종(`sql/analysis/q5_repertoire.sql`): openings부터 LEFT JOIN으로 바꿨다. games 쪽 조건(rated, 색)은 WHERE가 아니라 ON에 두고, 판 수는 `COUNT(g.game_id)`로 셌다. 0판일 때 0으로 나누지 않도록 `NULLIF(COUNT(g.game_id), 0)`을 썼다.
-  - 결과: 백 Italian Game 315판(196승 7무 112패, 63.3%), 흑 Sicilian Defense 8판(3승 0무 5패, 37.5%), 흑 Nimzo-Indian Defense 13판(7승 0무 6패, 53.8%).
-  - **INNER와 LEFT 비교:** 세 계열 모두 실전에 나와서 INNER JOIN과 LEFT JOIN 결과가 같았다. LEFT JOIN에서 조건을 WHERE에 둔 경우까지 세 가지로 세어 봐도 315 / 8 / 13판으로 모두 같았다. 이 비교 쿼리는 서브쿼리가 들어가 복잡하고 차이도 보여 주지 못해서 최종 파일에서는 뺐다.
-  - 참고: families 149개 중 94개 계열은 레이팅 반영 판에서 한 번도 나오지 않았다. families를 기준으로 LEFT JOIN하면 이 94개가 0판으로 남는다.
-- AI 제안: 없음 (레퍼토리 목록, 계열 단위, LEFT JOIN, 색 맞추기, 기준은 내가 먼저 정해서 알려 줬다). 다만 AI는 실제로 실행해 본 뒤, 0판인 레퍼토리가 없어서 INNER와 LEFT의 차이가 결과에 나타나지 않는다고 알렸다.
-- 내 판단·수정: 없음
-- 최종 결정과 이유:
-  - "세부 라인(에반스 갬빗, 투나이트 어택)까지 세려면 테이블에 칸을 추가해야 해서, 기한을 고려해 계열 단위로 단순화했다. 세부 라인 분석은 향후 계획"
-  - 색(my_side)을 맞춘다: 흑 레퍼토리인 시실리안을 내가 백으로 상대한 판(56판)까지 세면 "내 레퍼토리가 몇 번 나왔나"라는 질문과 맞지 않는다.
-  - 기준은 Q1~Q3와 같게(rated만, 점수율).
-  - 세는 기준 주의: 계열은 Chess.com 이름 기준이라 흑 Sicilian 8판 중 3판은 1...e6으로 시작했다(Q3에서 첫 응수 c5로 세면 6판).
+255
+  - **막힌 점:** 많이 둔 계열일수록 진 판도 많아서, 점수율이 가장 높은 백 Italian Game(315판, 112패, 63.3%)이 약한 1위가 됐다. 강한 1위도 Italian Game이라 같은 계열이 양쪽에 나왔다. 흑도 Italian Game(38패, 61.7%)이 약한 2위였다.
+  - 최종(`sql/analysis/q6_weak_strong.sql`): 약한 쪽도 점수율 순으로 바꿨다. 색별로 약한 Top 3, 강한 Top 3, 공부 추천 숫자(약한 1위)를 구했다. 20판 기준은 `HAVING COUNT(*) >= 20`으로 걸렀다.
+  - 확인: 약한 Top 3와 강한 Top 3에 겹치는 계열이 없다. 흑 강한 3위의 동률(Indian Defense 63판, Center Game Accepted 21판 모두 54.8%)은 판 수가 많은 Indian Defense가 먼저 왔다. Pirc는 6승 0무 21판 → 6 ÷ 21 = 28.6%로 손으로 맞췄다.
+  - 결과:
+    - 백 약한: Pirc 28.6%(21판, 15패), French 34.1%(44판, 28패), Caro-Kann 44.9%(59판, 32패)
+    - 백 강한: Italian 63.3%(315판), Modern 58.3%(24판), Scandinavian 56.6%(99판)
+    - 흑 약한: Ruy Lopez 40.2%(46판, 27패), Bishop's Opening 43.2%(37판, 21패), Four Knights 45.8%(95판, 49패)
+    - 흑 강한: Italian 61.7%(107판), King's Pawn 55.2%(77판), Indian 54.8%(63판)
+    - 공부 추천(약한 1위): 백 = Pirc Defense(21판 중 15패, 28.6%), 흑 = Ruy Lopez(46판 중 27패, 40.2%)
+- AI 제안: 진 판 수 순으로 하면 Italian이 약한 1위이자 강한 1위가 된다는 걸 표로 보여 줬다. 그리고 약한 기준을 **B: 점수율 50% 미만 중 진 판 수 순**(추천) / C: 점수율 낮은 순 / A: 진 판 수 순 그대로 중에서 고르게 했다. 최소 판 수는 **20판**(추천) / 30판 / 10판, 동률은 **판 수 많은 쪽 먼저**(추천) / 이름순 중에서 고르게 했다.
+- 내 판단·수정:
+  - 처음 내가 정한 기준(진 판 수 순)을 바꿨다.
+  - AI가 추천한 B를 고르지 않고 **C: 점수율 낮은 순**을 골랐다.
+  - 최소 판 수와 동률 규칙은 추천대로 20판, 판 수 많은 쪽 먼저로 했다.
+- 최종 결정과 이유:
+  - 약한 기준을 진 판 수에서 점수율로 바꿨다: 진 판 수는 판 수에 비례해서, 많이 둔 계열이 약한 쪽으로 올라온다.
+  - B 대신 C를 고른 이유 (이유 보충 필요).
+  - 20판: 양쪽 색 모두 10개 계열이 남아 Q2 Top 10과 범위가 비슷하다. 20판이면 한 판이 점수율을 최대 5%p 움직인다.
+  - 동률은 판 수 많은 쪽 먼저: 판 수가 많을수록 믿을 만한 점수율이다.
+  - 해석 주의: 계열 이름에는 상대가 고른 오프닝이 섞인다. 백 Pirc는 상대가 흑으로 Pirc를 뒀을 때고, 흑 Ruy Lopez는 1.e4 e5 뒤에 상대가 백으로 Ruy Lopez를 뒀을 때다. 그래서 공부 추천은 "이 오프닝을 둔다"가 아니라 "상대의 이 오프닝에 대한 대응을 공부한다"로 써야 한다.
+- 새로 이해한 것: `WHERE`는 묶기 전에 한 판씩 거르고, `HAVING`은 GROUP BY로 묶은 뒤 묶음의 집계값(`COUNT(*)` 등)으로 거른다. 또 "많이 진 것"과 "자주 지는 것"은 다르다. 개수는 판 수에 비례하므로, 비교할 때는 비율(점수율)을 써야 한다.
+
+## 2026-12-04 · Q5 레퍼토리 계열의 실전 등장
+
+- 한 일:
+  - repertoire 테이블 구조는 그대로 두고 행을 1개에서 3개로 바꿨다. (백, Italian Game, '에반스 갬빗 포함'), (흑, Sicilian Defense, '엑셀드래곤, 안티 시실리안 대응 포함'), (흑, Nimzo-Indian Defense, '1.d4 상대')
+  - `tools/build_sql.py`의 REPERTOIRE 목록을 고쳐 `02_data.sql`을 다시 만들고, 01 → 02를 다시 실행했다. 02_data.sql은 repertoire 부분만 바뀌었다. 행 수는 repertoire만 1 → 3이고, 03_check.sql 기대값도 고쳤다.
+  - 첫 버전(`sql/drafts/q5_v1_inner.sql`): repertoire → families → openings → games → results를 INNER JOIN했다. 색은 `g.my_color = rp.my_side`로 맞췄다.
+  - 최종(`sql/analysis/q5_repertoire.sql`): openings부터 LEFT JOIN으로 바꿨다. games 쪽 조건(rated, 색)은 WHERE가 아니라 ON에 두고, 판 수는 `COUNT(g.game_id)`로 셌다. 0판일 때 0으로 나누지 않도록 `NULLIF(COUNT(g.game_id), 0)`을 썼다.
+  - 결과: 백 Italian Game 315판(196승 7무 112패, 63.3%), 흑 Sicilian Defense 8판(3승 0무 5패, 37.5%), 흑 Nimzo-Indian Defense 13판(7승 0무 6패, 53.8%).
+  - **INNER와 LEFT 비교:** 세 계열 모두 실전에 나와서 INNER JOIN과 LEFT JOIN 결과가 같았다. LEFT JOIN에서 조건을 WHERE에 둔 경우까지 세 가지로 세어 봐도 315 / 8 / 13판으로 모두 같았다. 이 비교 쿼리는 서브쿼리가 들어가 복잡하고 차이도 보여 주지 못해서 최종 파일에서는 뺐다.
+  - 참고: families 149개 중 94개 계열은 레이팅 반영 판에서 한 번도 나오지 않았다. families를 기준으로 LEFT JOIN하면 이 94개가 0판으로 남는다.
+- AI 제안: 없음 (레퍼토리 목록, 계열 단위, LEFT JOIN, 색 맞추기, 기준은 내가 먼저 정해서 알려 줬다). 다만 AI는 실제로 실행해 본 뒤, 0판인 레퍼토리가 없어서 INNER와 LEFT의 차이가 결과에 나타나지 않는다고 알렸다.
+- 내 판단·수정: 없음
+- 최종 결정과 이유:
+  - "세부 라인(에반스 갬빗, 투나이트 어택)까지 세려면 테이블에 칸을 추가해야 해서, 기한을 고려해 계열 단위로 단순화했다. 세부 라인 분석은 향후 계획"
+  - 색(my_side)을 맞춘다: 흑 레퍼토리인 시실리안을 내가 백으로 상대한 판(56판)까지 세면 "내 레퍼토리가 몇 번 나왔나"라는 질문과 맞지 않는다.
+  - 기준은 Q1~Q3와 같게(rated만, 점수율).
+  - 세는 기준 주의: 계열은 Chess.com 이름 기준이라 흑 Sicilian 8판 중 3판은 1...e6으로 시작했다(Q3에서 첫 응수 c5로 세면 6판).
 - 새로 이해한 것: LEFT JOIN을 해도 오른쪽 테이블 조건을 WHERE에 두면, 짝이 없어 NULL로 채워진 행이 그 조건에서 빠져서 INNER JOIN과 같아진다. 그래서 오른쪽 조건은 ON에 둔다. 0판인 묶음은 LEFT JOIN 결과에 NULL로 채운 1행이 남기 때문에 `COUNT(*)`는 1을 세고, `COUNT(컬럼)`은 0을 센다. 또 LEFT JOIN과 INNER JOIN의 차이는 짝이 없는 행이 있을 때만 결과에 나타난다.
 ```
 
@@ -2125,60 +2125,60 @@ ORDER BY g.my_color DESC;                                            -- white, b
 결과:
 
 ```
-+-----------+-------------+-------------+-------------+------------+------------+
-| all_games | blitz_games | rapid_games | rated_games | first_day  | last_day   |
-+-----------+-------------+-------------+-------------+------------+------------+
-|      1708 |        1173 |         535 |        1666 | 2026-03-08 | 2026-11-26 |
-+-----------+-------------+-------------+-------------+------------+------------+
-+-------------+
-| table_count |
-+-------------+
-|           5 |
-+-------------+
-+------------+-----------+
-| table_name | row_count |
-+------------+-----------+
-| families   |       149 |
-| openings   |       620 |
-| results    |        11 |
-| games      |      1708 |
-| repertoire |         3 |
-+------------+-----------+
-+------------+---------------------+---------------+
-| time_class | last_played         | latest_rating |
-+------------+---------------------+---------------+
-| blitz      | 2026-11-26 19:54:57 |           822 |
-| rapid      | 2026-11-22 17:01:11 |          1267 |
-+------------+---------------------+---------------+
-+-------+------+-------+--------+-----------+
-| games | wins | draws | losses | score_pct |
-+-------+------+-------+--------+-----------+
-|  1666 |  839 |    72 |    755 |      52.5 |
-+-------+------+-------+--------+-----------+
-+----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
-| family_name          | games | wins | draws | losses | score_pct | win_pct | draw_pct | loss_pct | vs_avg |
-+----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
-| Italian Game         |   315 |  196 |     7 |    112 |      63.3 |    62.2 |      2.2 |     35.6 |    8.8 |
-| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |    51.5 |     10.1 |     38.4 |    2.0 |
-| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |    48.7 |      3.9 |     47.4 |   -3.9 |
-| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |    44.1 |      1.7 |     54.2 |   -9.6 |
-| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |    50.0 |      0.0 |     50.0 |   -4.6 |
-| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |    51.8 |      3.6 |     44.6 |   -1.0 |
-| French Defense       |    44 |   14 |     2 |     28 |      34.1 |    31.8 |      4.5 |     63.6 |  -20.5 |
-| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |    45.2 |      0.0 |     54.8 |   -9.4 |
-| Modern Defense       |    24 |   13 |     2 |      9 |      58.3 |    54.2 |      8.3 |     37.5 |    3.8 |
-| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |    28.6 |      0.0 |     71.4 |  -26.0 |
-+----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
-+----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
-| family_name          | games | wins | draws | losses | score_pct | win_pct | draw_pct | loss_pct | vs_avg |
-+----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
-| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |    58.9 |      5.6 |     35.5 |   11.2 |
-| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |    43.2 |      5.3 |     51.6 |   -4.7 |
-| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |    53.2 |      3.9 |     42.9 |    4.7 |
-| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |    54.0 |      1.6 |     44.4 |    4.3 |
-| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |    46.0 |      4.8 |     49.2 |   -2.1 |
-| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |    44.7 |     17.0 |     38.3 |    2.7 |
-| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |    39.1 |      2.2 |     58.7 |  -10.3 |
++-----------+-------------+-------------+-------------+------------+------------+
+| all_games | blitz_games | rapid_games | rated_games | first_day  | last_day   |
++-----------+-------------+-------------+-------------+------------+------------+
+|      1708 |        1173 |         535 |        1666 | 2026-03-08 | 2026-11-26 |
++-----------+-------------+-------------+-------------+------------+------------+
++-------------+
+| table_count |
++-------------+
+|           5 |
++-------------+
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| openings   |       620 |
+| results    |        11 |
+| games      |      1708 |
+| repertoire |         3 |
++------------+-----------+
++------------+---------------------+---------------+
+| time_class | last_played         | latest_rating |
++------------+---------------------+---------------+
+| blitz      | 2026-11-26 19:54:57 |           822 |
+| rapid      | 2026-11-22 17:01:11 |          1267 |
++------------+---------------------+---------------+
++-------+------+-------+--------+-----------+
+| games | wins | draws | losses | score_pct |
++-------+------+-------+--------+-----------+
+|  1666 |  839 |    72 |    755 |      52.5 |
++-------+------+-------+--------+-----------+
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
+| family_name          | games | wins | draws | losses | score_pct | win_pct | draw_pct | loss_pct | vs_avg |
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
+| Italian Game         |   315 |  196 |     7 |    112 |      63.3 |    62.2 |      2.2 |     35.6 |    8.8 |
+| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |    51.5 |     10.1 |     38.4 |    2.0 |
+| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |    48.7 |      3.9 |     47.4 |   -3.9 |
+| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |    44.1 |      1.7 |     54.2 |   -9.6 |
+| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |    50.0 |      0.0 |     50.0 |   -4.6 |
+| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |    51.8 |      3.6 |     44.6 |   -1.0 |
+| French Defense       |    44 |   14 |     2 |     28 |      34.1 |    31.8 |      4.5 |     63.6 |  -20.5 |
+| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |    45.2 |      0.0 |     54.8 |   -9.4 |
+| Modern Defense       |    24 |   13 |     2 |      9 |      58.3 |    54.2 |      8.3 |     37.5 |    3.8 |
+| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |    28.6 |      0.0 |     71.4 |  -26.0 |
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
+| family_name          | games | wins | draws | losses | score_pct | win_pct | draw_pct | loss_pct | vs_avg |
++----------------------+-------+------+-------+--------+-----------+---------+----------+----------+--------+
+| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |    58.9 |      5.6 |     35.5 |   11.2 |
+| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |    43.2 |      5.3 |     51.6 |   -4.7 |
+| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |    53.2 |      3.9 |     42.9 |    4.7 |
+| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |    54.0 |      1.6 |     44.4 |    4.3 |
+| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |    46.0 |      4.8 |     49.2 |   -2.1 |
+| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |    44.7 |     17.0 |     38.3 |    2.7 |
+| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |    39.1 |      2.2 |     58.7 |  -10.3 |
 | Bishop's Opening     | 
 ... (이하 2151자 생략)
 ```
@@ -2192,13 +2192,13 @@ cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py
 결과:
 
 ```
-q0_data_summary.sql: 결과 표 5개
-q1_color_timeclass.sql: 결과 표 1개
-q2_family_top10.sql: 결과 표 4개
-q3_black_vs_e4.sql: 결과 표 3개
-q4_accuracy_null.sql: 결과 표 2개
-q5_repertoire.sql: 결과 표 1개
-q6_weak_strong.sql: 결과 표 6개
+q0_data_summary.sql: 결과 표 5개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 4개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 6개
 저장: docs\data\results.js
 ```
 
@@ -2211,13 +2211,13 @@ python C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-4
 결과:
 
 ```
-q0 tables 5 rows 10
-q1 tables 1 rows 4
-q2 tables 4 rows 23
-q3 tables 3 rows 22
-q4 tables 2 rows 7
-q5 tables 1 rows 3
-q6 tables 6 rows 14
+q0 tables 5 rows 10
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 6 rows 14
 MISMATCHES: 0
 ```
 
@@ -2373,28 +2373,28 @@ ORDER BY score_pct DESC, games DESC;
 결과:
 
 ```
-| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |
-| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |
-| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |
-| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |
-| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |
-| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |
-| French Defense       |    44 |   14 |     2 |     28 |      34.1 |
-| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |
-+----------------------+-------+------+-------+--------+-----------+
-+----------------------+-------+------+-------+--------+-----------+
-| family_name          | games | wins | draws | losses | score_pct |
-+----------------------+-------+------+-------+--------+-----------+
-| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |
-| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |
-| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |
-| Center Game Accepted |    21 |   11 |     1 |      9 |      54.8 |
-| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |
-| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |
-| Vienna Game          |    24 |   11 |     1 |     12 |      47.9 |
-| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |
-| Bishop's Opening     |    37 |   16 |     0 |     21 |      43.2 |
-| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |
+| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |
+| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |
+| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |
+| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |
+| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |
+| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |
+| French Defense       |    44 |   14 |     2 |     28 |      34.1 |
+| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |
++----------------------+-------+------+-------+--------+-----------+
++----------------------+-------+------+-------+--------+-----------+
+| family_name          | games | wins | draws | losses | score_pct |
++----------------------+-------+------+-------+--------+-----------+
+| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |
+| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |
+| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |
+| Center Game Accepted |    21 |   11 |     1 |      9 |      54.8 |
+| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |
+| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |
+| Vienna Game          |    24 |   11 |     1 |     12 |      47.9 |
+| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |
+| Bishop's Opening     |    37 |   16 |     0 |     21 |      43.2 |
+| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |
 +----------------------+-------+------+-------+--------+-----------+
 ```
 
@@ -2407,12 +2407,12 @@ cd C:\Users\leeeu\Documents\chess-db; $m = '"C:\Program Files\MySQL\MySQL Server
 결과:
 
 ```
-+---------------+---------+----------------------+-----------------------------------------------------------+-------+------+-------+--------+-----------+-----------+
-| repertoire_id | my_side | family_name          | note                                                      | games | wins | draws | losses | score_pct | share_pct |
-+---------------+---------+----------------------+-----------------------------------------------------------+-------+------+-------+--------+-----------+-----------+
-|             1 | white   | Italian Game         | 에반스 갬빗, 폴레리오 디펜스 위주로 공부                  |   315 |  196 |     7 |    112 |      63.3 |      37.7 |
-|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                       |     8 |    3 |     0 |      5 |      37.5 |       1.0 |
-|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                                 |    13 |    7 |     0 |      6 |      53.8 |       1.6 |
++---------------+---------+----------------------+-----------------------------------------------------------+-------+------+-------+--------+-----------+-----------+
+| repertoire_id | my_side | family_name          | note                                                      | games | wins | draws | losses | score_pct | share_pct |
++---------------+---------+----------------------+-----------------------------------------------------------+-------+------+-------+--------+-----------+-----------+
+|             1 | white   | Italian Game         | 에반스 갬빗, 폴레리오 디펜스 위주로 공부                  |   315 |  196 |     7 |    112 |      63.3 |      37.7 |
+|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                       |     8 |    3 |     0 |      5 |      37.5 |       1.0 |
+|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                                 |    13 |    7 |     0 |      6 |      53.8 |       1.6 |
 +---------------+---------+----------------------+-----------------------------------------------------------+-------+------+-------+--------+-----------+-----------+
 ```
 
@@ -2425,21 +2425,21 @@ cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py; python C:\
 결과:
 
 ```
-q0_data_summary.sql: 결과 표 5개
-q1_color_timeclass.sql: 결과 표 1개
-q2_family_top10.sql: 결과 표 4개
-q3_black_vs_e4.sql: 결과 표 3개
-q4_accuracy_null.sql: 결과 표 2개
-q5_repertoire.sql: 결과 표 1개
-q6_weak_strong.sql: 결과 표 8개
-저장: docs\data\results.js
-q0 tables 5 rows 10
-q1 tables 1 rows 4
-q2 tables 4 rows 23
-q3 tables 3 rows 22
-q4 tables 2 rows 7
-q5 tables 1 rows 3
-q6 tables 8 rows 34
+q0_data_summary.sql: 결과 표 5개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 4개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 8개
+저장: docs\data\results.js
+q0 tables 5 rows 10
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 8 rows 34
 MISMATCHES: 0
 ```
 
@@ -2532,10 +2532,10 @@ cd C:\Users\leeeu\Documents\chess-db; $f = "docs\index.html"; $lines = [IO.File]
 결과:
 
 ```
-removed
-      <!-- ============ 진단 탭 ============ -->
-      <section class="panel" id="diag" role="tabpanel" aria-labelledby="tab-diag">
-        <div class="grid">
+removed
+      <!-- ============ 진단 탭 ============ -->
+      <section class="panel" id="diag" role="tabpanel" aria-labelledby="tab-diag">
+        <div class="grid">
           <!-- 공부 추천: 고른 색의 Q6 약한 1위 -->
 ```
 
@@ -2638,10 +2638,10 @@ cd C:\Users\leeeu\Documents\chess-db; Get-ChildItem docs\img | Select-Object Nam
 결과:
 
 ```
-Name       Length
-----       ------
-knight.jpg  47637
-900x1600
+Name       Length
+----       ------
+knight.jpg  47637
+900x1600
 True
 ```
 
@@ -2686,11 +2686,11 @@ grep -n 'class="wrap\|<main\|</main\|foot' docs/index.html | head
 결과:
 
 ```
-big blocks 4
-background:var(--green) 3
-background:var(--orange)"></i>���� 2
-background:var(--orange)"></i>�� 1
-left var(--green|orange): 0
+big blocks 4
+background:var(--green) 3
+background:var(--orange)"></i>���� 2
+background:var(--orange)"></i>�� 1
+left var(--green|orange): 0
 172:    .foot { padding: 8px 0 32px; }
 226:    <div class="wrap topbar__in">
 237:  <div class="wrap">
@@ -2774,22 +2774,22 @@ python tools/export_results.py && python "C:/Users/leeeu/AppData/Local/Temp/clau
 결과:
 
 ```
-q0_data_summary.sql: ��� ǥ 5��
-q1_color_timeclass.sql: ��� ǥ 1��
-q2_family_top10.sql: ��� ǥ 4��
-q3_black_vs_e4.sql: ��� ǥ 3��
-q4_accuracy_null.sql: ��� ǥ 2��
-q5_repertoire.sql: ��� ǥ 1��
-q6_weak_strong.sql: ��� ǥ 8��
-����: docs\data\results.js
-q0 tables 5 rows 10
-q1 tables 1 rows 4
-q2 tables 4 rows 23
-q3 tables 3 rows 22
-q4 tables 2 rows 7
-q5 tables 1 rows 3
-q6 tables 8 rows 34
-MISMATCHES: 0
+q0_data_summary.sql: ��� ǥ 5��
+q1_color_timeclass.sql: ��� ǥ 1��
+q2_family_top10.sql: ��� ǥ 4��
+q3_black_vs_e4.sql: ��� ǥ 3��
+q4_accuracy_null.sql: ��� ǥ 2��
+q5_repertoire.sql: ��� ǥ 1��
+q6_weak_strong.sql: ��� ǥ 8��
+����: docs\data\results.js
+q0 tables 5 rows 10
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 8 rows 34
+MISMATCHES: 0
  M docs/data/results.js
 ```
 
@@ -2838,13 +2838,13 @@ Get-ChildItem C:\Users\leeeu\Documents\chess-db\screenshots | Sort-Object LastWr
 결과:
 
 ```
-Name                         Length LastWriteTime         
-----                         ------ -------------         
-20261127_check2_정확도NULL.png   49189 2026-11-27 오전 10:31:18
-20261127_check4_manual연결.png  81290 2026-11-27 오전 10:31:30
-20261127_Q1_색시간별점수율.png       66814 2026-11-27 오전 10:31:39
-20261127_Q2_백Top10.png       120508 2026-11-27 오전 11:01:47
-20261127_Q2_흑Top10.png       107791 2026-11-27 오전 11:01:57
+Name                         Length LastWriteTime         
+----                         ------ -------------         
+20261127_check2_정확도NULL.png   49189 2026-11-27 오전 10:31:18
+20261127_check4_manual연결.png  81290 2026-11-27 오전 10:31:30
+20261127_Q1_색시간별점수율.png       66814 2026-11-27 오전 10:31:39
+20261127_Q2_백Top10.png       120508 2026-11-27 오전 11:01:47
+20261127_Q2_흑Top10.png       107791 2026-11-27 오전 11:01:57
 20261127_Q2_JOIN빠진판.png       72909 2026-11-27 오전 11:02:06
 ```
 
@@ -2863,11 +2863,11 @@ Get-ChildItem $D -Filter "20261206_web*" | Select-Object Name, Length
 결과:
 
 ```
-Name                      Length
-----                      ------
-20261206_web_진단_1280.png  189775
-20261206_web_진단_768.png   186624
-20261206_web_첫화면_1280.png 161526
+Name                      Length
+----                      ------
+20261206_web_진단_1280.png  189775
+20261206_web_진단_768.png   186624
+20261206_web_첫화면_1280.png 161526
 20261206_web_첫화면_768.png  121582
 ```
 
@@ -2924,7 +2924,7 @@ Add-Type -AssemblyName System.Drawing; $d="C:\Users\leeeu\.claude\projects\C--Us
 결과:
 
 ```
-mcp-Claude_Browser-blob-1796485673547-1gfnxg.jpg 375x812
+mcp-Claude_Browser-blob-1796485673547-1gfnxg.jpg 375x812
 mcp-Claude_Browser-blob-1796485675988-leo0mx.jpg 150x324
 ```
 
@@ -2940,13 +2940,13 @@ Get-ChildItem $o -Filter "20261206_web*" | Select-Object Name, Length
 결과:
 
 ```
-Name                      Length
-----                      ------
-20261206_web_진단_1280.png  189450
-20261206_web_진단_375.png   447497
-20261206_web_진단_768.png   184649
-20261206_web_첫화면_1280.png 161526
-20261206_web_첫화면_375.png  249572
+Name                      Length
+----                      ------
+20261206_web_진단_1280.png  189450
+20261206_web_진단_375.png   447497
+20261206_web_진단_768.png   184649
+20261206_web_첫화면_1280.png 161526
+20261206_web_첫화면_375.png  249572
 20261206_web_첫화면_768.png  121582
 ```
 
@@ -2968,7 +2968,7 @@ grep -n -A4 '## 출처' README.md && tail -30 docs/process-log.md
 - AI 제안: 없음 (내가 요청했다)
 - 내 판단·수정: 핵심 진단 카드를 내가 처음 구성에서 넣었는데 다시 뺐다.
 - 최종 결정과 이유: "핵심 진단 카드는 빼 줘. 진단 탭은 공부 추천·강점 카드부터 시작하고, 1...e5 비율은 레퍼토리 탭에서만 보여 줘." (이유 보충 필요)
-- 새로 이해한 것: 없음
+- 새로 이해한 것: 없음
 
 ## 2026-12-06 · 첫 화면(아이디 입력 데모)과 백·흑 나란히 보기
 
@@ -3081,8 +3081,8 @@ warning: in the working copy of 'docs/process-log.md', LF will be replaced by CR
  create mode 100644 "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_375.png"
  create mode 100644 "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_768.png"
 076f45d 진단 리포트 디자인: 검정 배경과 나이트 사진, 첫 화면 넘침 수정
-Name       Length
-----       ------
+Name       Length
+----       ------
 knight.jpg  47637
 ```
 
@@ -3100,25 +3100,25 @@ SELECT my_color, COUNT(*) AS rated_games FROM games WHERE rated = 1 GROUP BY my_
 결과:
 
 ```
-+------------+----------+
-| time_class | COUNT(*) |
-+------------+----------+
-| rapid      |      535 |
-| blitz      |     1173 |
-+------------+----------+
-+------------+-------+----------+
-| time_class | rated | COUNT(*) |
-+------------+-------+----------+
-| rapid      |     1 |      498 |
-| rapid      |     0 |       37 |
-| blitz      |     1 |     1168 |
-| blitz      |     0 |        5 |
-+------------+-------+----------+
-+----------+-------------+
-| my_color | rated_games |
-+----------+-------------+
-| black    |         831 |
-| white    |         835 |
++------------+----------+
+| time_class | COUNT(*) |
++------------+----------+
+| rapid      |      535 |
+| blitz      |     1173 |
++------------+----------+
++------------+-------+----------+
+| time_class | rated | COUNT(*) |
++------------+-------+----------+
+| rapid      |     1 |      498 |
+| rapid      |     0 |       37 |
+| blitz      |     1 |     1168 |
+| blitz      |     0 |        5 |
++------------+-------+----------+
++----------+-------------+
+| my_color | rated_games |
++----------+-------------+
+| black    |         831 |
+| white    |         835 |
 +----------+-------------+
 ```
 
@@ -3133,11 +3133,11 @@ for i,x in enumerate(R['q0']['tables']):print(i,x['columns'],x['rows'][:3])"; gr
 결과:
 
 ```
-0 ['all_games', 'blitz_games', 'rapid_games', 'rated_games', 'first_day', 'last_day'] [['1708', '1173', '535', '1666', '2026-03-08', '2026-11-26']]
-1 ['table_count'] [['5']]
-2 ['table_name', 'row_count'] [['families', '149'], ['openings', '620'], ['results', '11']]
-3 ['time_class', 'last_played', 'latest_rating'] [['blitz', '2026-11-26 19:54:57', '822'], ['rapid', '2026-11-22 17:01:11', '1267']]
-4 ['games', 'wins', 'draws', 'losses', 'score_pct'] [['1666', '839', '72', '755', '52.5']]
+0 ['all_games', 'blitz_games', 'rapid_games', 'rated_games', 'first_day', 'last_day'] [['1708', '1173', '535', '1666', '2026-03-08', '2026-11-26']]
+1 ['table_count'] [['5']]
+2 ['table_name', 'row_count'] [['families', '149'], ['openings', '620'], ['results', '11']]
+3 ['time_class', 'last_played', 'latest_rating'] [['blitz', '2026-11-26 19:54:57', '822'], ['rapid', '2026-11-22 17:01:11', '1267']]
+4 ['games', 'wins', 'draws', 'losses', 'score_pct'] [['1666', '839', '72', '755', '52.5']]
 23:      --weak: #e4e4e4; --weak-bg: rgb(255 255 255 / 0.08);
 98:    .tag--weak { background: var(--weak-bg); color: var(--weak); }
 100:    .card--weak { border-top: 3px solid var(--weak); }
@@ -3191,9 +3191,9 @@ sed -n 244,256p docs/index.html
 결과:
 
 ```
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-ValueError: substring not found
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+ValueError: substring not found
     <!-- 프로필 머리말 (q0 결과) -->
     <section class="profile" aria-label="프로필">
       <div class="profile__name"><span class="avatar" aria-hidden="true">e</span>eeeuro</div>
@@ -3266,22 +3266,22 @@ SELECT COUNT(*) AS white_rated_games FROM games WHERE rated=1 AND my_color='whit
 결과:
 
 ```
-저장: docs\data\results.js
-MISMATCHES: 0
-+-----------+-------------+-------------+-------------+
-| all_games | blitz_games | rapid_games | rated_games |
-+-----------+-------------+-------------+-------------+
-|      1708 |        1173 |         535 |        1666 |
-+-----------+-------------+-------------+-------------+
-+-------------+------+-------+--------+
-| rated_games | wins | draws | losses |
-+-------------+------+-------+--------+
-|        1666 |  839 |    72 |    755 |
-+-------------+------+-------+--------+
-+-------------------+
-| white_rated_games |
-+-------------------+
-|               835 |
+저장: docs\data\results.js
+MISMATCHES: 0
++-----------+-------------+-------------+-------------+
+| all_games | blitz_games | rapid_games | rated_games |
++-----------+-------------+-------------+-------------+
+|      1708 |        1173 |         535 |        1666 |
++-----------+-------------+-------------+-------------+
++-------------+------+-------+--------+
+| rated_games | wins | draws | losses |
++-------------+------+-------+--------+
+|        1666 |  839 |    72 |    755 |
++-------------+------+-------+--------+
++-------------------+
+| white_rated_games |
++-------------------+
+|               835 |
 +-------------------+
 ```
 
@@ -4129,43 +4129,43 @@ GROUP BY g.my_color, slug ORDER BY g.my_color, games DESC;
 결과:
 
 ```
-+----------+------------------------------------------------------------------------------------+-------+
-| my_color | slug                                                                               | games |
-+----------+------------------------------------------------------------------------------------+-------+
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line-6...c6-7.dxc6-bxc6            |    14 |
-| black    | Italian-Game-Knight-Attack-Polerio-Defense                                         |    12 |
-| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6                              |    11 |
-| black    | Italian-Game-Two-Knights-Defense-4.O-O-Nxe4                                        |     8 |
-| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6-5.O-O-d6                     |     8 |
-| black    | Italian-Game-Two-Knights-Modern-Bishops-Opening                                    |     6 |
-| black    | Italian-Game-Knight-Attack-Polerio-Kieseritzky-Variation                           |     4 |
-| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation-5...d6-6.h3                |     4 |
-| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Canal-Variation-6...Na5   |     4 |
-| black    | Italian-Game-Two-Knights-Defense                                                   |     3 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Bogoljubov-Blackburne-Variation    |     3 |
-| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6-5.Bg5                        |     3 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...7.dxc6-bxc6-8.Bd3-h6        |     2 |
-| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Variation-5...d6          |     2 |
-| black    | Giuoco-Piano-Game-4.O-O-d6-5.c3-Nf6-6.d3                                           |     2 |
-| black    | Giuoco-Piano-Game-Four-Knights-Game-5.O-O                                          |     2 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...7.dxc6-bxc6-8.Bd3-h6-9.Ne4  |     2 |
-| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...d6                               |     1 |
-| black    | Italian-Game-Two-Knights-Modern-Bishops-Opening-4...d5                             |     1 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Bogoljubov-Variation               |     1 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line-6...Bd7-7.Qe2                 |     1 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...9.Nf3-Bd6-10.O-O-O-O-11.Re1 |     1 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...8.Bd3-Nd5-9.Nf3-Bd6-10.O-O  |     1 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...8.Bd3-h6-9.Ne4-Nd5          |     1 |
-| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation                            |     1 |
-| black    | Giuoco-Piano-Game-Four-Knights-Naroditsky-Variation                                |     1 |
-| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Variation-5...d6-6.Be3    |     1 |
-| black    | Giuoco-Piano-Game-Four-Knights-Game                                                |     1 |
-| black    | Giuoco-Piano-Game-Main-Line-Albin-Gambit-5...d6-6.d4                               |     1 |
-| black    | Italian-Game-Knight-Attack-Normal-Variation                                        |     1 |
-| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation-5...d6-6.Bg5               |     1 |
-| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Suhle-Defense-9.Nf3                |     1 |
-| black    | Giuoco-Piano-Game                                                                  |     1 |
-| black    | Giuoco-Piano-Game-Main-Line-4...Nf6                                                |     1 |
++----------+------------------------------------------------------------------------------------+-------+
+| my_color | slug                                                                               | games |
++----------+------------------------------------------------------------------------------------+-------+
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line-6...c6-7.dxc6-bxc6            |    14 |
+| black    | Italian-Game-Knight-Attack-Polerio-Defense                                         |    12 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6                              |    11 |
+| black    | Italian-Game-Two-Knights-Defense-4.O-O-Nxe4                                        |     8 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6-5.O-O-d6                     |     8 |
+| black    | Italian-Game-Two-Knights-Modern-Bishops-Opening                                    |     6 |
+| black    | Italian-Game-Knight-Attack-Polerio-Kieseritzky-Variation                           |     4 |
+| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation-5...d6-6.h3                |     4 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Canal-Variation-6...Na5   |     4 |
+| black    | Italian-Game-Two-Knights-Defense                                                   |     3 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Bogoljubov-Blackburne-Variation    |     3 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6-5.Bg5                        |     3 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...7.dxc6-bxc6-8.Bd3-h6        |     2 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Variation-5...d6          |     2 |
+| black    | Giuoco-Piano-Game-4.O-O-d6-5.c3-Nf6-6.d3                                           |     2 |
+| black    | Giuoco-Piano-Game-Four-Knights-Game-5.O-O                                          |     2 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...7.dxc6-bxc6-8.Bd3-h6-9.Ne4  |     2 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...d6                               |     1 |
+| black    | Italian-Game-Two-Knights-Modern-Bishops-Opening-4...d5                             |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Bogoljubov-Variation               |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line-6...Bd7-7.Qe2                 |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...9.Nf3-Bd6-10.O-O-O-O-11.Re1 |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...8.Bd3-Nd5-9.Nf3-Bd6-10.O-O  |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...8.Bd3-h6-9.Ne4-Nd5          |     1 |
+| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation                            |     1 |
+| black    | Giuoco-Piano-Game-Four-Knights-Naroditsky-Variation                                |     1 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Variation-5...d6-6.Be3    |     1 |
+| black    | Giuoco-Piano-Game-Four-Knights-Game                                                |     1 |
+| black    | Giuoco-Piano-Game-Main-Line-Albin-Gambit-5...d6-6.d4                               |     1 |
+| black    | Italian-Game-Knight-Attack-Normal-Variation                                        |     1 |
+| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation-5...d6-6.Bg5               |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Suhle-Defense-9.Nf3                |     1 |
+| black    | Giuoco-Piano-Game                                                                  |     1 |
+| black    | Giuoco-Piano-Game-Main-Line-4...Nf6                                                |     1 |
 | white    | Italian-Game                
 ... (이하 5093자 생략)
 ```
@@ -4181,69 +4181,69 @@ foreach ($f in "01_schema.sql","02_data.sql","03_check.sql") { "== $f"; cmd /c "
 결과:
 
 ```
-games: 1708 openings: 620 auto: 477 manual: 142 none: 1
--- 6) variations : 이탈리안 게임 바리에이션 (2026-12-06 학생이 정한 8개). families와 자기 자신(parent_id)을 참조
---    상위 항목(나이트 어택)이 하위 항목(폴레리오 등)보다 먼저 들어가야 외래키 오류(1452)가 나지 않는다
-INSERT INTO variations (variation_id, family_id, parent_id, name_ko, url_pattern) VALUES
-(1, 62, NULL, '지우코 피아니시모', 'Pianissimo'),
-(2, 62, NULL, '나이트 어택', 'Knight-Attack|Traxler'),
-(3, 62, 2, '폴레리오', 'Polerio'),
-(4, 62, 2, '프리츠', 'Fritz'),
-(5, 62, 2, '울베슈타드', 'Ulvestad'),
-(6, 62, 2, '트랙슬러', 'Traxler'),
-(7, 62, NULL, '헝가리안 디펜스', 'Hungarian-Defense'),
-(8, 62, NULL, '에반스 갬빗', 'Evans');
-== 01_schema.sql
-== 02_data.sql
-== 03_check.sql
-+------------+-----------+
-| table_name | row_count |
-+------------+-----------+
-| families   |       149 |
-| results    |        11 |
-| openings   |       620 |
-| games      |      1708 |
-| repertoire |         3 |
-| variations |         8 |
-+------------+-----------+
-+-----------+---------------+---------------+
-| all_games | with_accuracy | accuracy_null |
-+-----------+---------------+---------------+
-|      1708 |          1039 |           669 |
-+-----------+---------------+---------------+
-+----------+---------+-------+
-| my_color | outcome | games |
-+----------+---------+-------+
-| black    | draw    |    42 |
-| black    | loss    |   394 |
-| black    | win     |   414 |
-| white    | draw    |    34 |
-| white    | loss    |   365 |
-| white    | win     |   459 |
-+----------+---------+-------+
-+----------------------------------------------------------------------------------+----------------------+
-| opening_name                                                                     | family_name          |
-+----------------------------------------------------------------------------------+----------------------+
-| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                             | Sicilian Defense     |
-| Indian Game Knights Variation 2...e6 3.Nc3 d5                                    | Indian Defense       |
-| Indian Game London System 3...c5 4.e3 Nc6                                        | Indian Defense       |
-| Indian Game East Indian Seirawan Attack                                          | Indian Defense       |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5                      | Italian Game         |
-| Giuoco Piano Game Evans Accepted Pierce Compromised Defense                      | Italian Game         |
-| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                              | Alekhine Defense     |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                            | Italian Game         |
-| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7                          | Queen's Pawn Game    |
-| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6                   | Italian Game         |
-| Indian Game London System 3...c5 4.e3 Qb6                                        | Indian Defense       |
-| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5             | Queen's Pawn Game    |
-| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5               | Nimzo-Larsen Attack  |
-| Queens Pawn Opening Accelerated London System 2...Nf6                            | Queen's Pawn Game    |
-| Queens Pawn Opening 1...d5 2.c3 Nf6                                              | Queen's Pawn Game    |
-| Nimzowitsch Larsen Attack Classical Variation 2.Bb2 Nf6                          | Nimzo-Larsen Attack  |
-| Giuoco Piano Game Center Attack Greco Attack                                     | Italian Game         |
-| Queens Pawn Opening 1...d5 2.e3 Nf6                                              | Queen's Pawn Game    |
-| Giuoco Piano Game Evans Accepted McDonnell Defense 6.d4 exd4 7.O-O               | Italian Game         |
-| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c5                          | Queen's Pawn Game    |
+games: 1708 openings: 620 auto: 477 manual: 142 none: 1
+-- 6) variations : 이탈리안 게임 바리에이션 (2026-12-06 학생이 정한 8개). families와 자기 자신(parent_id)을 참조
+--    상위 항목(나이트 어택)이 하위 항목(폴레리오 등)보다 먼저 들어가야 외래키 오류(1452)가 나지 않는다
+INSERT INTO variations (variation_id, family_id, parent_id, name_ko, url_pattern) VALUES
+(1, 62, NULL, '지우코 피아니시모', 'Pianissimo'),
+(2, 62, NULL, '나이트 어택', 'Knight-Attack|Traxler'),
+(3, 62, 2, '폴레리오', 'Polerio'),
+(4, 62, 2, '프리츠', 'Fritz'),
+(5, 62, 2, '울베슈타드', 'Ulvestad'),
+(6, 62, 2, '트랙슬러', 'Traxler'),
+(7, 62, NULL, '헝가리안 디펜스', 'Hungarian-Defense'),
+(8, 62, NULL, '에반스 갬빗', 'Evans');
+== 01_schema.sql
+== 02_data.sql
+== 03_check.sql
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| results    |        11 |
+| openings   |       620 |
+| games      |      1708 |
+| repertoire |         3 |
+| variations |         8 |
++------------+-----------+
++-----------+---------------+---------------+
+| all_games | with_accuracy | accuracy_null |
++-----------+---------------+---------------+
+|      1708 |          1039 |           669 |
++-----------+---------------+---------------+
++----------+---------+-------+
+| my_color | outcome | games |
++----------+---------+-------+
+| black    | draw    |    42 |
+| black    | loss    |   394 |
+| black    | win     |   414 |
+| white    | draw    |    34 |
+| white    | loss    |   365 |
+| white    | win     |   459 |
++----------+---------+-------+
++----------------------------------------------------------------------------------+----------------------+
+| opening_name                                                                     | family_name          |
++----------------------------------------------------------------------------------+----------------------+
+| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                             | Sicilian Defense     |
+| Indian Game Knights Variation 2...e6 3.Nc3 d5                                    | Indian Defense       |
+| Indian Game London System 3...c5 4.e3 Nc6                                        | Indian Defense       |
+| Indian Game East Indian Seirawan Attack                                          | Indian Defense       |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5                      | Italian Game         |
+| Giuoco Piano Game Evans Accepted Pierce Compromised Defense                      | Italian Game         |
+| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                              | Alekhine Defense     |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                            | Italian Game         |
+| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7                          | Queen's Pawn Game    |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6                   | Italian Game         |
+| Indian Game London System 3...c5 4.e3 Qb6                                        | Indian Defense       |
+| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5             | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5               | Nimzo-Larsen Attack  |
+| Queens Pawn Opening Accelerated London System 2...Nf6                            | Queen's Pawn Game    |
+| Queens Pawn Opening 1...d5 2.c3 Nf6                                              | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Classical Variation 2.Bb2 Nf6                          | Nimzo-Larsen Attack  |
+| Giuoco Piano Game Center Attack Greco Attack                                     | Italian Game         |
+| Queens Pawn Opening 1...d5 2.e3 Nf6                                              | Queen's Pawn Game    |
+| Giuoco Piano Game Evans Accepted McDonnell Defense 6.d4 exd4 7.O-O               | Italian Game         |
+| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c5                          | Queen's Pawn Game    |
 ... (이하 13676자 생략)
 ```
 
@@ -4256,29 +4256,29 @@ cd C:\Users\leeeu\Documents\chess-db; cmd /c "`"C:\Program Files\MySQL\MySQL Ser
 결과:
 
 ```
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
-| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size |
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
-| white    |            1 |      NULL | 지우코 피아니시모         |     1 |    0 |     0 |      1 |       0.0 | small       |
-| white    |            2 |      NULL | 나이트 어택               |   133 |   85 |     4 |     44 |      65.4 | ok          |
-| white    |            3 |         2 | 폴레리오                  |    17 |   11 |     0 |      6 |      64.7 | ok          |
-| white    |            4 |         2 | 프리츠                    |    16 |   10 |     0 |      6 |      62.5 | ok          |
-| white    |            5 |         2 | 울베슈타드                |     2 |    1 |     0 |      1 |      50.0 | small       |
-| white    |            6 |         2 | 트랙슬러                  |    24 |   13 |     1 |     10 |      56.3 | ok          |
-| white    |            7 |      NULL | 헝가리안 디펜스           |     4 |    0 |     0 |      4 |       0.0 | small       |
-| white    |            8 |      NULL | 에반스 갬빗               |    59 |   37 |     1 |     21 |      63.6 | ok          |
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
-| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size |
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
-| black    |            1 |      NULL | 지우코 피아니시모         |    36 |   23 |     2 |     11 |      66.7 | ok          |
-| black    |            2 |      NULL | 나이트 어택               |    44 |   24 |     2 |     18 |      56.8 | ok          |
-| black    |            3 |         2 | 폴레리오                  |    43 |   24 |     2 |     17 |      58.1 | ok          |
-| black    |            4 |         2 | 프리츠                    |     0 |    0 |     0 |      0 |      NULL | none        |
-| black    |            5 |         2 | 울베슈타드                |     0 |    0 |     0 |      0 |      NULL | none        |
-| black    |            6 |         2 | 트랙슬러                  |     0 |    0 |     0 |      0 |      NULL | none        |
-| black    |            7 |      NULL | 헝가리안 디펜스           |     0 |    0 |     0 |      0 |      NULL | none        |
-| black    |            8 |      NULL | 에반스 갬빗               |     0 |    0 |     0 |      0 |      NULL | none        |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+| white    |            1 |      NULL | 지우코 피아니시모         |     1 |    0 |     0 |      1 |       0.0 | small       |
+| white    |            2 |      NULL | 나이트 어택               |   133 |   85 |     4 |     44 |      65.4 | ok          |
+| white    |            3 |         2 | 폴레리오                  |    17 |   11 |     0 |      6 |      64.7 | ok          |
+| white    |            4 |         2 | 프리츠                    |    16 |   10 |     0 |      6 |      62.5 | ok          |
+| white    |            5 |         2 | 울베슈타드                |     2 |    1 |     0 |      1 |      50.0 | small       |
+| white    |            6 |         2 | 트랙슬러                  |    24 |   13 |     1 |     10 |      56.3 | ok          |
+| white    |            7 |      NULL | 헝가리안 디펜스           |     4 |    0 |     0 |      4 |       0.0 | small       |
+| white    |            8 |      NULL | 에반스 갬빗               |    59 |   37 |     1 |     21 |      63.6 | ok          |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+| black    |            1 |      NULL | 지우코 피아니시모         |    36 |   23 |     2 |     11 |      66.7 | ok          |
+| black    |            2 |      NULL | 나이트 어택               |    44 |   24 |     2 |     18 |      56.8 | ok          |
+| black    |            3 |         2 | 폴레리오                  |    43 |   24 |     2 |     17 |      58.1 | ok          |
+| black    |            4 |         2 | 프리츠                    |     0 |    0 |     0 |      0 |      NULL | none        |
+| black    |            5 |         2 | 울베슈타드                |     0 |    0 |     0 |      0 |      NULL | none        |
+| black    |            6 |         2 | 트랙슬러                  |     0 |    0 |     0 |      0 |      NULL | none        |
+| black    |            7 |      NULL | 헝가리안 디펜스           |     0 |    0 |     0 |      0 |      NULL | none        |
+| black    |            8 |      NULL | 에반스 갬빗               |     0 |    0 |     0 |      0 |      NULL | none        |
 +----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
 ```
 
@@ -4364,24 +4364,24 @@ cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py; python "C:
 결과:
 
 ```
-q0_data_summary.sql: 결과 표 5개
-q1_color_timeclass.sql: 결과 표 1개
-q2_family_top10.sql: 결과 표 4개
-q3_black_vs_e4.sql: 결과 표 3개
-q4_accuracy_null.sql: 결과 표 2개
-q5_repertoire.sql: 결과 표 1개
-q6_weak_strong.sql: 결과 표 8개
-q7_italian_variations.sql: 결과 표 2개
-저장: docs\data\results.js
-q0 tables 5 rows 11
-q1 tables 1 rows 4
-q2 tables 4 rows 23
-q3 tables 3 rows 22
-q4 tables 2 rows 7
-q5 tables 1 rows 3
-q6 tables 8 rows 34
-q7 tables 2 rows 16
-MISMATCHES: 0
+q0_data_summary.sql: 결과 표 5개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 4개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 8개
+q7_italian_variations.sql: 결과 표 2개
+저장: docs\data\results.js
+q0 tables 5 rows 11
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 8 rows 34
+q7 tables 2 rows 16
+MISMATCHES: 0
  docs/data/results.js | 240 ++++++++++++++++++++++++++++++++++++++++++++++++++-
  1 file changed, 237 insertions(+), 3 deletions(-)
 ```
@@ -4531,7 +4531,7 @@ cd C:\Users\leeeu\Documents\chess-db; python "C:\Users\leeeu\AppData\Local\Temp\
 결과:
 
 ```
-ok
+ok
  M CLAUDE.md
  M docs/data/results.js
  M docs/index.html
@@ -4640,30 +4640,30 @@ cd C:\Users\leeeu\Documents\chess-db; python "C:\Users\leeeu\AppData\Local\Temp\
 결과:
 
 ```
-2 1 1
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
-| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size | bar_group |
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
-| white    |            1 |      NULL | 지우코 피아니시모         |     1 |    0 |     0 |      1 |       0.0 | small       | small     |
-| white    |            2 |      NULL | 나이트 어택               |   133 |   85 |     4 |     44 |      65.4 | ok          | above     |
-| white    |            3 |         2 | 폴레리오                  |    17 |   11 |     0 |      6 |      64.7 | ok          | above     |
-| white    |            4 |         2 | 프리츠                    |    16 |   10 |     0 |      6 |      62.5 | ok          | below     |
-| white    |            5 |         2 | 울베슈타드                |     2 |    1 |     0 |      1 |      50.0 | small       | small     |
-| white    |            6 |         2 | 트랙슬러                  |    24 |   13 |     1 |     10 |      56.3 | ok          | below     |
-| white    |            7 |      NULL | 헝가리안 디펜스           |     4 |    0 |     0 |      4 |       0.0 | small       | small     |
-| white    |            8 |      NULL | 에반스 갬빗               |    59 |   37 |     1 |     21 |      63.6 | ok          | above     |
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
-| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size | bar_group |
-+----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
-| black    |            1 |      NULL | 지우코 피아니시모         |    36 |   23 |     2 |     11 |      66.7 | ok          | above     |
-| black    |            2 |      NULL | 나이트 어택               |    44 |   24 |     2 |     18 |      56.8 | ok          | below     |
-| black    |            3 |         2 | 폴레리오                  |    43 |   24 |     2 |     17 |      58.1 | ok          | below     |
-| black    |            4 |         2 | 프리츠                    |     0 |    0 |     0 |      0 |      NULL | none        | none      |
-| black    |            5 |         2 | 울베슈타드                |     0 |    0 |     0 |      0 |      NULL | none        | none      |
-| black    |            6 |         2 | 트랙슬러                  |     0 |    0 |     0 |      0 |      NULL | none        | none      |
-| black    |            7 |      NULL | 헝가리안 디펜스           |     0 |    0 |     0 |      0 |      NULL | none        | none      |
-| black    |            8 |      NULL | 에반스 갬빗               |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+2 1 1
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size | bar_group |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+| white    |            1 |      NULL | 지우코 피아니시모         |     1 |    0 |     0 |      1 |       0.0 | small       | small     |
+| white    |            2 |      NULL | 나이트 어택               |   133 |   85 |     4 |     44 |      65.4 | ok          | above     |
+| white    |            3 |         2 | 폴레리오                  |    17 |   11 |     0 |      6 |      64.7 | ok          | above     |
+| white    |            4 |         2 | 프리츠                    |    16 |   10 |     0 |      6 |      62.5 | ok          | below     |
+| white    |            5 |         2 | 울베슈타드                |     2 |    1 |     0 |      1 |      50.0 | small       | small     |
+| white    |            6 |         2 | 트랙슬러                  |    24 |   13 |     1 |     10 |      56.3 | ok          | below     |
+| white    |            7 |      NULL | 헝가리안 디펜스           |     4 |    0 |     0 |      4 |       0.0 | small       | small     |
+| white    |            8 |      NULL | 에반스 갬빗               |    59 |   37 |     1 |     21 |      63.6 | ok          | above     |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size | bar_group |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+| black    |            1 |      NULL | 지우코 피아니시모         |    36 |   23 |     2 |     11 |      66.7 | ok          | above     |
+| black    |            2 |      NULL | 나이트 어택               |    44 |   24 |     2 |     18 |      56.8 | ok          | below     |
+| black    |            3 |         2 | 폴레리오                  |    43 |   24 |     2 |     17 |      58.1 | ok          | below     |
+| black    |            4 |         2 | 프리츠                    |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+| black    |            5 |         2 | 울베슈타드                |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+| black    |            6 |         2 | 트랙슬러                  |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+| black    |            7 |      NULL | 헝가리안 디펜스           |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+| black    |            8 |      NULL | 에반스 갬빗               |     0 |    0 |     0 |      0 |      NULL | none        | none      |
 +----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
 ```
 
@@ -4676,12 +4676,12 @@ cd C:\Users\leeeu\Documents\chess-db; python "C:\Users\leeeu\AppData\Local\Temp\
 결과:
 
 ```
-data-chart="rep" 0
-data-list="rep" 0
-data-chart="q3" 0
-rep: function 0
-q3: function 0
-__REP_LIST__ 0
+data-chart="rep" 0
+data-list="rep" 0
+data-chart="q3" 0
+rep: function 0
+q3: function 0
+__REP_LIST__ 0
 레퍼토리 실전 등장 0
 ```
 
@@ -4724,10 +4724,10 @@ cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py | Select-Ob
 결과:
 
 ```
-q7_italian_variations.sql: 결과 표 2개
-저장: docs\data\results.js
-q6 tables 8 rows 34
-q7 tables 2 rows 16
+q7_italian_variations.sql: 결과 표 2개
+저장: docs\data\results.js
+q6 tables 8 rows 34
+q7 tables 2 rows 16
 MISMATCHES: 0
 ```
 
@@ -4740,9 +4740,9 @@ $sp="C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403
 결과:
 
 ```
-Name         
-----         
-frame375.html
+Name         
+----         
+frame375.html
 <!DOCTYPE html><html><body style="margin:0;background:#000"><iframe src="http://localhost:8765/index.html?id=eeeuro&v=788358761#rep" width="375" height="3400" style="border:0;display:block"></iframe></body></html>
 ```
 
@@ -4755,9 +4755,9 @@ $f="C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a
 결과:
 
 ```
-C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_1280.png  1280x2431
-C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_375.png  375x4000
-C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_레퍼토리Q7_1280.png  1280x891
+C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_1280.png  1280x2431
+C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_375.png  375x4000
+C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_레퍼토리Q7_1280.png  1280x891
 C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_레퍼토리Q7_375.png  375x1243
 ```
 
@@ -4770,9 +4770,9 @@ $f="C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a
 결과:
 
 ```
-$tabs = @(@{hash=''; name='진단'})
-  Shot ('file:///' + ($frame -replace '\\','/')) 600 8000 $raw
-  Trim $raw (Join-Path $out "20261206_web_$($t.name)_375.png") 375
+$tabs = @(@{hash=''; name='진단'})
+  Shot ('file:///' + ($frame -replace '\\','/')) 600 8000 $raw
+  Trim $raw (Join-Path $out "20261206_web_$($t.name)_375.png") 375
 C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_375.png  375x5655
 ```
 
@@ -4802,7 +4802,7 @@ python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-
 결과:
 
 ```
-ok
+ok
  M CLAUDE.md
  M docs/data/results.js
  M docs/index.html
@@ -4813,4 +4813,865 @@ ok
  M "screenshots/20261206_web_\354\247\204\353\213\250_1280.png"
  M "screenshots/20261206_web_\354\247\204\353\213\250_375.png"
  M sql/analysis/q7_italian_variations.sql
+```
+
+## 2026-12-06 01:50:18 · Commit the layout change
+
+```
+$m = @'
+웹 구성 변경: 진단 탭에 이탈리안 바리에이션 점수율 그래프, Q3·Q5는 데이터·SQL 탭으로
+
+- 진단: 레퍼토리 실전 등장(Q5) 카드 삭제, Q7 바리에이션 점수율 가로 막대 추가
+  (백·흑 전환, 점선 = Q2 Italian Game 점수율, 색 = Q7 SQL의 bar_group)
+- Q7 SQL: bar_group 칸 추가 (none / small / above / below, 서브쿼리로 계열 전체 점수율과 비교)
+- 레퍼토리: Q3·Q5 카드 삭제, Q7 표만 남김
+- 데이터·SQL: Q3·Q5 결과표와 SQL 보기 (분석 파일과 results.js 결과는 그대로)
+- results.js 다시 만듦, 진단·레퍼토리 캡처 1280/375, process-log, CLAUDE.md
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+'@
+[IO.File]::WriteAllText("$env:TEMP\commitmsg.txt", $m, (New-Object Text.UTF8Encoding $false)); git add -A; git commit -q -F "$env:TEMP\commitmsg.txt"; git log --oneline -1; git status --short
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q7_italian_variations.sql', LF will be replaced by CRLF the next time Git touches it
+a21dcb9 웹 구성 변경: 진단 탭에 이탈리안 바리에이션 점수율 그래프, Q3·Q5는 데이터·SQL 탭으로
+```
+
+## 2026-12-06 01:56:52 · List saved login paths and SQL files
+
+```
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql_config_editor.exe" print --all; Get-ChildItem sql, sql/analysis | Select-Object FullName, Length
+```
+
+결과:
+
+```
+[chess]
+user = "root"
+password = *****
+host = "localhost"
+
+FullName                                                                 Length
+--------                                                                 ------
+C:\Users\leeeu\Documents\chess-db\sql\analysis                                 
+C:\Users\leeeu\Documents\chess-db\sql\drafts                                   
+C:\Users\leeeu\Documents\chess-db\sql\01_schema.sql                      4491  
+C:\Users\leeeu\Documents\chess-db\sql\02_data.sql                        295484
+C:\Users\leeeu\Documents\chess-db\sql\03_check.sql                       2073  
+C:\Users\leeeu\Documents\chess-db\sql\analysis\q0_data_summary.sql       2905  
+C:\Users\leeeu\Documents\chess-db\sql\analysis\q1_color_timeclass.sql    1939  
+C:\Users\leeeu\Documents\chess-db\sql\analysis\q2_family_top10.sql       6800  
+C:\Users\leeeu\Documents\chess-db\sql\analysis\q3_black_vs_e4.sql        3504  
+C:\Users\leeeu\Documents\chess-db\sql\analysis\q4_accuracy_null.sql      2400  
+C:\Users\leeeu\Documents\chess-db\sql\analysis\q5_repertoire.sql         3894  
+C:\Users\leeeu\Documents\chess-db\sql\analysis\q6_weak_strong.sql        7686  
+C:\Users\leeeu\Documents\chess-db\sql\analysis\q7_italian_variations.sql 8054
+```
+
+## 2026-12-06 01:56:56 · Read schema, check SQL, and scan analysis SQL for features
+
+```
+cd /c/Users/leeeu/Documents/chess-db; cat sql/01_schema.sql; echo ======; cat sql/03_check.sql; echo =====; head -c 1500 sql/02_data.sql; echo; grep -n -i -E "regexp|engine|charset|collate|window|over \(|with " sql/analysis/*.sql | head -40
+```
+
+결과:
+
+```
+-- 01_schema.sql : 데이터베이스와 테이블 만들기 (MySQL 8)
+-- 실행 순서: 01_schema.sql -> 02_data.sql -> 03_check.sql
+
+DROP DATABASE IF EXISTS chess_project;          -- 다시 실행할 때 처음부터 새로 만들기 위해 지운다
+CREATE DATABASE chess_project DEFAULT CHARACTER SET utf8mb4;
+USE chess_project;
+
+-- 오프닝 계열 (Lichess 공개 데이터 기준). 다른 테이블이 참조하는 '기준 목록'
+CREATE TABLE families (
+    family_id    INT          PRIMARY KEY,
+    family_name  VARCHAR(80)  NOT NULL UNIQUE      -- 예: 'Sicilian Defense'
+);
+
+-- 결과 코드표: Chess.com 결과 코드를 승/무/패로 묶는다
+CREATE TABLE results (
+    result_code     VARCHAR(30)  PRIMARY KEY,      -- 예: 'resigned'
+    outcome         VARCHAR(4)   NOT NULL,         -- 'win' / 'draw' / 'loss'
+    description_ko  VARCHAR(50)
+);
+
+-- 세부 오프닝 (Chess.com이 붙인 이름). 각 오프닝은 계열 하나에 속한다
+CREATE TABLE openings (
+    opening_id    INT           PRIMARY KEY,
+    eco_code      CHAR(3),                         -- 예: 'B36' (ECO 분류기호)
+    eco_url       VARCHAR(255)  NOT NULL UNIQUE,   -- Chess.com 오프닝 주소
+    opening_name  VARCHAR(200)  NOT NULL,
+    -- family_id는 NULL을 허용한다 (2026-11-26 변경, 처음에는 NOT NULL).
+    -- 이유: Chess.com이 이름을 붙이지 못한 'Undefined' 오프닝은 서로 다른 첫 수(1.a4, 1.Nh3)의 판이
+    --       주소 하나를 같이 써서 계열 하나로 정할 수 없다. families는 Lichess 데이터를 그대로 두는 것이
+    --       원칙이라 '미분류' 행을 만들지 않고, 계열을 '모름'(NULL)으로 둔다.
+    --       NULL이어도 FOREIGN KEY는 그대로 동작한다 (값이 있으면 families에 있는 값이어야 한다).
+    family_id     INT           NULL,
+    family_match  VARCHAR(6)    NOT NULL,          -- 'auto' = 이름으로 자동 연결, 'manual' = 직접 연결, 'none' = 계열 없음(family_id NULL)
+    FOREIGN KEY (family_id) REFERENCES families(family_id)
+);
+
+-- 대국 1판 = 1행
+CREATE TABLE games (
+    game_id       BIGINT        PRIMARY KEY,       -- 대국 주소 끝의 번호
+    played_at     DATETIME      NOT NULL,          -- 대국 종료 시각 (한국 시간)
+    time_class    VARCHAR(10)   NOT NULL,          -- 'blitz' / 'rapid'
+    time_control  VARCHAR(10)   NOT NULL,          -- 예: '180+2' (3분 + 수당 2초)
+    rated         BOOLEAN       NOT NULL,          -- 1 = 레이팅 반영 대국
+    my_color      VARCHAR(5)    NOT NULL,          -- 'white' / 'black'
+    my_rating     INT           NOT NULL,
+    opp_rating    INT           NOT NULL,
+    first_moves   VARCHAR(20),                     -- 예: '1.e4 c5'
+    my_accuracy   DECIMAL(5,2),                    -- 분석하지 않은 판은 NULL
+    result_code   VARCHAR(30)   NOT NULL,
+    opening_id    INT           NOT NULL,
+    FOREIGN KEY (result_code) REFERENCES results(result_code),
+    FOREIGN KEY (opening_id)  REFERENCES openings(opening_id)
+);
+
+-- 내가 공부 중인 오프닝 계열 (직접 작성)
+CREATE TABLE repertoire (
+    repertoire_id  INT          PRIMARY KEY,
+    family_id      INT          NOT NULL,
+    my_side        VARCHAR(5)   NOT NULL,          -- 이 계열을 어느 색으로 두는지
+    note           VARCHAR(100),
+    FOREIGN KEY (family_id) REFERENCES families(family_id)
+);
+
+-- 이탈리안 게임 바리에이션 목록 (직접 작성, 2026-12-06 추가). API에 없는 정보라 repertoire처럼 내가 정했다.
+-- Chess.com이 이름을 붙인 바리에이션만 다룬다. 어떤 오프닝이 어느 바리에이션인지는
+-- openings.eco_url(Chess.com 오프닝 주소)에 url_pattern을 REGEXP로 맞춰서 찾는다. (새 칼럼을 만들지 않으려고)
+CREATE TABLE variations (
+    variation_id  INT           PRIMARY KEY,
+    family_id     INT           NOT NULL,          -- 어느 계열의 바리에이션인지 (지금은 모두 Italian Game)
+    parent_id     INT           NULL,              -- 상위 바리에이션 (예: 폴레리오 -> 나이트 어택). 맨 위 항목은 NULL
+    name_ko       VARCHAR(50)   NOT NULL,          -- 예: '나이트 어택'
+    url_pattern   VARCHAR(100)  NOT NULL,          -- 예: 'Knight-Attack|Traxler' ( | = 또는 )
+    FOREIGN KEY (family_id) REFERENCES families(family_id),
+    FOREIGN KEY (parent_id) REFERENCES variations(variation_id)   -- 같은 테이블을 가리키는 외래키
+);
+======
+-- 03_check.sql : 데이터가 제대로 들어갔는지 확인하는 조회
+USE chess_project;
+
+-- 1) 테이블별 행 수
+--    기대값 (전체 데이터, 2026-12-04 기준): families 149, results 11, openings 620, games 1708, repertoire 3
+--    (repertoire는 2026-11-26에는 1행, 2026-12-04에 3행으로 바꿈)
+--    variations 8 (2026-12-06 추가)
+--    (처음 100판 시험판일 때: families 149, results 11, openings 84, games 100, repertoire 1)
+SELECT 'families' AS table_name, COUNT(*) AS row_count FROM families
+UNION AL
+... (이하 3172자 생략)
+```
+
+## 2026-12-06 01:57:15 · Run analysis SQL locally and save outputs for comparison
+
+```
+cd /c/Users/leeeu/Documents/chess-db; grep -l -i "^USE" sql/analysis/*.sql; S="/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp"; mkdir -p $S/local; M="/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe"; for f in sql/analysis/q*.sql; do b=$(basename $f .sql); "$M" --login-path=chess --batch --default-character-set=utf8mb4 chess_project < $f > $S/local/$b.tsv 2>$S/local/$b.err; echo "$b exit=$? lines=$(wc -l < $S/local/$b.tsv)"; done; "$M" --login-path=chess -N -e "SELECT @@version, @@collation_server, @@div_precision_increment; SELECT DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='chess_project'"
+```
+
+결과:
+
+```
+sql/analysis/q0_data_summary.sql
+sql/analysis/q1_color_timeclass.sql
+sql/analysis/q2_family_top10.sql
+sql/analysis/q3_black_vs_e4.sql
+sql/analysis/q4_accuracy_null.sql
+sql/analysis/q5_repertoire.sql
+sql/analysis/q6_weak_strong.sql
+sql/analysis/q7_italian_variations.sql
+q0_data_summary exit=0 lines=16
+q1_color_timeclass exit=0 lines=5
+q2_family_top10 exit=0 lines=27
+q3_black_vs_e4 exit=0 lines=25
+q4_accuracy_null exit=0 lines=9
+q5_repertoire exit=0 lines=4
+q6_weak_strong exit=0 lines=42
+q7_italian_variations exit=0 lines=18
+9.7.2	utf8mb4_0900_ai_ci	4
+utf8mb4_0900_ai_ci
+```
+
+## 2026-12-06 02:01:16 · Check TiDB connection, version and collation support
+
+```
+M="/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe"; "$M" --login-path=tidb --ssl-mode=REQUIRED -e "SELECT VERSION(), CURRENT_USER(), @@collation_server, @@default_collation_for_utf8mb4, @@div_precision_increment; SHOW COLLATION LIKE 'utf8mb4_0900_ai_ci'; SHOW DATABASES; SHOW STATUS LIKE 'Ssl_cipher';"
+```
+
+결과:
+
+```
+VERSION()	CURRENT_USER()	@@collation_server	@@default_collation_for_utf8mb4	@@div_precision_increment
+8.0.11-TiDB-v8.5.3-serverless	<TIDB_PREFIX>.root@%	utf8mb4_bin	utf8mb4_bin	4
+Collation	Charset	Id	Default	Compiled	Sortlen	Pad_attribute
+utf8mb4_0900_ai_ci	utf8mb4	255		Yes	0	NO PAD
+Database
+INFORMATION_SCHEMA
+PERFORMANCE_SCHEMA
+mysql
+sys
+test
+Variable_name	Value
+Ssl_cipher	TLS_AES_128_GCM_SHA256
+```
+
+## 2026-12-06 02:01:36 · Run schema, data, and check SQL on TiDB
+
+```
+cd /c/Users/leeeu/Documents/chess-db; M="/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe"; T="--login-path=tidb --ssl-mode=REQUIRED --default-character-set=utf8mb4"; for f in 01_schema 02_data; do "$M" $T < sql/$f.sql; echo "$f exit=$?"; done; "$M" $T --table < sql/03_check.sql; echo "03 exit=$?"; "$M" $T -e "SELECT SCHEMA_NAME, DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='chess_project'; SELECT TABLE_NAME, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA='chess_project'"
+```
+
+결과:
+
+```
+01_schema exit=0
+02_data exit=0
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| results    |        11 |
+| repertoire |         3 |
+| openings   |       620 |
+| games      |      1708 |
+| variations |         8 |
++------------+-----------+
++-----------+---------------+---------------+
+| all_games | with_accuracy | accuracy_null |
++-----------+---------------+---------------+
+|      1708 |          1039 |           669 |
++-----------+---------------+---------------+
++----------+---------+-------+
+| my_color | outcome | games |
++----------+---------+-------+
+| black    | draw    |    42 |
+| black    | loss    |   394 |
+| black    | win     |   414 |
+| white    | draw    |    34 |
+| white    | loss    |   365 |
+| white    | win     |   459 |
++----------+---------+-------+
++----------------------------------------------------------------------------------+----------------------+
+| opening_name                                                                     | family_name          |
++----------------------------------------------------------------------------------+----------------------+
+| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                             | Sicilian Defense     |
+| Indian Game Knights Variation 2...e6 3.Nc3 d5                                    | Indian Defense       |
+| Indian Game London System 3...c5 4.e3 Nc6                                        | Indian Defense       |
+| Indian Game East Indian Seirawan Attack                                          | Indian Defense       |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5                      | Italian Game         |
+| Giuoco Piano Game Evans Accepted Pierce Compromised Defense                      | Italian Game         |
+| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                              | Alekhine Defense     |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                            | Italian Game         |
+| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7                          | Queen's Pawn Game    |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6                   | Italian Game         |
+| Indian Game London System 3...c5 4.e3 Qb6                                        | Indian Defense       |
+| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5             | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5               | Nimzo-Larsen Attack  |
+| Queens Pawn Opening Accelerated London System 2...Nf6                            | Queen's Pawn Game    |
+| Queens Pawn Opening 1...d5 2.c3 Nf6                                              | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Classical Variation 2.Bb2 Nf6                          | Nimzo-Larsen Attack  |
+| Giuoco Piano Game Center Attack Greco Attack                                     | Italian Game         |
+| Queens Pawn Opening 1...d5 2.e3 Nf6                                              | Queen's Pawn Game    |
+| Giuoco Piano Game Evans Accepted McDonnell Defense 6.d4 exd4 7.O-O               | Italian Game         |
+| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c5                          | Queen's Pawn Game    |
+| Giuoco Piano Game Giuoco Pianissimo Italian Four Knights Canal Variation 6...Na5 | Italian Game         |
+| Giuoco Piano Game Four Knights Naroditsky Variation                              | Italian Game         |
+| Kings Fianchetto Opening 1...d5 2.Bg2 Nf6                                        | Hungarian Opening    |
+| Giuoco Piano Game Evans Gambit                                                   | Italian Game         |
+| Van t Kruijs Opening 1...e5                                                      | Van't Kruijs Opening |
+| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c5 4.e3                   
+... (이하 13331자 생략)
+```
+
+## 2026-12-06 02:01:57 · Run analysis SQL on TiDB and compare with local results
+
+```
+cd /c/Users/leeeu/Documents/chess-db; S="/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp"; mkdir -p $S/tidb; M="/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe"; for f in sql/analysis/q*.sql; do b=$(basename $f .sql); "$M" --login-path=tidb --ssl-mode=REQUIRED --batch --default-character-set=utf8mb4 chess_project < $f > $S/tidb/$b.tsv 2>$S/tidb/$b.err; e=$?; if cmp -s $S/local/$b.tsv $S/tidb/$b.tsv; then r=SAME; elif diff <(sort $S/local/$b.tsv) <(sort $S/tidb/$b.tsv) >/dev/null; then r=ORDER_ONLY; else r=DIFF; fi; echo "$b exit=$e rows=$(wc -l < $S/tidb/$b.tsv) $r"; done; cat $S/tidb/*.err
+```
+
+결과:
+
+```
+q0_data_summary exit=0 rows=16 ORDER_ONLY
+q1_color_timeclass exit=0 rows=5 SAME
+q2_family_top10 exit=0 rows=27 SAME
+q3_black_vs_e4 exit=0 rows=25 SAME
+q4_accuracy_null exit=0 rows=9 SAME
+q5_repertoire exit=0 rows=4 SAME
+q6_weak_strong exit=0 rows=42 SAME
+q7_italian_variations exit=0 rows=18 SAME
+```
+
+## 2026-12-06 02:02:01 · Show q0 difference, Q7 output, and q0 UNION query
+
+```
+cd /c/Users/leeeu/Documents/chess-db; S="/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp"; diff $S/local/q0_data_summary.tsv $S/tidb/q0_data_summary.tsv; echo ----; cat $S/tidb/q7_italian_variations.tsv; echo ----; grep -n -i -B2 -A12 "UNION" sql/analysis/q0_data_summary.sql | head -50
+```
+
+결과:
+
+```
+7c7
+< openings	620
+---
+> repertoire	3
+8a9
+> openings	620
+10d10
+< repertoire	3
+----
+my_color	variation_id	parent_id	name_ko	games	wins	draws	losses	score_pct	sample_size	bar_group
+white	1	NULL	지우코 피아니시모	1	0	0	1	0.0	small	small
+white	2	NULL	나이트 어택	133	85	4	44	65.4	ok	above
+white	3	2	폴레리오	17	11	0	6	64.7	ok	above
+white	4	2	프리츠	16	10	0	6	62.5	ok	below
+white	5	2	울베슈타드	2	1	0	1	50.0	small	small
+white	6	2	트랙슬러	24	13	1	10	56.3	ok	below
+white	7	NULL	헝가리안 디펜스	4	0	0	4	0.0	small	small
+white	8	NULL	에반스 갬빗	59	37	1	21	63.6	ok	above
+my_color	variation_id	parent_id	name_ko	games	wins	draws	losses	score_pct	sample_size	bar_group
+black	1	NULL	지우코 피아니시모	36	23	2	11	66.7	ok	above
+black	2	NULL	나이트 어택	44	24	2	18	56.8	ok	below
+black	3	2	폴레리오	43	24	2	17	58.1	ok	below
+black	4	2	프리츠	0	0	0	0	NULL	none	none
+black	5	2	울베슈타드	0	0	0	0	NULL	none	none
+black	6	2	트랙슬러	0	0	0	0	NULL	none	none
+black	7	NULL	헝가리안 디펜스	0	0	0	0	NULL	none	none
+black	8	NULL	에반스 갬빗	0	0	0	0	NULL	none	none
+----
+19--- 3) 테이블별 행 수 (03_check.sql 1번과 같은 쿼리)
+20-SELECT 'families' AS table_name, COUNT(*) AS row_count FROM families
+21:UNION ALL SELECT 'openings',   COUNT(*) FROM openings
+22:UNION ALL SELECT 'results',    COUNT(*) FROM results
+23:UNION ALL SELECT 'games',      COUNT(*) FROM games
+24:UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire
+25:UNION ALL SELECT 'variations', COUNT(*) FROM variations;   -- 2026-12-06 추가 (Q7)
+26-
+27--- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating
+28---    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.
+29---    괄호 안 SELECT(서브쿼리)가 '같은 시간 제한에서 가장 늦은 종료 시각'을 찾고, 바깥 WHERE가 그 판을 고른다.
+30-SELECT g.time_class,
+31-       g.played_at  AS last_played,       -- 마지막 판이 끝난 시각 (한국 시간)
+32-       g.my_rating  AS latest_rating      -- 그 판이 끝난 뒤 레이팅
+33-FROM games g
+34-WHERE g.rated = 1
+35-  AND g.played_at = (SELECT MAX(g2.played_at)
+36-                       FROM games g2
+37-                      WHERE g2.rated = 1
+```
+
+## 2026-12-06 02:02:07 · Show the end of the process log
+
+```
+cd /c/Users/leeeu/Documents/chess-db; wc -l docs/process-log.md; tail -n 45 docs/process-log.md
+```
+
+결과:
+
+```
+517 docs/process-log.md
+    - 하위 항목 합계: 백 나이트 어택 133판 중 하위 4개 합은 59판이다. 나머지는 'Knight-Attack-Normal-Variation'처럼 하위 이름이 없는 주소다. 흑 나이트 어택 44판 = 폴레리오 43 + Normal Variation 1.
+  - 웹: 레퍼토리 탭에 "이탈리안 바리에이션" 표 + 백·흑 전환(Q2 토글과 따로 움직임). 0판은 "—", 10판 미만은 회색 + "참고용", 나이트 어택 하위 항목은 들여쓰기, 안내 두 줄.
+  - 데이터·SQL 탭: 테이블이 6개가 되어 q0의 테이블별 행 수와 테이블 연결 그림에 variations를 넣었다(q0 SQL에 UNION 한 줄 추가).
+  - export_results.py 다시 실행 → MySQL과 results.js 모두 같음(q7 16행 추가). q1~q6 결과는 바뀌지 않았다. 캡처 `screenshots/20261206_web_레퍼토리Q7_{1280,375}.png`.
+  - 요청 [5] 요약 줄 블리츠 822·래피드 1267: 앞 단계(커밋 1c4811d)에서 이미 고쳤다. 지금 화면은 "블리츠 1,173판 · 래피드 535판", "현재 레이팅 블리츠 822 · 래피드 1267"이다.
+- AI 제안 (학생 확인 필요):
+  - 0판·10판 미만 구분을 페이지가 숫자를 비교하지 않도록 SQL 결과 칸 `sample_size`(none / small / ok)로 만들었다. 테이블 칼럼이 아니라 SELECT 결과에만 있는 칸이다.
+  - Q7 토글은 처음에 백으로 둔다(이탈리안은 백 레퍼토리라서).
+  - 좁은 화면에서 숫자가 중간에 줄바꿈되던 것(85 → 8/5)을 막으려고 숫자 칸 줄바꿈을 끄고 표 간격을 줄였다(다른 표에도 적용됨).
+- 내 판단·수정: "계열 단위 결과는 이미 아는 것만 보여 줘서, 공부한 바리에이션 단위로 내림.
+    처음엔 기보에서 수순을 뽑아 블랙번 실링 등까지 찾으려 했지만, 범위를 줄이려고
+    Chess.com이 이름 붙인 바리에이션만 쓰기로 함. 그래서 이름 없는 수순은 빠진다는 한계가 있음"
+- 최종 결정과 이유: 위 내 판단과 같음.
+- 새로 이해한 것:
+  - 외래키가 같은 테이블을 가리킬 수 있다(parent_id → variation_id). 그래서 부모 행을 먼저 넣어야 한다.
+  - REGEXP로 문자열 패턴을 맞추면 새 칼럼 없이 분류할 수 있지만, 이름 규칙에 기대기 때문에 이름이 없는 수순은 잡지 못한다.
+  - 같은 숫자도 반올림 규칙에 따라 56.2와 56.3으로 달라질 수 있다.
+
+## 2026-12-06 · 웹 구성 변경: 진단 탭에 바리에이션 점수율 그래프, Q3·Q5는 데이터·SQL 탭으로
+
+- 한 일:
+  - 진단 탭: "레퍼토리 실전 등장" 카드(Q5 막대)를 지우고 그 자리에 "이탈리안 바리에이션 점수율" 가로 막대그래프를 넣었다.
+    - 백·흑 전환(기본 백). 다른 토글(Q2 Top 10, 레퍼토리 탭 표)과 따로 움직인다.
+    - 막대 길이 = Q7 score_pct, 오른쪽에 "63.6% 59판". 세로 점선 = Q2 결과의 Italian Game 점수율(백 63.3, 흑 61.7).
+    - 색: 10판 이상 + 평균 이상 #d4b47a / 10판 이상 + 평균 미만 #8a6a4a / 10판 미만 #3a3a3a에 글자도 회색 / 0판은 막대 없이 "—".
+    - 나이트 어택 하위 항목은 "└ "로 들여쓰고 부모 바로 아래에 둔다(SQL의 ORDER BY 그대로). 범례 한 줄과 설명 한 줄.
+  - 색 구분은 페이지가 숫자를 비교하지 않도록 Q7 SQL에 결과 칸 `bar_group`(none / small / above / below)을 추가해서 정했다. "이탈리안 전체 점수율"은 괄호 안 SELECT(서브쿼리)로 같은 계열·같은 색·레이팅 판 전체를 다시 센다(Q2의 Italian Game 행과 같은 값).
+  - 레퍼토리 탭: Q3(흑으로 1.e4를 만났을 때 첫 응수)와 Q5(레퍼토리 계열별 실전 결과) 카드를 지우고 Q7 바리에이션 표(판 수·승·무·패·점수율)만 남겼다.
+  - 데이터·SQL 탭: Q5·Q3 결과표와 "SQL 보기"를 옮겨 놓았다. `sql/analysis/q3`, `q5` 파일과 results.js의 Q3·Q5 결과는 그대로다.
+  - export_results.py 다시 실행 → MySQL 결과와 results.js 모두 같음(q7에 bar_group 칸만 늘었다).
+  - 화면 확인(백·흑 둘 다): 막대 8개의 이름·숫자·막대 길이(= score_pct)·색이 Q7 결과와 같고, 0판 행(흑 프리츠·울베슈타드·트랙슬러·헝가리안·에반스)은 막대 없이 "—", 점선 위치가 63.3 / 61.7이었다. 콘솔 오류 없음.
+    - 백: 나이트 어택 65.4·폴레리오 64.7·에반스 63.6 = 평균 이상, 프리츠 62.5·트랙슬러 56.3 = 평균 미만, 피아니시모 1판·울베슈타드 2판·헝가리안 4판 = 10판 미만.
+    - 흑: 피아니시모 66.7 = 평균 이상, 나이트 어택 56.8·폴레리오 58.1 = 평균 미만.
+  - 캡처: `screenshots/20261206_web_진단_{1280,375}.png`, `20261206_web_레퍼토리Q7_{1280,375}.png` (레퍼토리 캡처는 앞 단계 것을 새 화면으로 덮어씀).
+- AI 제안 (학생 확인 필요):
+  - 평균 이상/미만 비교는 화면에 보이는 값끼리 맞도록 둘 다 소수 첫째 자리로 반올림한 뒤에 한다(예: 63.6 ≥ 63.3).
+  - 0판 행도 빈 회색 줄(트랙)과 점선은 남겨서 다른 줄과 높이를 맞췄다.
+  - 화면에서 쓰지 않게 된 그림 코드(Q5 막대, Q3 막대, Q5 목록)는 index.html에서 지웠다. SQL과 결과는 그대로다.
+  - 데이터·SQL 탭의 Q3·Q5는 "표로 보기" 버튼 없이 표를 바로 보이게 했다.
+- 내 판단·수정: "진단 화면은 공부 방향을 정하는 곳이라 바리에이션 점수율 그래프로 바꿈.
+    Q3·Q5는 결론의 근거라 분석에는 남기고, 화면에서는 뺌(이미 아는 내용이라 매번 볼 필요가 적음)"
+- 최종 결정과 이유: 위 내 판단과 같음.
+- 새로 이해한 것:
+  - SELECT 안에 괄호로 SELECT를 하나 더 넣으면(서브쿼리) 행마다 비교 기준값(계열 전체 점수율)을 함께 구할 수 있다.
+  - 분석에 쓰는 것과 화면에 보여 주는 것을 나눌 수 있다. SQL과 결과는 보고서 근거로 남기고, 화면에는 결정에 필요한 것만 둔다.
+```
+
+## 2026-12-06 02:05:39 · Grant SELECT to reader account and check how the page uses q0
+
+```
+M="/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe"; "$M" --login-path=tidb --ssl-mode=REQUIRED -e "SELECT user, host FROM mysql.user WHERE user LIKE '%.reader'; GRANT SELECT ON chess_project.* TO '<TIDB_PREFIX>.reader'@'%'; SHOW GRANTS FOR '<TIDB_PREFIX>.reader'@'%';"; cd /c/Users/leeeu/Documents/chess-db; grep -n -i "table_name\|row_count\|q0" docs/index.html | head -30; sed -n 1,40p tools/export_results.py | grep -n -i "q0\|split\|;" | head
+```
+
+결과:
+
+```
+user	host
+<TIDB_PREFIX>.reader	%
+Grants for <TIDB_PREFIX>.reader@%
+GRANT USAGE ON *.* TO '<TIDB_PREFIX>.reader'@'%'
+GRANT SELECT ON `chess_project`.* TO '<TIDB_PREFIX>.reader'@'%'
+274:    <!-- 프로필 머리말 (q0 결과) -->
+279:        <span class="badge">전체 <b class="num"><span data-v="q0:0:all_games">–</span>판</b> (레이팅 <span class="num" data-v="q0:0:rated_games">–</span>판)</span>
+280:        <span class="badge"><span class="num"><span data-v="q0:0:first_day">–</span> ~ <span data-v="q0:0:last_day">–</span></span></span>
+281:        <span class="badge">블리츠 <b class="num"><span data-v="q0:0:blitz_games">–</span>판</b> · 래피드 <b class="num"><span data-v="q0:0:rapid_games">–</span>판</b></span>
+282:        <span class="badge">현재 레이팅 블리츠 <b class="num" data-v="q0:3:time_class=blitz:latest_rating">–</b> · 래피드 <b class="num" data-v="q0:3:time_class=rapid:latest_rating">–</b></span>
+283:        <span class="badge badge--win">레이팅 기준 (<span class="num" data-v="q0:4:games">–</span>판) <b class="num" data-v="q0:4:wins">–</b>승 <b class="num" data-v="q0:4:draws">–</b>무 <b class="num" data-v="q0:4:losses">–</b>패</span>
+284:        <span class="badge">레이팅 기준 점수율 <b class="num"><span data-v="q0:4:score_pct">–</span>%</b></span>
+527:            <g><rect x="20" y="110" width="180" height="72"/><text class="t" x="34" y="136">games</text><text class="s" x="34" y="156">PK game_id</text><text class="s" x="34" y="173"><tspan data-v="q0:2:table_name=games:row_count">–</tspan>행</text></g>
+528:            <g><rect x="290" y="110" width="180" height="72"/><text class="t" x="304" y="136">openings</text><text class="s" x="304" y="156">PK opening_id</text><text class="s" x="304" y="173"><tspan data-v="q0:2:table_name=openings:row_count">–</tspan>행</text></g>
+529:            <g><rect x="560" y="110" width="180" height="72"/><text class="t" x="574" y="136">families</text><text class="s" x="574" y="156">PK family_id</text><text class="s" x="574" y="173"><tspan data-v="q0:2:table_name=families:row_count">–</tspan>행</text></g>
+530:            <g><rect x="20" y="240" width="180" height="72"/><text class="t" x="34" y="266">results</text><text class="s" x="34" y="286">PK result_code</text><text class="s" x="34" y="303"><tspan data-v="q0:2:table_name=results:row_count">–</tspan>행</text></g>
+531:            <g><rect x="560" y="8" width="180" height="72"/><text class="t" x="574" y="34">repertoire</text><text class="s" x="574" y="54">PK repertoire_id</text><text class="s" x="574" y="71"><tspan data-v="q0:2:table_name=repertoire:row_count">–</tspan>행</text></g>
+532:            <g><rect x="290" y="8" width="180" height="88"/><text class="t" x="304" y="34">variations</text><text class="s" x="304" y="54">PK variation_id</text><text class="s" x="304" y="71">FK parent_id → 자신</text><text class="s" x="304" y="88"><tspan data-v="q0:2:table_name=variations:row_count">–</tspan>행</text></g>
+548:            <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q0:2" data-cols="table_name,row_count"></div></details>
+549:            <button class="btn" type="button" data-sql="q0">SQL 보기</button>
+557:              <dt>대국</dt><dd><span class="num" data-v="q0:0:all_games">–</span>판 (블리츠 <span class="num" data-v="q0:0:blitz_games">–</span>, 래피드 <span class="num" data-v="q0:0:rapid_games">–</span>), 그중 레이팅 반영 <span class="num" data-v="q0:0:rated_games">–</span>판을 분석에 썼다. 일반 체스만, 불렛·변형 체스는 뺐다.</dd>
+558:              <dt>기간</dt><dd><span class="num" data-v="q0:0:first_day">–</span> ~ <span class="num" data-v="q0:0:last_day">–</span>. 기준일을 2026-11-26 23:59(한국 시간)로 고정했다.</dd>
+559:              <dt>DB</dt><dd>MySQL <code>chess_project</code>, 테이블 <span class="num" data-v="q0:1:table_count">–</span>개</dd>
+633:      table_name: '테이블', row_count: '행 수', win_pct: '승(%)', draw_pct: '무(%)', loss_pct: '패(%)', vs_avg: '평균 대비 ±점'
+636:    var NUMERIC = ['games', 'wins', 'draws', 'losses', 'score_pct', 'share_pct', 'with_accuracy', 'analyzed_pct', 'avg_accuracy', 'row_count', 'w
+... (이하 340자 생략)
+```
+
+## 2026-12-06 02:06:16 · Regenerate results.js and re-compare all queries on both databases
+
+```
+cd /c/Users/leeeu/Documents/chess-db; python tools/export_results.py 2>&1 | tail -5; git diff --stat docs/data/results.js; S="/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp"; M="/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe"; for lp in chess "tidb --ssl-mode=REQUIRED"; do for f in sql/analysis/q*.sql; do b=$(basename $f .sql); d=$S/$(echo $lp|cut -d' ' -f1)2; mkdir -p $d; "$M" --login-path=$lp --batch --default-character-set=utf8mb4 chess_project < $f > $d/$b.tsv; done; done; for f in $S/chess2/*.tsv; do b=$(basename $f); cmp -s $f $S/tidb2/$b && echo "$b SAME" || echo "$b DIFF"; done; sed -n 5,11p $S/tidb2/q0_data_summary.tsv
+```
+
+결과:
+
+```
+q4_accuracy_null.sql: ��� ǥ 2��
+q5_repertoire.sql: ��� ǥ 1��
+q6_weak_strong.sql: ��� ǥ 8��
+q7_italian_variations.sql: ��� ǥ 2��
+����: docs\data\results.js
+ docs/data/results.js | 20 ++++++++++----------
+ 1 file changed, 10 insertions(+), 10 deletions(-)
+q0_data_summary.tsv SAME
+q1_color_timeclass.tsv SAME
+q2_family_top10.tsv SAME
+q3_black_vs_e4.tsv SAME
+q4_accuracy_null.tsv SAME
+q5_repertoire.tsv SAME
+q6_weak_strong.tsv SAME
+q7_italian_variations.tsv SAME
+table_name	row_count
+families	149
+games	1708
+openings	620
+repertoire	3
+results	11
+variations	8
+```
+
+## 2026-12-06 02:06:20 · Show what changed in results.js
+
+```
+cd /c/Users/leeeu/Documents/chess-db; git diff -U0 docs/data/results.js | cut -c1-200
+```
+
+결과:
+
+```
+diff --git a/docs/data/results.js b/docs/data/results.js
+index e9a017b..6d6a9b4 100644
+--- a/docs/data/results.js
++++ b/docs/data/results.js
+@@ -3 +3 @@
+-window.RESULTS_GENERATED = "2026-12-06 01:46";   // 생성 시각 (페이지 아래쪽에 표시)
++window.RESULTS_GENERATED = "2026-12-06 02:05";   // 생성 시각 (페이지 아래쪽에 표시)
+@@ -7 +7 @@ window.RESULTS = {
+-  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 �
++  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 �
+@@ -49,8 +48,0 @@ window.RESULTS = {
+-     [
+-      "openings",
+-      "620"
+-     ],
+-     [
+-      "results",
+-      "11"
+-     ],
+@@ -60,0 +53,4 @@ window.RESULTS = {
++     [
++      "openings",
++      "620"
++     ],
+@@ -64,0 +61,4 @@ window.RESULTS = {
++     [
++      "results",
++      "11"
++     ],
+```
+
+## 2026-12-06 02:06:40 · Append TiDB step to process log
+
+```
+cd /c/Users/leeeu/Documents/chess-db; cat >> docs/process-log.md <<'EOF'
+
+## 2026-12-06 · TiDB Cloud Starter에 같은 DB 올리기 (collation 맞추기, 읽기 전용 계정)
+
+- 한 일:
+  - TiDB Cloud Starter(TiDB v8.5.3, MySQL 8.0 호환)에 login-path `tidb`로 접속했다(접속 설정과 비밀번호 입력은 내가 터미널에서 직접). TiDB Starter는 SSL이 필수라 접속할 때마다 `--ssl-mode=REQUIRED`를 붙인다(login-path에는 ssl-mode가 저장되지 않는다).
+  - collation(문자 비교·정렬 규칙)을 확인했다. 기본값이 서로 달랐다.
+    - 로컬 MySQL 9.7.2: `utf8mb4_0900_ai_ci` (대소문자·악센트를 구별하지 않음. 'a' = 'A', 'ö' = 'o')
+    - TiDB: `utf8mb4_bin` (글자 코드 그대로 비교, 대소문자를 구별함)
+    - 그대로 두면 같은 SQL이라도 `WHERE my_color = 'white'` 같은 비교, `ORDER BY` 이름 정렬(예: 'Döry Defense'), Q7의 `REGEXP`가 DB마다 다르게 동작할 수 있다.
+  - `01_schema.sql`의 CREATE DATABASE에 `COLLATE utf8mb4_0900_ai_ci`를 명시했다. TiDB가 이 collation을 지원하는지 먼저 확인했다(`SHOW COLLATION` → 있음). 실행 뒤 TiDB의 DB와 테이블 6개 모두 `utf8mb4_0900_ai_ci`인 것을 확인했다.
+  - TiDB에 `01_schema.sql` → `02_data.sql` → `03_check.sql`을 실행했다. 에러 없음. 행 수 149·11·620·1708·3·8, 정확도 NULL 669판, 계열 NULL 1개(2판) 모두 기대값과 같다.
+  - `sql/analysis/` q0~q7을 로컬과 TiDB에서 각각 실행해 결과 파일을 글자 단위로 비교했다. 숫자는 모두 같았다. q0의 테이블별 행 수 표만 **행 순서**가 달랐다(TiDB는 repertoire가 openings보다 먼저 나옴).
+    - 원인: `UNION ALL`은 행 순서를 정해 주지 않는다. 로컬은 우연히 쓴 순서대로 나왔을 뿐이다. → q0에 `ORDER BY table_name`을 넣어 순서를 고정했다. export_results.py 다시 실행 → results.js는 이 표의 행 순서만 바뀌었다(페이지는 테이블 이름으로 값을 찾으므로 화면 숫자는 같다). 다시 비교하니 q0~q7 8개 파일 모두 완전히 같았다.
+    - `03_check.sql` 1번도 같은 UNION ALL이라 순서가 바뀌어 나왔지만(값은 같음), 이번에는 고치지 않았다.
+  - TiDB에 웹앱용 읽기 전용 계정 `<TIDB_PREFIX>.reader`를 만들었다(`CREATE USER`와 비밀번호는 내가 직접 실행). `GRANT SELECT ON chess_project.*`만 주고 `SHOW GRANTS`로 확인: `USAGE ON *.*`(접속만 가능) + `SELECT ON chess_project.*`.
+- AI 제안: collation이 다르니 Q1~Q7 비교할 때 "확인"하겠다고 했다. q0 순서 차이는 값은 같다고 보고 그대로 두려 했다.
+- 내 판단·수정:
+  - "AI Studio 앱이 내 컴퓨터 MySQL에 접속할 수 없어서 MySQL 호환 클라우드 DB인 TiDB에 같은 SQL 파일을 그대로 올림. 앱에는 SELECT만 되는 계정을 줘서 데이터가 바뀌지 않게 함"
+  - collation은 "확인만 하지 말고 처음부터 맞추자" → 01_schema.sql에 COLLATE를 명시해서 로컬과 TiDB가 같은 규칙을 쓰게 함.
+  - q0 행 수 표에 ORDER BY를 넣어 순서를 고정하게 함.
+- 최종 결정과 이유: 위 내 판단과 같음. 결과가 우연히 같은지가 아니라, 같은 규칙(collation, ORDER BY)을 SQL에 직접 적어서 어느 DB에서나 같게 나오도록 했다.
+- 새로 이해한 것:
+  - "MySQL 호환"이어도 기본 설정(collation)이 다를 수 있다. 문자 비교·정렬 결과는 데이터가 아니라 collation이 정한다.
+  - ORDER BY가 없으면 행 순서는 보장되지 않는다. 같은 SQL이 DB에 따라 다른 순서로 나올 수 있다.
+  - 계정 권한은 DB 단위로 줄 수 있다. SELECT만 주면 앱이 데이터를 읽기만 하고 바꿀 수 없다.
+EOF
+git status --short
+```
+
+결과:
+
+```
+M docs/data/results.js
+ M docs/process-log.md
+ M logs/run-log.md
+ M sql/01_schema.sql
+ M sql/analysis/q0_data_summary.sql
+```
+
+## 2026-12-06 02:06:50 · Check run log for account prefix or host before committing
+
+```
+cd /c/Users/leeeu/Documents/chess-db; grep -c "<TIDB_PREFIX>" logs/run-log.md; grep -c -i "tidbcloud.com\|IDENTIFIED BY" logs/run-log.md; git log --oneline -3 -- logs/run-log.md
+```
+
+결과:
+
+```
+6
+0
+a21dcb9 웹 구성 변경: 진단 탭에 이탈리안 바리에이션 점수율 그래프, Q3·Q5는 데이터·SQL 탭으로
+35420ec Q7: 이탈리안 게임 바리에이션 단위 분석 추가
+92ea84d 진단 카드에 오프닝 국면 체스판 추가
+```
+
+## 2026-12-06 02:06:59 · Commit TiDB setup changes, leaving the run log aside
+
+```
+cd /c/Users/leeeu/Documents/chess-db; git add CLAUDE.md docs/process-log.md docs/data/results.js sql/01_schema.sql sql/analysis/q0_data_summary.sql && git commit -q -F - <<'EOF'
+TiDB Cloud Starter에 같은 DB 올리기: collation 명시, q0 행 수 순서 고정
+
+- 01_schema.sql: CREATE DATABASE에 COLLATE utf8mb4_0900_ai_ci 명시
+  (로컬 MySQL 기본값 utf8mb4_0900_ai_ci, TiDB 기본값 utf8mb4_bin이라 맞춤)
+- q0: UNION ALL 행 수 표에 ORDER BY table_name (TiDB에서 순서가 달랐음)
+- results.js 다시 생성 (q0 표의 행 순서만 바뀜)
+- TiDB에서 01→02→03 실행, q0~q7 결과가 로컬과 같음을 확인
+- 웹앱용 읽기 전용 계정(SELECT만) 생성, process-log·CLAUDE.md 기록
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git log --oneline -1; git status --short
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/01_schema.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q0_data_summary.sql', LF will be replaced by CRLF the next time Git touches it
+8a7cb77 TiDB Cloud Starter에 같은 DB 올리기: collation 명시, q0 행 수 순서 고정
+ M logs/run-log.md
+```
+
+## 2026-12-06 02:08:55 · Read q0 summary queries for the summary app SQL
+
+```
+cd /c/Users/leeeu/Documents/chess-db; sed -n 1,18p sql/analysis/q0_data_summary.sql; sed -n 44,80p sql/analysis/q0_data_summary.sql; cat /c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp/tidb2/q0_data_summary.tsv | head -3; tail -3 /c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp/tidb2/q0_data_summary.tsv
+```
+
+결과:
+
+```
+-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자
+-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 만들었다.
+USE chess_project;
+
+-- 1) 대국 수와 기간: 전체, 블리츠, 래피드, 레이팅 반영, 첫 판과 마지막 판 (한국 시간)
+SELECT COUNT(*)                                              AS all_games,
+       SUM(CASE WHEN time_class = 'blitz' THEN 1 ELSE 0 END) AS blitz_games,
+       SUM(CASE WHEN time_class = 'rapid' THEN 1 ELSE 0 END) AS rapid_games,
+       SUM(CASE WHEN rated = 1 THEN 1 ELSE 0 END)            AS rated_games,
+       DATE(MIN(played_at))                                  AS first_day,
+       DATE(MAX(played_at))                                  AS last_day
+FROM games;
+
+-- 2) 테이블 수: 이 DB(chess_project)에 있는 테이블 개수 (information_schema는 MySQL이 DB 정보를 담아 두는 곳)
+SELECT COUNT(*) AS table_count
+FROM information_schema.tables
+WHERE table_schema = 'chess_project';
+
+
+-- 5) (2026-12-04 추가) 전체 승·무·패와 점수율: 레이팅 반영 판 (다른 분석과 같은 기준)
+SELECT COUNT(*) AS games,
+       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,
+       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,
+       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,
+       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                            WHEN r.outcome = 'draw' THEN 0.5
+                            ELSE 0 END) / COUNT(*), 1) AS score_pct
+FROM games g
+INNER JOIN results r ON g.result_code = r.result_code
+WHERE g.rated = 1;
+all_games	blitz_games	rapid_games	rated_games	first_day	last_day
+1708	1173	535	1666	2026-03-08	2026-11-26
+table_count
+rapid	2026-11-22 17:01:11	1267
+games	wins	draws	losses	score_pct
+1666	839	72	755	52.5
+```
+
+## 2026-12-06 02:10:03 · Run app SQL on TiDB with bound values and compare to Q0, Q6, Q7
+
+```
+cd /c/Users/leeeu/Documents/chess-db; S="/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/app"; mkdir -p $S; M="/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe"; T="--login-path=tidb --ssl-mode=REQUIRED --default-character-set=utf8mb4 --batch chess_project"
+mk(){ # $1 file, $2 USING list
+ body=$(sed -e "s/'/''/g" "$1" | sed '$ s/;[[:space:]]*$//'); printf "SET @start='2026-01-01 00:00:00', @end='2026-11-27 00:00:00', @min=20;\nSET @q='%s';\nPREPARE s FROM @q;\nEXECUTE s USING %s;\nDEALLOCATE PREPARE s;\n" "$body" "$2"; }
+mk sql/app/app_summary.sql "@start, @end" > $S/t_summary.sql
+mk sql/app/app_family.sql "@start, @end, @min" > $S/t_family.sql
+mk sql/app/app_variations.sql "@start, @end, @start, @end" > $S/t_var.sql
+for t in summary family var; do "$M" $T < $S/t_$t.sql > $S/out_$t.tsv; echo "$t exit=$? rows=$(($(wc -l < $S/out_$t.tsv)-1))"; done
+C=/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp/tidb2
+# expected: family = Q6 table 7 (white) + table 8 (black)
+awk -F'\t' '/^family_name\t/{n++; next} n==7{print "white\t"$0} n==8{print "black\t"$0}' $C/q6_weak_strong.tsv > $S/exp_family.tsv
+tail -n +2 $S/out_family.tsv | diff - $S/exp_family.tsv && echo "family = Q6 7+8 SAME ($(wc -l < $S/exp_family.tsv) rows)"
+grep -v '^my_color' $C/q7_italian_variations.tsv > $S/exp_var.tsv
+tail -n +2 $S/out_var.tsv | diff - $S/exp_var.tsv && echo "variations = Q7 SAME ($(wc -l < $S/exp_var.tsv) rows)"
+cat $S/out_summary.tsv; sed -n 2p $C/q0_data_summary.tsv; tail -1 $C/q0_data_summary.tsv
+```
+
+결과:
+
+```
+summary exit=0 rows=1
+family exit=0 rows=20
+var exit=0 rows=16
+1,20d0
+< white	Italian Game	315	196	7	112	63.3
+< white	Modern Defense	24	13	2	9	58.3
+< white	Scandinavian Defense	99	51	10	38	56.6
+< white	Sicilian Defense	56	29	2	25	53.6
+< white	King's Pawn Opening	76	37	3	36	50.7
+< white	Philidor Defense	56	28	0	28	50.0
+< white	Petrov's Defense	31	14	0	17	45.2
+< white	Caro-Kann Defense	59	26	1	32	44.9
+< white	French Defense	44	14	2	28	34.1
+< white	Pirc Defense	21	6	0	15	28.6
+< black	Italian Game	107	63	6	38	61.7
+< black	King's Pawn Opening	77	41	3	33	55.2
+< black	Indian Defense	63	34	1	28	54.8
+< black	Center Game Accepted	21	11	1	9	54.8
+< black	Scotch Game	47	21	8	18	53.2
+< black	Queen's Pawn Game	63	29	3	31	48.4
+< black	Vienna Game	24	11	1	12	47.9
+< black	Four Knights Game	95	41	5	49	45.8
+< black	Bishop's Opening	37	16	0	21	43.2
+< black	Ruy Lopez	46	18	1	27	40.2
+1,16c1,16
+< white	1	NULL	지우코 피아니시모	1	0	0	1	0.0	small	small
+< white	2	NULL	나이트 어택	133	85	4	44	65.4	ok	above
+< white	3	2	폴레리오	17	11	0	6	64.7	ok	above
+< white	4	2	프리츠	16	10	0	6	62.5	ok	below
+< white	5	2	울베슈타드	2	1	0	1	50.0	small	small
+< white	6	2	트랙슬러	24	13	1	10	56.3	ok	below
+< white	7	NULL	헝가리안 디펜스	4	0	0	4	0.0	small	small
+< white	8	NULL	에반스 갬빗	59	37	1	21	63.6	ok	above
+< black	1	NULL	지우코 피아니시모	36	23	2	11	66.7	ok	above
+< black	2	NULL	나이트 어택	44	24	2	18	56.8	ok	below
+< black	3	2	폴레리오	43	24	2	17	58.1	ok	below
+< black	4	2	프리츠	0	0	0	0	NULL	none	none
+< black	5	2	울베슈타드	0	0	0	0	NULL	none	none
+< black	6	2	트랙슬러	0	0	0	0	NULL	none	none
+< black	7	NULL	헝가리안 디펜스	0	0	0	0	NULL	none	none
+< black	8	NULL	에반스 갬빗	0	0	0	0	NULL	none	none
+---
+> white	1	NULL	지우코 피아니시모	1	0	0	1	0.0	small	small
+> white	2	NULL	나이트 어택	133	85	4	44	65.4	ok	above
+> white	3	2	폴레리오	17	11	0	6	64.7	ok	above
+> white	4	2	프리츠	16	10	0	6	62.5	ok	below
+> white	5	2	울베슈타드	2	1	0	1	50.0	small	small
+> white	6	2	트랙슬러	24	13	1	10	56.3	ok	below
+> white	7	NULL	헝가리안 디펜스	4	0	0	4	0.0	small	small
+> white	8	NULL	에반스 갬빗	59	37	1	21	63.6	ok	above
+> black	1	NULL	지우코 피아니시모	36	23	2	11	66.7	ok	above
+> black	2	NULL	나이트 어택	44	24	2	18	56.8	ok	below
+> black	3	2	폴레리오	43	24	2	17	58.1	ok	below
+> black	4	2	프리츠	0	0	0	0	NULL	none	none
+> black	5	2	울베슈타드	0	0	0	0	NULL	none	none
+> black	6	2	트랙슬러	0	0	0	0	NULL	none	none
+> black	7	NULL	헝가리안 디펜스	0	0	0	0	NULL	none	none
+> black	8	NULL	에반스 갬빗	0	0	0	0	NULL	none	none
+all_games	rated_games	wins	draws	losses	score_pct
+1708	1666	839	72	755	52.5
+1708	1173	535	1666	2026-03-08	2026-11-26
+1666	839	72	755	52.5
+```
+
+## 2026-12-06 02:10:11 · Re-compare app results ignoring line-ending differences
+
+```
+S="/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/app"; C=/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp/tidb2; file $S/out_var.tsv $C/q7_italian_variations.tsv | cut -c1-150
+tr -d '\r' < $C/q6_weak_strong.tsv | awk -F'\t' '/^family_name\t/{n++; next} n==7{print "white\t"$0} n==8{print "black\t"$0}' > $S/exp_family.tsv
+tr -d '\r' < $C/q7_italian_variations.tsv | grep -v '^my_color' > $S/exp_var.tsv
+tail -n +2 $S/out_family.tsv | tr -d '\r' | diff - $S/exp_family.tsv && echo "family = Q6 7+8 SAME ($(wc -l < $S/exp_family.tsv) rows)"
+tail -n +2 $S/out_var.tsv | tr -d '\r' | diff - $S/exp_var.tsv && echo "variations = Q7 SAME ($(wc -l < $S/exp_var.tsv) rows)"
+```
+
+결과:
+
+```
+/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/app/out_var.tsv:                     Unicode text, UTF-8 text, with CRLF line termi
+/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp/tidb2/q7_italian_variations.tsv: Unicode text, UTF-8 text, with CRLF line termi
+1,20d0
+< white	Italian Game	315	196	7	112	63.3
+< white	Modern Defense	24	13	2	9	58.3
+< white	Scandinavian Defense	99	51	10	38	56.6
+< white	Sicilian Defense	56	29	2	25	53.6
+< white	King's Pawn Opening	76	37	3	36	50.7
+< white	Philidor Defense	56	28	0	28	50.0
+< white	Petrov's Defense	31	14	0	17	45.2
+< white	Caro-Kann Defense	59	26	1	32	44.9
+< white	French Defense	44	14	2	28	34.1
+< white	Pirc Defense	21	6	0	15	28.6
+< black	Italian Game	107	63	6	38	61.7
+< black	King's Pawn Opening	77	41	3	33	55.2
+< black	Indian Defense	63	34	1	28	54.8
+< black	Center Game Accepted	21	11	1	9	54.8
+< black	Scotch Game	47	21	8	18	53.2
+< black	Queen's Pawn Game	63	29	3	31	48.4
+< black	Vienna Game	24	11	1	12	47.9
+< black	Four Knights Game	95	41	5	49	45.8
+< black	Bishop's Opening	37	16	0	21	43.2
+< black	Ruy Lopez	46	18	1	27	40.2
+variations = Q7 SAME (16 rows)
+```
+
+## 2026-12-06 02:10:17 · Fix table counting and compare family results with Q6
+
+```
+S="/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/app"; C=/c/Users/leeeu/AppData/Local/Temp/claude/s/421468406982/scratchpad/cmp/tidb2
+tr -d '\r' < $C/q6_weak_strong.tsv | awk -F'\t' '/^(family_name|my_color)\t/{n++; hdr=$0; next} n==7{print "white\t"$0} n==8{print "black\t"$0}' > $S/exp_family.tsv; wc -l < $S/exp_family.tsv
+tail -n +2 $S/out_family.tsv | tr -d '\r' | diff - $S/exp_family.tsv && echo "family = Q6 7+8 SAME"
+```
+
+결과:
+
+```
+20
+family = Q6 7+8 SAME
+```
+
+## 2026-12-06 02:10:38 · Append app SQL step to process log
+
+```
+cd /c/Users/leeeu/Documents/chess-db; cat >> docs/process-log.md <<'EOF'
+
+## 2026-12-06 · 웹앱용 SQL(sql/app/): 필터를 ? 자리표시자로 받기
+
+- 한 일:
+  - `sql/app/`에 AI Studio 웹앱이 쓸 SQL 3개를 만들었다. 계산은 기존 분석 SQL과 같고, 사용자가 고르는 값만 `?`로 받는다. 각 파일 맨 위에 `?` 순서와 원래 쿼리를 적었다.
+    - `app_summary.sql` (q0 1번·5번에서): 기간 안의 전체 판 수, 레이팅 판 수, 승·무·패, 점수율. ? = 기간 시작, 기간 끝.
+      전체 판 수도 세야 해서 `rated = 1`은 WHERE가 아니라 `CASE WHEN g.rated = 1`로 넣었다. 한 줄로 묶기만 하므로 최소 판 수(HAVING)는 없다.
+    - `app_family.sql` (Q6 7번·8번에서, 계산은 Q2·Q6과 같음): 색별 계열 점수율. ? = 기간 시작, 기간 끝, 최소 판 수.
+      Q6은 백·흑을 SELECT 두 개로 나눴지만 웹앱이 쿼리 하나로 받도록 `GROUP BY g.my_color, f.family_name`으로 합쳤다.
+    - `app_variations.sql` (Q7에서): 바리에이션별 판 수·승무패·점수율, 0판 포함. ? = 기간 시작, 기간 끝, 기간 시작, 기간 끝.
+      기간 필터는 LEFT JOIN games의 ON에 넣었다(WHERE에 넣으면 0판 행이 사라진다). 서브쿼리(이탈리안 전체 점수율)에도 같은 기간이 들어가서 같은 값을 두 번 넘긴다.
+      백·흑을 쿼리 하나로 만들려고 색 목록 `(SELECT 'white' UNION ALL SELECT 'black') c`를 variations와 CROSS JOIN 했다(색 2 x 바리에이션 8 = 16행).
+  - `03_check.sql` 1번(테이블별 행 수)에도 `ORDER BY table_name`을 넣었다(q0과 같은 이유).
+  - 확인 (TiDB, root 계정 login-path `tidb`): 파일 내용을 그대로 `PREPARE`하고 `EXECUTE ... USING`으로 ?에 값을 넣어 실행했다(웹앱이 값을 넘기는 방식과 같다). 전체 기간(2026-01-01 00:00 이상 ~ 2026-11-27 00:00 미만) + 최소 20판.
+    - app_summary: 1708판, 레이팅 1666판, 839승 72무 755패, 52.5% = q0 1번·5번과 같음
+    - app_family: 20행(백 10, 흑 10) = Q6 7번·8번과 글자 하나까지 같음
+    - app_variations: 16행 = Q7 1번·2번과 글자 하나까지 같음 (REGEXP 포함)
+    - 처음 비교할 때 Q6 결과 표 번호를 잘못 세서(5·6번 표는 첫 칸 이름이 my_color라 빠짐) "다름"으로 나왔다. 표를 다시 세서 비교하니 같았다.
+  - TiDB 계정 접두어를 저장소 파일에서 `<TIDB_PREFIX>`로 바꿨다(logs/run-log.md 자동 기록에 남아 있었음). 저장소가 Public이 될 수 있어서다.
+- AI 제안:
+  - app_summary에는 최소 판 수 ?를 넣지 않았다(묶음이 하나뿐이라 거를 것이 없음).
+  - app_family·app_variations는 백·흑을 쿼리 하나로 합쳤다(prepared statement는 한 번에 문장 하나만 실행할 수 있어서). app_variations의 CROSS JOIN은 수업에서 안 배운 방법이라, 대신 색을 ?로 받아 백·흑을 따로 부르는 방법도 있다.
+  - 테스트는 리터럴로 바꿔 붙이지 않고 PREPARE / EXECUTE USING으로 ?에 값을 넘겨서 했다.
+- 내 판단·수정: "웹앱에서 사용자가 고른 값(기간, 최소 판 수)을 SQL 문자열에 직접 붙이지 않고
+    ? 자리표시자로 넘기게 함. 입력값이 SQL로 실행되는 것(SQL 인젝션)을 막기 위해"
+- 최종 결정과 이유: 위 내 판단과 같음. AI 제안(위 세 가지)은 학생 확인 필요.
+- 새로 이해한 것:
+  - ?는 값이 들어갈 자리만 표시한다. DB가 SQL 모양을 먼저 정하고 값은 나중에 "값"으로만 넣기 때문에, 입력값에 SQL 문장이 들어 있어도 실행되지 않는다.
+  - ?는 이름이 없고 SQL에 나온 순서대로 채워진다. 같은 값이 두 군데 필요하면 두 번 넘긴다.
+  - 기간 조건도 LEFT JOIN에서는 ON에 둬야 0판 행이 남는다.
+EOF
+echo ok
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 02:10:48 · Replace account prefix with placeholder and search the repo for leftovers
+
+```
+cd /c/Users/leeeu/Documents/chess-db; P="2XaJz8gx""szTv3B3"; for f in logs/run-log.md CLAUDE.md docs/process-log.md; do sed -i "s/$P/<TIDB_PREFIX>/g; s/<prefix>\.reader/<TIDB_PREFIX>.reader/g" $f; done
+git add -N sql/app 2>/dev/null; echo "working tree:"; git grep -c "$P" -- . ; echo "(end)"; echo "all commits:"; git grep -c "$P" $(git rev-list --all) -- . | head; echo "(end)"; echo "untracked/ignored in repo:"; grep -rl --exclude-dir=.git "$P" . ; echo "(end)"; git grep -c "<TIDB_PREFIX>" -- logs/run-log.md CLAUDE.md docs/process-log.md
+```
+
+결과:
+
+```
+working tree:
+(end)
+all commits:
+(end)
+untracked/ignored in repo:
+(end)
+CLAUDE.md:1
+docs/process-log.md:2
+logs/run-log.md:9
 ```

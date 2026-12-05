@@ -115,7 +115,7 @@ screenshots/          Workbench 실행 화면 캡처
 - `mysql.exe`는 PATH에 없다. 경로: `C:\Program Files\MySQL\MySQL Server 9.7\bin` (PowerShell에서는 `& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess`).
 - login-path `chess` 설정 완료(2026-11-26, 학생이 직접 비밀번호 입력). `mysql --login-path=chess`로 접속한다.
 - **비밀번호를 채팅에 받거나 파일에 쓰지 않는다.** 다시 설정해야 하면 학생이 터미널에서 `mysql_config_editor set --login-path=chess --host=localhost --user=root --password`를 직접 실행하게 안내한다.
-- **TiDB Cloud Starter (2026-12-06):** 같은 `chess_project`를 올려 둠(AI Studio 앱용). login-path `tidb`, 접속 때마다 `--ssl-mode=REQUIRED`. 앱용 계정 `<prefix>.reader`는 `chess_project` SELECT만. collation은 양쪽 모두 `utf8mb4_0900_ai_ci`(01_schema.sql에 명시, TiDB 기본값은 utf8mb4_bin). SQL을 고치면 TiDB에도 다시 실행해야 같아진다.
+- **TiDB Cloud Starter (2026-12-06):** 같은 `chess_project`를 올려 둠(AI Studio 앱용). login-path `tidb`, 접속 때마다 `--ssl-mode=REQUIRED`. 앱용 계정 `<TIDB_PREFIX>.reader`는 `chess_project` SELECT만. collation은 양쪽 모두 `utf8mb4_0900_ai_ci`(01_schema.sql에 명시, TiDB 기본값은 utf8mb4_bin). SQL을 고치면 TiDB에도 다시 실행해야 같아진다.
 - **이 과제에서 다루는 DB는 `chess_project` 하나뿐이다.** 같은 서버의 다른 DB(`chess_archive`, `anki_chess`, `attend_db`, `shop_db`, `users`, `sakila`, `world` 등)는 읽거나 바꾸거나 지우지 않는다.
 
 ## 과정 기록 규칙

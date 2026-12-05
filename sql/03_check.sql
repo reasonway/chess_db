@@ -11,7 +11,9 @@ UNION ALL SELECT 'results',    COUNT(*) FROM results
 UNION ALL SELECT 'openings',   COUNT(*) FROM openings
 UNION ALL SELECT 'games',      COUNT(*) FROM games
 UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire
-UNION ALL SELECT 'variations', COUNT(*) FROM variations;
+UNION ALL SELECT 'variations', COUNT(*) FROM variations
+-- ORDER BY 추가 (2026-12-06): UNION ALL은 행 순서를 정해 주지 않아서 TiDB에서는 순서가 바뀌어 나왔다.
+ORDER BY table_name;
 
 -- 2) 정확도가 비어 있는 판 수: COUNT(*)는 모든 행, COUNT(my_accuracy)는 NULL이 아닌 행만 센다
 SELECT COUNT(*) AS all_games,
