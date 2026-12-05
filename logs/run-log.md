@@ -2538,3 +2538,68 @@ removed
         <div class="grid">
           <!-- 공부 추천: 고른 색의 Q6 약한 1위 -->
 ```
+
+## 2026-12-06 00:13:25 · Log the change and commit it
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $entry = @'
+
+## 2026-12-06 · 진단 탭에서 핵심 진단 카드 빼기
+
+- 한 일: 진단 탭 맨 위의 핵심 진단 카드를 지웠다. 이 카드에 있던 것은 한 줄 결론, 1...e5 93.9% vs 1...c5 1.1% 막대, 백 이탈리안 한 줄(315판, 63.3%)이다. 진단 탭은 공부 추천·강점 카드부터 시작한다. 1...e5 비율은 레퍼토리 탭의 Q3 카드(첫 응수 비율 막대·표)에서만 보인다. SQL과 results.js는 바꾸지 않았다.
+- AI 제안: 없음 (내가 요청했다)
+- 내 판단·수정: 핵심 진단 카드를 내가 처음 구성에서 넣었는데 다시 뺐다.
+- 최종 결정과 이유: "핵심 진단 카드는 빼 줘. 진단 탭은 공부 추천·강점 카드부터 시작하고, 1...e5 비율은 레퍼토리 탭에서만 보여 줘." (이유 보충 필요)
+- 새로 이해한 것: 없음
+'@; Add-Content docs\process-log.md -Value $entry -Encoding UTF8; $p = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg17.txt"; [IO.File]::WriteAllText($p, "진단 탭에서 핵심 진단 카드 빼기 (1...e5 비율은 레퍼토리 탭에서만)`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`n", (New-Object Text.UTF8Encoding $false)); git add docs/index.html docs/process-log.md logs/run-log.md; git commit -q -F $p; git log --oneline -1; git rev-list --count origin/main..main
+```
+
+결과:
+
+```
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+fac2a41 진단 탭에서 핵심 진단 카드 빼기 (1...e5 비율은 레퍼토리 탭에서만)
+2
+```
+
+## 2026-12-06 00:22:33 · Append the landing screen and side-by-side entry to the process log
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $entry = @'
+
+## 2026-12-06 · 첫 화면(아이디 입력 데모)과 백·흑 나란히 보기
+
+- 한 일:
+  - 첫 화면: 가운데 "Chess.com 아이디" 입력창과 "진단하기" 버튼, 아래 작은 글씨 "데모: 현재 eeeuro만 분석됨".
+    - 입력하면 같은 페이지가 `?id=입력값`으로 다시 열린다. eeeuro(대소문자 무관)면 결과 파일(results.js)을 그때 불러오고("불러오는 중…"), 탭 화면으로 넘어간다.
+    - 다른 아이디면 결과 파일을 열지 않고 안내만 보인다: "지금은 eeeuro의 대국만 분석되어 있습니다. 다른 아이디 분석은 서버와 클라우드 DB가 필요해 향후 계획으로 두었습니다."
+    - 주소에 `?id=eeeuro`가 붙어 있으면 첫 화면을 건너뛴다(발표용). 가짜 분석 진행 막대는 넣지 않았다.
+    - 확인: `?id=hikaru` → 안내만 나오고 결과 파일을 불러오지 않음, "EEEURO" 입력 → 리포트, `?id=eeeuro` → 바로 리포트.
+  - 백 약점도 보이게 토글 범위를 줄였다.
+    - 진단 탭: 토글과 상관없이 백·흑 나란히. 공부 추천 2개(백 Pirc 21판, 흑 Ruy Lopez 46판), 강점 2개(백 Italian 315판, 흑 Italian 107판), 오프닝 점수율 막대도 백·흑 두 카드.
+    - 백 추천 카드에 "판 수까지 보면 French Defense(44판, 34.1%)도 함께 볼 것". 숫자는 Q6 1번 결과(백 약한 Top 3)의 두 번째 행에서 가져온다.
+    - 오프닝 탭: 약한·강한 Top 3를 백 한 줄, 흑 한 줄로. Q2 Top 10만 토글로 바꾼다.
+    - 데이터·SQL 탭의 Q1도 토글 없이 색 × 시간 제한 4행을 모두 보인다.
+  - 확인: 화면의 숫자 168개를 results.js와 비교해 모두 같았다. 토글을 바꿔도 진단 탭은 그대로였다. 휴대폰 화면(375px)에서 네 탭 모두 가로로 넘치지 않았고, 콘솔 오류는 없었다. SQL과 results.js는 바꾸지 않았다.
+- AI 제안:
+  - 토글이 이제 Q2 Top 10에만 걸리므로, 토글을 위쪽 고정 메뉴에서 빼서 Q2 카드 안으로 옮기고 "백·흑 전환" 표시를 붙였다(다른 탭에서 눌러도 아무것도 안 바뀌는 버튼이 생기지 않게).
+  - Q1도 토글에서 빼고 4행을 모두 보였다.
+- 내 판단·수정: (학생 확인 필요) — 위 AI 제안 2개.
+- 최종 결정과 이유 (내가 정함):
+  - "입력 화면은 목표 흐름을 보여 주는 데모이고, 다른 아이디는 지원하지 않는다고 화면에 밝혔다"
+  - 백 약점도 보이게 진단 탭은 백·흑을 항상 나란히, 토글은 Q2 Top 10에만.
+  - 숫자는 지금까지처럼 SQL 결과에서만.
+- 새로 이해한 것: form을 `method="get"`으로 보내면 입력값이 주소의 `?id=...`로 붙는다. 그래서 서버 없이도 주소만 보고 어떤 화면을 보일지 정할 수 있다.
+'@; Add-Content docs\process-log.md -Value $entry -Encoding UTF8
+```
+
+결과:
+
+```
+{
+  "stdout": "",
+  "stderr": "",
+  "interrupted": false,
+  "isImage": false
+}
+```
