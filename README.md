@@ -35,3 +35,4 @@ eeeuro의 최근 래피드·블리츠 100판(2026-11-15 ~ 11-26)을 MySQL에 넣
 
 - 대국: Chess.com Published-Data API, 2026-11-26 조회
 - 오프닝 계열: https://github.com/lichess-org/chess-openings
+- 진단 리포트 첫 화면 사진 (`docs/img/knight.jpg`): Photo by Thomas Lai on Unsplash, https://unsplash.com/photos/4uNnbfOwxdU (Unsplash 라이선스)

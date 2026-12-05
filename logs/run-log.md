@@ -2603,3 +2603,444 @@ cd C:\Users\leeeu\Documents\chess-db; $entry = @'
   "isImage": false
 }
 ```
+
+## 2026-12-06 00:22:43 · Commit the landing screen and side-by-side changes
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $p = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg18.txt"; $msg = @'
+진단 리포트: 첫 화면(아이디 입력 데모)과 백·흑 나란히 보기
+
+- 첫 화면: 아이디 입력 + 진단하기, eeeuro(대소문자 무관)만 리포트로, 다른 아이디는 안내만
+- ?id=eeeuro면 첫 화면을 건너뜀, 결과 파일은 그때 불러옴(불러오는 중)
+- 진단 탭: 백·흑 공부 추천·강점·점수율 막대를 항상 나란히, 백 추천에 French Defense 안내(Q6 결과)
+- 오프닝 탭: 약한·강한 Top 3를 백·흑 두 줄로, 토글은 Q2 Top 10에만(백·흑 전환 표시)
+- 화면 숫자 168개를 results.js와 비교해 일치 확인
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+'@; [IO.File]::WriteAllText($p, $msg, (New-Object Text.UTF8Encoding $false)); git add CLAUDE.md docs/index.html docs/process-log.md logs/run-log.md; git commit -q -F $p; git status --short; git log --oneline -1; git rev-list --count origin/main..main
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+1056828 진단 리포트: 첫 화면(아이디 입력 데모)과 백·흑 나란히 보기
+3
+```
+
+## 2026-12-06 00:41:47 · Check the image size and look for a browser for screenshots
+
+```
+cd C:\Users\leeeu\Documents\chess-db; Get-ChildItem docs\img | Select-Object Name, Length; Add-Type -AssemblyName System.Drawing; $i = [System.Drawing.Image]::FromFile((Resolve-Path docs\img\knight.jpg)); "$($i.Width)x$($i.Height)"; $i.Dispose(); Get-Command msedge.exe, chrome.exe -ErrorAction SilentlyContinue | Select-Object Source; Test-Path "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+```
+
+결과:
+
+```
+Name       Length
+----       ------
+knight.jpg  47637
+900x1600
+True
+```
+
+## 2026-12-06 00:43:19 · Replace the style block and first-screen markup with the new version
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $f = (Resolve-Path docs\index.html).Path; $lines = [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8); if ($lines[15].Trim() -eq '<style>' -and $lines[196].Trim() -eq '</section>') { $new = [IO.File]::ReadAllLines("C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\head_v3.html", [Text.Encoding]::UTF8); $out = $lines[0..14] + $new + $lines[197..($lines.Length-1)]; [IO.File]::WriteAllLines($f, $out, (New-Object Text.UTF8Encoding $false)); "spliced: $($out.Length) lines" } else { "check failed: [$($lines[15])] [$($lines[196])]" }
+```
+
+결과:
+
+```
+spliced: 808 lines
+```
+
+## 2026-12-06 00:44:53 · Swap big-number blocks for large score, recolor legends, add photo credit footer
+
+```
+python - <<'EOF'
+import re
+p='docs/index.html'
+s=open(p,encoding='utf-8').read()
+pat=re.compile(r'<div class="big">\s*<div><b class="num" data-v="([^"]+)">–</b><span>판</span></div>\s*<div><b class="num" data-v="([^"]+)">–</b><span>진 판</span></div>\s*<div><b class="num"><span data-v="([^"]+)">–</span>%</b><span>점수율</span></div>\s*</div>')
+def rep(m):
+    g,l,sc=m.groups()
+    return ('<!-- 점수율은 크게, 판 수·진 판은 작게 -->\n            <div class="score"><b class="num"><span data-v="%s">–</span>%%</b><span>점수율</span></div>\n'
+            '            <p class="meta"><span class="num" data-v="%s">–</span>판 · <span class="num" data-v="%s">–</span>판 짐</p>') % (sc,g,l)
+s,n=pat.subn(rep,s); print('big blocks',n)
+for a,b in [('background:var(--green)','background:var(--accent)'),('background:var(--orange)"></i>약한','background:var(--weak)"></i>약한'),('background:var(--orange)"></i>패','background:#b8b8b8"></i>패')]:
+    c=s.count(a); s=s.replace(a,b); print(a,c)
+print('left var(--green|orange):',len(re.findall(r'var\(--(green|orange)',s)))
+old='    </main>\n'
+new='''    </main>
+    <footer class="wrap foot"><p class="credit">Photo: <a href="https://unsplash.com/photos/4uNnbfOwxdU">Thomas Lai on Unsplash</a></p></footer>
+'''
+assert s.count(old)==1; s=s.replace(old,new)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+grep -n 'class="wrap\|<main\|</main\|foot' docs/index.html | head
+```
+
+결과:
+
+```
+big blocks 4
+background:var(--green) 3
+background:var(--orange)"></i>���� 2
+background:var(--orange)"></i>�� 1
+left var(--green|orange): 0
+172:    .foot { padding: 8px 0 32px; }
+226:    <div class="wrap topbar__in">
+237:  <div class="wrap">
+252:    <main>
+492:    </main>
+493:    <footer class="wrap foot"><p class="credit">Photo: <a href="https://unsplash.com/photos/4uNnbfOwxdU">Thomas Lai on Unsplash</a></p></footer>
+```
+
+## 2026-12-06 00:44:58 · Fix footer class and check line endings
+
+```
+sed -i 's|<footer class="wrap foot">|<footer class="foot">|' docs/index.html && git show HEAD:docs/index.html | head -3 | od -c | head -3; git config core.autocrlf
+```
+
+결과:
+
+```
+0000000   <   !   D   O   C   T   Y   P   E       h   t   m   l   >  \n
+0000020   <   h   t   m   l       l   a   n   g   =   "   k   o   "   >
+0000040  \n   <   h   e   a   d   >  \n
+true
+```
+
+## 2026-12-06 00:45:17 · Take headless Edge screenshots at three widths
+
+```
+S="C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad"; E="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; for w in 1280 768 375; do h=$([ $w = 375 ] && echo 812 || echo 900); "$E" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$S/edge" --screenshot="$S/land_$w.png" --window-size=$w,$h "http://localhost:8765/index.html?v=$RANDOM" 2>/dev/null; "$E" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$S/edge" --virtual-time-budget=3000 --screenshot="$S/rep_$w.png" --window-size=$w,2200 "http://localhost:8765/index.html?id=eeeuro&v=$RANDOM" 2>/dev/null; done; ls -la "$S"/*.png
+```
+
+결과:
+
+```
+-rw-r--r-- 1 leeeu 197609 162741 Dec  6 00:45 C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad/land_1280.png
+-rw-r--r-- 1 leeeu 197609  65954 Dec  6 00:45 C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad/land_375.png
+-rw-r--r-- 1 leeeu 197609 120912 Dec  6 00:45 C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad/land_768.png
+-rw-r--r-- 1 leeeu 197609 185899 Dec  6 00:45 C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad/rep_1280.png
+-rw-r--r-- 1 leeeu 197609 116931 Dec  6 00:45 C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad/rep_375.png
+-rw-r--r-- 1 leeeu 197609 179066 Dec  6 00:45 C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad/rep_768.png
+```
+
+## 2026-12-06 00:45:35 · Fix two CSS selectors and retake landing screenshots
+
+```
+python - <<'EOF'
+p='docs/index.html'
+s=open(p,encoding='utf-8').read()
+for a,b in [('.landing__box .brand { font-size: 15px; }','.landing__box .brand { grid-area: auto; font-size: 15px; }   /* 위쪽 메뉴의 grid-area를 풀어 카드가 한 줄로 쌓이게 */'),
+            ('.score span { font-size: 13px; color: var(--muted); }','.score > span { font-size: 13px; color: var(--muted); }   /* 숫자 안의 span은 크게 둔다 */')]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+S="C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad"; E="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; for w in 1280 768 375; do h=$([ $w = 375 ] && echo 812 || echo 900); "$E" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$S/edge" --screenshot="$S/land_$w.png" --window-size=$w,$h "http://localhost:8765/index.html?v=$RANDOM" 2>/dev/null; done; echo ok
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 00:45:48 · Make the primary button rule more specific
+
+```
+sed -i 's|    .btn--primary { flex: none;|    .btn.btn--primary { flex: none;|; s|    .btn--primary:hover {|    .btn.btn--primary:hover {|' docs/index.html && grep -n 'btn--primary' docs/index.html | head -3
+```
+
+결과:
+
+```
+54:    .btn.btn--primary { flex: none; padding: 11px 18px; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
+55:    .btn.btn--primary:hover { background: #3355d6; }
+213:            <button class="btn btn--primary" type="submit">진단하기</button>
+```
+
+## 2026-12-06 00:46:32 · Re-export results and compare every cell with MySQL
+
+```
+python tools/export_results.py && python "C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad/check_results.py" . && git status --short docs/data
+```
+
+결과:
+
+```
+q0_data_summary.sql: ��� ǥ 5��
+q1_color_timeclass.sql: ��� ǥ 1��
+q2_family_top10.sql: ��� ǥ 4��
+q3_black_vs_e4.sql: ��� ǥ 3��
+q4_accuracy_null.sql: ��� ǥ 2��
+q5_repertoire.sql: ��� ǥ 1��
+q6_weak_strong.sql: ��� ǥ 8��
+����: docs\data\results.js
+q0 tables 5 rows 10
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 8 rows 34
+MISMATCHES: 0
+ M docs/data/results.js
+```
+
+## 2026-12-06 00:46:35 · Check what changed in the results file
+
+```
+git diff --stat docs/data/results.js && git diff docs/data/results.js | grep '^[-+]' | cut -c1-120
+```
+
+결과:
+
+```
+docs/data/results.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+--- a/docs/data/results.js
++++ b/docs/data/results.js
+-window.RESULTS_GENERATED = "2026-12-06 00:05";   // 생성 시각 (페이지 아래쪽에 표시)
++window.RESULTS_GENERATED = "2026-12-06 00:46";   // 생성 시각 (페이지 아래쪽에 표시)
+```
+
+## 2026-12-06 00:47:00 · Save 1280 and 768 screenshots into screenshots folder
+
+```
+S="C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad"; E="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; for w in 1280 768; do "$E" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$S/edge2" --screenshot="screenshots/20261206_web_첫화면_$w.png" --window-size=$w,900 "http://localhost:8765/index.html?v=$RANDOM" 2>/dev/null; "$E" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$S/edge2" --virtual-time-budget=3000 --screenshot="screenshots/20261206_web_진단_$w.png" --window-size=$w,$([ $w = 768 ] && echo 2700 || echo 1950) "http://localhost:8765/index.html?id=eeeuro&v=$RANDOM" 2>/dev/null; done; ls screenshots | grep 20261206_web
+```
+
+결과:
+
+```
+{
+  "stdout": "",
+  "stderr": "",
+  "interrupted": false,
+  "isImage": false,
+  "returnCodeInterpretation": "No matches found",
+  "noOutputExpected": false
+}
+```
+
+## 2026-12-06 00:47:02 · List the newest screenshot files
+
+```
+Get-ChildItem C:\Users\leeeu\Documents\chess-db\screenshots | Sort-Object LastWriteTime | Select-Object -Last 6 Name, Length, LastWriteTime
+```
+
+결과:
+
+```
+Name                         Length LastWriteTime         
+----                         ------ -------------         
+20261127_check2_정확도NULL.png   49189 2026-11-27 오전 10:31:18
+20261127_check4_manual연결.png  81290 2026-11-27 오전 10:31:30
+20261127_Q1_색시간별점수율.png       66814 2026-11-27 오전 10:31:39
+20261127_Q2_백Top10.png       120508 2026-11-27 오전 11:01:47
+20261127_Q2_흑Top10.png       107791 2026-11-27 오전 11:01:57
+20261127_Q2_JOIN빠진판.png       72909 2026-11-27 오전 11:02:06
+```
+
+## 2026-12-06 00:47:17 · Save 1280 and 768 screenshots with Korean file names
+
+```
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; $S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\edge2"; $D = "C:\Users\leeeu\Documents\chess-db\screenshots"
+foreach ($w in 1280, 768) {
+  $h = if ($w -eq 768) { 2700 } else { 1950 }
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--screenshot=`"$D\20261206_web_첫화면_$w.png`"","--window-size=$w,900","http://localhost:8765/index.html?v=$(Get-Random)"
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--virtual-time-budget=3000","--screenshot=`"$D\20261206_web_진단_$w.png`"","--window-size=$w,$h","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)"
+}
+Get-ChildItem $D -Filter "20261206_web*" | Select-Object Name, Length
+```
+
+결과:
+
+```
+Name                      Length
+----                      ------
+20261206_web_진단_1280.png  189775
+20261206_web_진단_768.png   186624
+20261206_web_첫화면_1280.png 161526
+20261206_web_첫화면_768.png  121582
+```
+
+## 2026-12-06 00:47:29 · Move bars under the labels on medium screens
+
+```
+python - <<'EOF'
+p='docs/index.html'
+s=open(p,encoding='utf-8').read()
+old='    /* ---------- 좁은 화면 (767px 이하) ---------- */'
+new='''    /* ---------- 중간 화면 (1023px 이하): 카드가 두 칸이라 막대가 너무 짧아지므로, 막대를 이름 아래 줄로 내린다 ---------- */
+    @media (max-width: 1023px) {
+      .bar-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+      .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
+    }
+
+''' + old
+assert s.count(old)==1; s=s.replace(old,new)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+echo done
+```
+
+결과:
+
+```
+done
+```
+
+## 2026-12-06 00:47:44 · Retake 1280 and 768 screenshots
+
+```
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; $S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\edge3"; $D = "C:\Users\leeeu\Documents\chess-db\screenshots"
+foreach ($w in 1280, 768) {
+  $h = if ($w -eq 768) { 2200 } else { 1900 }
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--screenshot=`"$D\20261206_web_첫화면_$w.png`"","--window-size=$w,900","http://localhost:8765/index.html?v=$(Get-Random)"
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--virtual-time-budget=3000","--screenshot=`"$D\20261206_web_진단_$w.png`"","--window-size=$w,$h","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)"
+}
+"ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 00:48:00 · Check the saved browser screenshot sizes
+
+```
+Add-Type -AssemblyName System.Drawing; $d="C:\Users\leeeu\.claude\projects\C--Users-leeeu-Documents-chess-db\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\tool-results"; foreach($n in "mcp-Claude_Browser-blob-1796485673547-1gfnxg.jpg","mcp-Claude_Browser-blob-1796485675988-leo0mx.jpg"){ $i=[Drawing.Image]::FromFile("$d\$n"); "$n $($i.Width)x$($i.Height)"; $i.Dispose() }
+```
+
+결과:
+
+```
+mcp-Claude_Browser-blob-1796485673547-1gfnxg.jpg 375x812
+mcp-Claude_Browser-blob-1796485675988-leo0mx.jpg 150x324
+```
+
+## 2026-12-06 00:48:12 · Save the 375 screenshots as PNG in screenshots folder
+
+```
+Add-Type -AssemblyName System.Drawing; $d="C:\Users\leeeu\.claude\projects\C--Users-leeeu-Documents-chess-db\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\tool-results"; $o="C:\Users\leeeu\Documents\chess-db\screenshots"
+$map=@{"mcp-Claude_Browser-blob-1796485682451-fvurjw.jpg"="20261206_web_첫화면_375.png";"mcp-Claude_Browser-blob-1796485686826-1l3ao0.jpg"="20261206_web_진단_375.png"}
+foreach($k in $map.Keys){ $i=[Drawing.Image]::FromFile("$d\$k"); $i.Save("$o\$($map[$k])",[Drawing.Imaging.ImageFormat]::Png); $i.Dispose() }
+Get-ChildItem $o -Filter "20261206_web*" | Select-Object Name, Length
+```
+
+결과:
+
+```
+Name                      Length
+----                      ------
+20261206_web_진단_1280.png  189450
+20261206_web_진단_375.png   447497
+20261206_web_진단_768.png   184649
+20261206_web_첫화면_1280.png 161526
+20261206_web_첫화면_375.png  249572
+20261206_web_첫화면_768.png  121582
+```
+
+## 2026-12-06 00:48:15 · Show README sources section and end of process log
+
+```
+grep -n -A4 '## 출처' README.md && tail -30 docs/process-log.md
+```
+
+결과:
+
+```
+34:## 출처
+35-
+36-- 대국: Chess.com Published-Data API, 2026-11-26 조회
+37-- 오프닝 계열: https://github.com/lichess-org/chess-openings
+
+- 한 일: 진단 탭 맨 위의 핵심 진단 카드를 지웠다. 이 카드에 있던 것은 한 줄 결론, 1...e5 93.9% vs 1...c5 1.1% 막대, 백 이탈리안 한 줄(315판, 63.3%)이다. 진단 탭은 공부 추천·강점 카드부터 시작한다. 1...e5 비율은 레퍼토리 탭의 Q3 카드(첫 응수 비율 막대·표)에서만 보인다. SQL과 results.js는 바꾸지 않았다.
+- AI 제안: 없음 (내가 요청했다)
+- 내 판단·수정: 핵심 진단 카드를 내가 처음 구성에서 넣었는데 다시 뺐다.
+- 최종 결정과 이유: "핵심 진단 카드는 빼 줘. 진단 탭은 공부 추천·강점 카드부터 시작하고, 1...e5 비율은 레퍼토리 탭에서만 보여 줘." (이유 보충 필요)
+- 새로 이해한 것: 없음
+
+## 2026-12-06 · 첫 화면(아이디 입력 데모)과 백·흑 나란히 보기
+
+- 한 일:
+  - 첫 화면: 가운데 "Chess.com 아이디" 입력창과 "진단하기" 버튼, 아래 작은 글씨 "데모: 현재 eeeuro만 분석됨".
+    - 입력하면 같은 페이지가 `?id=입력값`으로 다시 열린다. eeeuro(대소문자 무관)면 결과 파일(results.js)을 그때 불러오고("불러오는 중…"), 탭 화면으로 넘어간다.
+    - 다른 아이디면 결과 파일을 열지 않고 안내만 보인다: "지금은 eeeuro의 대국만 분석되어 있습니다. 다른 아이디 분석은 서버와 클라우드 DB가 필요해 향후 계획으로 두었습니다."
+    - 주소에 `?id=eeeuro`가 붙어 있으면 첫 화면을 건너뛴다(발표용). 가짜 분석 진행 막대는 넣지 않았다.
+    - 확인: `?id=hikaru` → 안내만 나오고 결과 파일을 불러오지 않음, "EEEURO" 입력 → 리포트, `?id=eeeuro` → 바로 리포트.
+  - 백 약점도 보이게 토글 범위를 줄였다.
+    - 진단 탭: 토글과 상관없이 백·흑 나란히. 공부 추천 2개(백 Pirc 21판, 흑 Ruy Lopez 46판), 강점 2개(백 Italian 315판, 흑 Italian 107판), 오프닝 점수율 막대도 백·흑 두 카드.
+    - 백 추천 카드에 "판 수까지 보면 French Defense(44판, 34.1%)도 함께 볼 것". 숫자는 Q6 1번 결과(백 약한 Top 3)의 두 번째 행에서 가져온다.
+    - 오프닝 탭: 약한·강한 Top 3를 백 한 줄, 흑 한 줄로. Q2 Top 10만 토글로 바꾼다.
+    - 데이터·SQL 탭의 Q1도 토글 없이 색 × 시간 제한 4행을 모두 보인다.
+  - 확인: 화면의 숫자 168개를 results.js와 비교해 모두 같았다. 토글을 바꿔도 진단 탭은 그대로였다. 휴대폰 화면(375px)에서 네 탭 모두 가로로 넘치지 않았고, 콘솔 오류는 없었다. SQL과 results.js는 바꾸지 않았다.
+- AI 제안:
+  - 토글이 이제 Q2 Top 10에만 걸리므로, 토글을 위쪽 고정 메뉴에서 빼서 Q2 카드 안으로 옮기고 "백·흑 전환" 표시를 붙였다(다른 탭에서 눌러도 아무것도 안 바뀌는 버튼이 생기지 않게).
+  - Q1도 토글에서 빼고 4행을 모두 보였다.
+- 내 판단·수정: (학생 확인 필요) — 위 AI 제안 2개.
+- 최종 결정과 이유 (내가 정함):
+  - "입력 화면은 목표 흐름을 보여 주는 데모이고, 다른 아이디는 지원하지 않는다고 화면에 밝혔다"
+  - 백 약점도 보이게 진단 탭은 백·흑을 항상 나란히, 토글은 Q2 Top 10에만.
+  - 숫자는 지금까지처럼 SQL 결과에서만.
+- 새로 이해한 것: form을 `method="get"`으로 보내면 입력값이 주소의 `?id=...`로 붙는다. 그래서 서버 없이도 주소만 보고 어떤 화면을 보일지 정할 수 있다.
+```
+
+## 2026-12-06 00:48:32 · Add photo credit to README and process-log entry
+
+```
+python - <<'EOF'
+p='README.md'
+s=open(p,encoding='utf-8').read()
+old='- 오프닝 계열: https://github.com/lichess-org/chess-openings'
+assert s.count(old)==1
+s=s.replace(old, old+'\n- 진단 리포트 첫 화면 사진 (`docs/img/knight.jpg`): Photo by Thomas Lai on Unsplash, https://unsplash.com/photos/4uNnbfOwxdU (Unsplash 라이선스)')
+open(p,'w',encoding='utf-8',newline='').write(s)
+entry='''
+## 2026-12-06 · 진단 리포트 디자인 바꾸기 (검정 배경 + 사진)
+
+- 한 일: `docs/index.html`의 겉모습만 바꿨다. 숫자, SQL, results.js, 탭 4개와 기능(아이디 데모, `?id=eeeuro`, 백·흑 전환, 표로 보기, SQL 보기)은 그대로다.
+  - 색: 검정 배경(#050505), 카드 #111과 얇은 테두리, 흰색~밝은 회색 글자, 강조색은 파랑 하나(#3d63f0, 밝은 글자 #7f9cf5). 강점 = 파랑, 약점 = 밝은 회색.
+  - 첫 화면: 768px 이상이면 오른쪽 절반에 나이트 사진(`docs/img/knight.jpg`, 화면 높이 전체), 왼쪽에 제목 "내 대국으로 찾는 다음 공부 오프닝"과 아이디 입력 카드. 375px에서는 사진을 배경 전체에 깔고 어두운 그라데이션을 덮었다. 아래에 "Photo: Thomas Lai on Unsplash" 링크(리포트 화면 맨 아래에도).
+  - 버그 수정: 제목과 "데모: 현재 eeeuro만 분석됨"이 카드 밖으로 넘치던 것. 원인은 위쪽 메뉴용 `grid-area: brand` 규칙이 카드 안의 브랜드 글자에도 걸려 카드가 두 칸으로 나뉜 것이었다. 1280·768·375px에서 카드 안 모든 요소가 카드 안에 있는지 위치를 재서 확인했다(넘친 요소 0개, 다른 아이디 안내 문구를 띄운 상태에서도).
+  - 진단 탭: 공부 추천(백·흑)과 강점 카드는 점수율을 크게, 판 수·진 판은 작게.
+  - 768px처럼 카드가 두 칸인 너비에서 막대가 너무 짧아져서, 1023px 이하에서는 막대를 이름 아래 줄로 내렸다.
+  - SQL 보기: 고정폭 글꼴, 어두운 배경(#0b0b0b)에 밝은 글자(#e6e6e6).
+  - 확인: `tools/export_results.py` 다시 실행 → MySQL 결과와 results.js 103행 모두 같음(바뀐 것은 생성 시각뿐). 화면의 숫자 48칸과 막대 길이(점수율·레퍼토리 비율)가 results.js와 같음.
+  - 캡처: `screenshots/20261206_web_첫화면_{1280,768,375}.png`, `screenshots/20261206_web_진단_{1280,768,375}.png`. (375px은 headless Edge가 창을 500px보다 좁게 만들지 못해서 앱 미리보기 창에서 찍었다)
+  - README 「출처」에 사진 출처를 넣었다.
+- AI 제안: 약점 색을 주황 대신 밝은 회색으로(강조색을 파랑 하나로 지키려고), 승·무·패 막대는 파랑·어두운 회색·밝은 회색, 중간 너비에서 막대를 이름 아래로 내림. (학생 확인 필요)
+- 내 판단·수정: Behance 'chess design' 검색 결과의 어두운 3D 체스 분위기를 참고함. Behance 이미지는 저작권 때문에 쓰지 않고, 무료 라이선스인 Unsplash 사진으로 바꿈
+- 최종 결정과 이유: 숫자와 기능은 그대로 두고 겉모습만 바꾼다. 사진은 출처를 화면과 README에 밝힌다.
+- 새로 이해한 것: CSS 규칙 하나(`grid-area`)가 다른 곳의 같은 클래스에도 걸려서 레이아웃이 깨질 수 있다. 화면 너비마다 실제로 재 봐야 넘침을 찾을 수 있다.
+'''
+open('docs/process-log.md','a',encoding='utf-8',newline='').write(entry)
+EOF
+git status --short
+```
+
+결과:
+
+```
+M README.md
+ M docs/data/results.js
+ M docs/index.html
+ M docs/process-log.md
+ M logs/run-log.md
+?? docs/img/
+?? "screenshots/20261206_web_\354\247\204\353\213\250_1280.png"
+?? "screenshots/20261206_web_\354\247\204\353\213\250_375.png"
+?? "screenshots/20261206_web_\354\247\204\353\213\250_768.png"
+?? "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_1280.png"
+?? "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_375.png"
+?? "screenshots/20261206_web_\354\262\253\355\231\224\353\251\264_768.png"
+```

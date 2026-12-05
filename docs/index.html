@@ -14,165 +14,190 @@
     막대 길이도 SQL이 계산한 비율(%)을 그대로 쓴다. JavaScript는 계산·반올림·정렬을 하지 않는다.
   -->
   <style>
+    /* v3 (2026-12-06): 검정 배경 + 파랑 강조색 하나. 숫자와 기능은 v2와 같고 겉모습만 바꿨다.
+       강점 = 파랑, 약점 = 밝은 회색(흰색 계열), 나머지 = 어두운 회색 */
     :root {
-      --bg: #f1f2f4; --card: #ffffff; --line: #e4e6ea; --line-2: #cfd3d9;
-      --ink: #1b1e23; --ink-2: #3d434c; --muted: #6b717b;
-      --green: #1e8449; --green-bg: #e5f4eb; --orange: #d4621a; --orange-bg: #fdeddf;
-      --draw: #b9bec6; --track: #eceef1; --focus: #2563eb;
+      --bg: #050505; --card: #111111; --card-2: #181818; --line: #262626; --line-2: #3a3a3a;
+      --ink: #f2f2f2; --ink-2: #c8c8c8; --muted: #8c8c8c;
+      --accent: #3d63f0; --accent-ink: #7f9cf5; --accent-bg: rgb(61 99 240 / 0.16);
+      --weak: #e4e4e4; --weak-bg: rgb(255 255 255 / 0.08);
+      --draw: #4a4a4a; --track: #232323; --focus: #7f9cf5;
       --radius: 14px; --radius-sm: 8px;
-      --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04);
       --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, "D2Coding", monospace;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font); word-break: keep-all; -webkit-font-smoothing: antialiased; }
+    html { background: var(--bg); color-scheme: dark; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font); word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
     h1, h2, h3, p { margin: 0; }
-    a { color: var(--focus); }
+    a { color: var(--accent-ink); }
     button { font: inherit; }
     :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .num { font-variant-numeric: tabular-nums; }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-    /* 위쪽 고정 메뉴 */
-    .topbar { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
+    /* ---------- 첫 화면 ---------- */
+    .landing { position: relative; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #000; }
+    .landing[hidden] { display: none; }
+    .landing__main { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 48px clamp(20px, 6vw, 96px) 72px; min-width: 0; }
+    .landing__photo { position: relative; min-width: 0; }
+    .landing__photo img { display: block; width: 100%; height: 100vh; object-fit: cover; }
+    .landing__photo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, #000 0%, rgb(0 0 0 / 0) 35%); }
+    .landing__box { width: 100%; max-width: 460px; min-width: 0; display: grid; gap: 18px; padding: 32px 28px; background: rgb(17 17 17 / 0.88); border: 1px solid var(--line); border-radius: 16px; }
+    .landing__box .brand { grid-area: auto; font-size: 15px; }   /* 위쪽 메뉴의 grid-area를 풀어 카드가 한 줄로 쌓이게 */
+    .landing__title { font-size: clamp(26px, 3.2vw, 40px); font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
+    .landing__form { display: grid; gap: 8px; }
+    .landing__form label { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+    .landing__row { display: flex; gap: 8px; min-width: 0; }
+    .landing__row input { flex: 1; min-width: 0; padding: 11px 16px; border: 1px solid var(--line-2); border-radius: 999px; background: #0a0a0a; color: var(--ink); font: inherit; }
+    .landing__row input::placeholder { color: #6f6f6f; }
+    .btn.btn--primary { flex: none; padding: 11px 18px; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
+    .btn.btn--primary:hover { background: #3355d6; }
+    .landing__msg { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--card-2); font-size: 14px; color: var(--ink-2); }
+    .landing__msg--warn { border: 1px solid var(--line-2); }
+    .credit { font-size: 12px; color: var(--muted); }
+    .credit a { color: var(--ink-2); }
+    .landing .credit { position: absolute; left: clamp(20px, 6vw, 96px); bottom: 20px; z-index: 1; }
+
+    /* ---------- 위쪽 고정 메뉴 ---------- */
+    #app[hidden] { display: none; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgb(5 5 5 / 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
     .topbar__in { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "brand tabs ."; align-items: center; gap: 16px; min-height: 60px; }
-    .brand { grid-area: brand; font-weight: 800; font-size: 17px; white-space: nowrap; color: var(--ink); text-decoration: none; justify-self: start; }
-    .brand span { color: var(--green); }
+    .brand { grid-area: brand; font-weight: 800; font-size: 17px; color: var(--ink); text-decoration: none; justify-self: start; }
+    .brand span { color: var(--accent-ink); }
     .tabs { grid-area: tabs; display: flex; justify-content: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
     .tab { flex: none; border: 0; background: none; padding: 8px 14px; border-radius: 999px; color: var(--muted); font-weight: 500; cursor: pointer; white-space: nowrap; }
-    .tab:hover { background: var(--bg); color: var(--ink); }
-    .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
-    .seg { display: inline-flex; padding: 3px; background: var(--bg); border-radius: 999px; }
-    .switch { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
-    .tag--switch { background: var(--ink); color: #fff; }
-    .color-head { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); margin-top: 4px; }
-
-    /* 첫 화면 */
-    .landing { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    .landing[hidden] { display: none; }
-    .landing__box { width: min(440px, 100%); display: grid; gap: 14px; padding: 32px 28px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; }
-    .landing__box .brand { font-size: 22px; justify-self: center; }
-    .landing__form { display: grid; gap: 8px; text-align: left; }
-    .landing__form label { font-size: 14px; font-weight: 700; color: var(--ink-2); }
-    .landing__row { display: flex; gap: 8px; }
-    .landing__row input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 999px; font: inherit; }
-    .btn--primary { padding: 10px 18px; background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; font-size: 14px; }
-    .btn--primary:hover { background: var(--ink-2); }
-    .landing__msg { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--bg); font-size: 14px; color: var(--ink-2); text-align: left; }
-    .landing__msg--warn { background: var(--orange-bg); }
-    #app[hidden] { display: none; }
+    .tab:hover { background: var(--card-2); color: var(--ink); }
+    .tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+    .seg { display: inline-flex; padding: 3px; background: #0a0a0a; border: 1px solid var(--line); border-radius: 999px; }
     .seg button { border: 0; background: none; min-width: 48px; padding: 6px 12px; border-radius: 999px; color: var(--muted); font-weight: 700; cursor: pointer; }
-    .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: #000; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+    .tag--switch { background: var(--accent-bg); color: var(--accent-ink); }
+    .color-head { font-size: 15px; font-weight: 700; color: var(--ink-2); margin-top: 4px; }
 
-    /* 프로필 머리말 */
-    .profile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 20px 0 8px; }
+    /* ---------- 프로필 ---------- */
+    .profile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 24px 0 8px; }
     .profile__name { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
-    .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 15px; }
+    .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; }
-    .badge { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+    .badge { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
     .badge b { font-weight: 700; color: var(--ink); }
-    .badge--win b { color: var(--green); } .badge--loss b { color: var(--orange); }
+    .badge--win b { color: var(--accent-ink); }
 
-    /* 탭 내용과 카드 */
-    main { padding: 12px 0 64px; }
+    /* ---------- 탭 내용과 카드 ---------- */
+    main { padding: 12px 0 48px; }
     .panel[hidden] { display: none; }
     .panel { display: grid; gap: 16px; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .card { display: grid; gap: 14px; align-content: start; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+    .card { display: grid; gap: 14px; align-content: start; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
     .card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .card__title { font-size: 17px; font-weight: 700; }
     .card__lead { color: var(--ink-2); font-size: 14px; }
-    .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--bg); color: var(--muted); }
-    .tag--weak { background: var(--orange-bg); color: var(--orange); }
-    .tag--strong { background: var(--green-bg); color: var(--green); }
-    .card--weak { border-color: #f2c9a8; border-top: 4px solid var(--orange); }
-    .card--strong { border-color: #b9dfc8; border-top: 4px solid var(--green); }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--card-2); color: var(--muted); }
+    .tag--weak { background: var(--weak-bg); color: var(--weak); }
+    .tag--strong { background: var(--accent-bg); color: var(--accent-ink); }
+    .card--weak { border-top: 3px solid var(--weak); }
+    .card--strong { border-top: 3px solid var(--accent); }
     .note { font-size: 13px; color: var(--muted); }
-    .note--warn { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--orange-bg); color: var(--ink-2); }
-    .headline { font-size: 22px; font-weight: 800; line-height: 1.4; }
-    .headline em { font-style: normal; color: var(--orange); }
-    .subline { font-size: 15px; color: var(--ink-2); }
-    .subline em { font-style: normal; font-weight: 700; color: var(--green); }
-    .big { display: flex; flex-wrap: wrap; gap: 20px; }
-    .big div { display: grid; }
-    .big b { font-size: 28px; font-weight: 800; line-height: 1.1; }
-    .big > div > span { font-size: 12px; color: var(--muted); }
+    .note--warn { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--card-2); border-left: 3px solid var(--weak); color: var(--ink-2); }
+    /* 추천·강점 카드: 점수율은 크게, 판 수·패 수는 작게 */
+    .score { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .score b { font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .card--strong .score b { color: var(--accent-ink); }
+    .score > span { font-size: 13px; color: var(--muted); }   /* 숫자 안의 span은 크게 둔다 */
+    .meta { font-size: 13px; color: var(--ink-2); }
     .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
     .list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
     .list li:last-child { border-bottom: 0; }
 
-    /* 막대 */
+    /* ---------- 막대 ---------- */
     .bars { display: grid; gap: 10px; }
     .bar-row { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; }
     .bar-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bar-row__value { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .bar-row__value small { color: var(--muted); font-size: 12px; margin-left: 4px; }
-    .track { position: relative; height: 12px; border-radius: 999px; background: var(--track); overflow: hidden; }
-    .fill { height: 100%; border-radius: 999px; background: var(--line-2); }
-    .fill--strong { background: var(--green); } .fill--weak { background: var(--orange); } .fill--ink { background: var(--ink-2); }
-    .avg-line { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--ink); }
-    .wdl { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--track); }
+    .track { position: relative; height: 10px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; background: #555; }
+    .fill--strong { background: var(--accent); } .fill--weak { background: var(--weak); } .fill--ink { background: #8c8c8c; }
+    .avg-line { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed #fff; }
+    .wdl { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--track); }
     .wdl span { display: block; height: 100%; }
-    .wdl .w { background: var(--green); } .wdl .d { background: var(--draw); } .wdl .l { background: var(--orange); }
+    .wdl .w { background: var(--accent); } .wdl .d { background: var(--draw); } .wdl .l { background: #b8b8b8; }
     .q2-row { display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr) 52px 52px 58px; align-items: center; gap: 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
     .q2-row--head { font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line-2); }
     .q2-row > :nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
-    .up { color: var(--green); font-weight: 700; } .down { color: var(--orange); font-weight: 700; }
+    .up { color: var(--accent-ink); font-weight: 700; } .down { color: var(--ink-2); font-weight: 700; }
     .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
     .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
-    .legend .dash { width: 0; height: 12px; border-left: 2px dashed var(--ink); border-radius: 0; margin-right: 6px; }
+    .legend .dash { width: 0; height: 12px; border-left: 2px dashed #fff; border-radius: 0; margin-right: 6px; }
 
-    /* 카드 아래 버튼: 표로 보기, SQL 보기 */
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; padding-top: 4px; border-top: 1px solid var(--line); }
+    /* ---------- 카드 아래 버튼: 표로 보기, SQL 보기 ---------- */
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
     /* 닫혀 있으면 [표로 보기][SQL 보기]가 한 줄, 표를 펼치면 표가 아래 줄을 다 쓴다 */
     .actions details { order: 1; }
     .actions [data-sql] { order: 2; }
     .actions details[open] { order: 3; flex-basis: 100%; }
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); color: var(--ink-2); font-size: 13px; cursor: pointer; list-style: none; }
-    .btn:hover { background: var(--bg); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 13px; cursor: pointer; list-style: none; }
+    .btn:hover { background: var(--card-2); color: var(--ink); }
     .actions summary::-webkit-details-marker { display: none; }
     .actions details summary { display: inline-flex; }
-    .actions details[open] summary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .actions details[open] summary { background: var(--ink); color: #000; border-color: var(--ink); }
     .tbl-wrap { overflow-x: auto; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
     th { color: var(--muted); font-weight: 500; white-space: nowrap; }
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* SQL 패널 (오른쪽에서 열림) */
-    dialog.sql-panel { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(720px, 100vw); max-width: 100vw; height: 100vh; max-height: 100vh; padding: 0; border: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--card); box-shadow: -8px 0 32px rgb(0 0 0 / 0.15); }
-    dialog.sql-panel::backdrop { background: rgb(15 18 22 / 0.35); }
-    .sql-panel__head { position: sticky; top: 0; display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
-    .sql-panel__head code { font: 13px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+    /* ---------- SQL 패널 (오른쪽에서 열림): 고정폭 글꼴, 어두운 배경에서도 읽히는 밝은 글자 ---------- */
+    dialog.sql-panel { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(720px, 100vw); max-width: 100vw; height: 100vh; max-height: 100vh; padding: 0; border: 0; border-left: 1px solid var(--line-2); border-radius: var(--radius) 0 0 var(--radius); background: #0b0b0b; color: var(--ink); }
+    dialog.sql-panel::backdrop { background: rgb(0 0 0 / 0.6); }
+    .sql-panel__head { position: sticky; top: 0; display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: #0b0b0b; border-bottom: 1px solid var(--line); }
+    .sql-panel__head code { font: 13px var(--mono); color: var(--accent-ink); overflow-wrap: anywhere; }
     .sql-panel__head h2 { font-size: 16px; }
     .sql-panel__close { margin-left: auto; }
-    .sql-panel pre { margin: 0; padding: 20px; background: #16191e; color: #e8eaed; font: 12.5px/1.6 var(--mono); white-space: pre; overflow: auto; min-height: calc(100vh - 62px); tab-size: 4; }
+    .sql-panel pre { margin: 0; padding: 20px; background: #0b0b0b; color: #e6e6e6; font: 13px/1.65 var(--mono); white-space: pre; overflow: auto; min-height: calc(100vh - 62px); tab-size: 4; word-break: normal; overflow-wrap: normal; }
 
-    /* 테이블 연결 그림 */
+    /* ---------- 테이블 연결 그림 ---------- */
     .erd { width: 100%; height: auto; max-width: 760px; color: var(--ink-2); }
-    .erd rect { fill: var(--card); stroke: var(--ink-2); stroke-width: 1.5; rx: 10; }
+    .erd rect { fill: var(--card-2); stroke: var(--line-2); stroke-width: 1.5; rx: 10; }
     .erd .t { font: 700 16px var(--font); fill: var(--ink); }
     .erd .s { font: 12px var(--mono); fill: var(--muted); }
-    .erd .k { font: 11px var(--mono); fill: var(--green); }
+    .erd .k { font: 11px var(--mono); fill: var(--accent-ink); }
     .erd line { stroke: var(--ink-2); stroke-width: 1.5; marker-end: url(#arrow); }
     .defs { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: 14px; }
     .defs dt { font-weight: 700; color: var(--ink-2); }
     .defs dd { margin: 0; }
-    .defs code, .card code { font: 12.5px var(--mono); }
-    .foot { padding: 24px 0 40px; font-size: 12px; color: var(--muted); }
-    .error { margin: 20px; padding: 16px; border-radius: var(--radius); background: var(--orange-bg); }
+    .defs code, .card code { font: 12.5px var(--mono); color: var(--ink-2); }
+    .foot { padding: 8px 0 32px; }
+    .error { margin: 20px; padding: 16px; border-radius: var(--radius); background: var(--card-2); border: 1px solid var(--line-2); }
 
-    /* 휴대폰 화면 */
-    @media (max-width: 760px) {
+    /* ---------- 중간 화면 (1023px 이하): 카드가 두 칸이라 막대가 너무 짧아지므로, 막대를 이름 아래 줄로 내린다 ---------- */
+    @media (max-width: 1023px) {
+      .bar-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+      .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
+    }
+
+    /* ---------- 좁은 화면 (767px 이하) ---------- */
+    @media (max-width: 767px) {
+      /* 첫 화면: 사진을 배경 전체에 깔고, 어두운 그라데이션을 덮는다 */
+      .landing { grid-template-columns: minmax(0, 1fr); }
+      .landing__photo { position: fixed; inset: 0; z-index: 0; }
+      .landing__photo img { height: 100%; }
+      .landing__photo::before { background: linear-gradient(to bottom, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.75) 45%, rgb(0 0 0 / 0.92) 100%); }
+      .landing__main { min-height: 100vh; justify-content: flex-end; padding: 32px 20px 64px; }
+      .landing__box { padding: 24px 20px; }
+      .landing .credit { left: 20px; bottom: 16px; }
+
       .topbar__in { grid-template-columns: 1fr; grid-template-areas: "brand" "tabs"; gap: 4px 12px; padding-top: 8px; }
       .tabs { justify-content: flex-start; padding-bottom: 8px; }
       .grid { grid-template-columns: minmax(0, 1fr); }
-      .headline { font-size: 19px; }
       .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
       .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
       .q2-row { grid-template-columns: minmax(0, 1fr) 44px 44px 52px; }
       .q2-row > .wdl, .q2-row > .q2-bar-head { grid-column: 1 / -1; grid-row: 2; }
       .bar-row__label { white-space: normal; }   /* 좁은 화면에서는 계열 이름을 자르지 않고 줄을 바꾼다 */
+      .switch { margin-left: 0; }
       dialog.sql-panel { border-radius: 0; }
     }
   </style>
@@ -180,20 +205,26 @@
 <body>
   <!-- ============ 첫 화면: 아이디 입력 (데모) ============
        form은 같은 페이지를 ?id=입력값 으로 다시 연다. 아래 스크립트가 주소의 id를 보고
-       eeeuro(대소문자 무관)면 결과 파일을 불러와 리포트를 보여 주고, 다른 아이디면 안내만 보여 준다. -->
+       eeeuro(대소문자 무관)면 결과 파일을 불러와 리포트를 보여 주고, 다른 아이디면 안내만 보여 준다.
+       넓은 화면: 왼쪽 = 입력 카드, 오른쪽 절반 = 사진 / 좁은 화면: 사진이 배경 전체 + 어두운 그라데이션 -->
   <section class="landing" id="landing">
-    <div class="landing__box">
-      <div class="brand">내 체스 <span>기록실</span></div>
-      <form class="landing__form" id="id-form" method="get" action="">
-        <label for="uid">Chess.com 아이디</label>
-        <div class="landing__row">
-          <input id="uid" name="id" type="text" autocomplete="off" spellcheck="false" required placeholder="예: eeeuro">
-          <button class="btn btn--primary" type="submit">진단하기</button>
-        </div>
-      </form>
-      <p class="note">데모: 현재 eeeuro만 분석됨</p>
-      <p class="landing__msg" id="landing-msg" role="status" aria-live="polite" hidden></p>
+    <div class="landing__main">
+      <div class="landing__box">
+        <div class="brand">내 체스 <span>기록실</span></div>
+        <h1 class="landing__title">내 대국으로 찾는 다음 공부 오프닝</h1>
+        <form class="landing__form" id="id-form" method="get" action="">
+          <label for="uid">Chess.com 아이디</label>
+          <div class="landing__row">
+            <input id="uid" name="id" type="text" autocomplete="off" spellcheck="false" required placeholder="예: eeeuro">
+            <button class="btn btn--primary" type="submit">진단하기</button>
+          </div>
+        </form>
+        <p class="note">데모: 현재 eeeuro만 분석됨</p>
+        <p class="landing__msg" id="landing-msg" role="status" aria-live="polite" hidden></p>
+      </div>
     </div>
+    <div class="landing__photo"><img src="img/knight.jpg" alt="어두운 배경의 검은 나이트 기물"></div>
+    <p class="credit">Photo: <a href="https://unsplash.com/photos/4uNnbfOwxdU">Thomas Lai on Unsplash</a></p>
   </section>
 
   <div id="app" hidden>
@@ -233,11 +264,9 @@
           <article class="card card--weak">
             <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note">백일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
             <h2 class="card__title">상대의 <span data-v="q6:4:my_color=white:family_name">–</span>에 대한 대응을 공부</h2>
-            <div class="big">
-              <div><b class="num" data-v="q6:4:my_color=white:games">–</b><span>판</span></div>
-              <div><b class="num" data-v="q6:4:my_color=white:losses">–</b><span>진 판</span></div>
-              <div><b class="num"><span data-v="q6:4:my_color=white:score_pct">–</span>%</b><span>점수율</span></div>
-            </div>
+            <!-- 점수율은 크게, 판 수·진 판은 작게 -->
+            <div class="score"><b class="num"><span data-v="q6:4:my_color=white:score_pct">–</span>%</b><span>점수율</span></div>
+            <p class="meta"><span class="num" data-v="q6:4:my_color=white:games">–</span>판 · <span class="num" data-v="q6:4:my_color=white:losses">–</span>판 짐</p>
             <p class="note note--warn">주의: <span class="num" data-v="q6:4:my_color=white:games">–</span>판뿐이라 한 판이 점수율을 크게 움직인다. 이 판단은 확정적이지 않다.</p>
             <!-- 백 약한 Top 3(Q6 1번 결과)의 두 번째 행 -->
             <p class="note">판 수까지 보면 <span data-v="q6:0:#1:family_name">–</span>(<span class="num" data-v="q6:0:#1:games">–</span>판, <span class="num" data-v="q6:0:#1:score_pct">–</span>%)도 함께 볼 것</p>
@@ -247,11 +276,9 @@
           <article class="card card--weak">
             <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note">흑일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
             <h2 class="card__title">상대의 <span data-v="q6:5:my_color=black:family_name">–</span>에 대한 대응을 공부</h2>
-            <div class="big">
-              <div><b class="num" data-v="q6:5:my_color=black:games">–</b><span>판</span></div>
-              <div><b class="num" data-v="q6:5:my_color=black:losses">–</b><span>진 판</span></div>
-              <div><b class="num"><span data-v="q6:5:my_color=black:score_pct">–</span>%</b><span>점수율</span></div>
-            </div>
+            <!-- 점수율은 크게, 판 수·진 판은 작게 -->
+            <div class="score"><b class="num"><span data-v="q6:5:my_color=black:score_pct">–</span>%</b><span>점수율</span></div>
+            <p class="meta"><span class="num" data-v="q6:5:my_color=black:games">–</span>판 · <span class="num" data-v="q6:5:my_color=black:losses">–</span>판 짐</p>
             <p class="note">1.e4 e5 뒤에 상대가 백으로 둔 오프닝이다.</p>
             <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
           </article>
@@ -259,22 +286,18 @@
           <article class="card card--strong">
             <div class="card__head"><span class="tag tag--strong">강점</span><span class="note">백일 때 · 20판 이상 중 점수율 높은 순</span></div>
             <h2 class="card__title" data-v="q6:1:family_name">–</h2>
-            <div class="big">
-              <div><b class="num" data-v="q6:1:games">–</b><span>판</span></div>
-              <div><b class="num" data-v="q6:1:losses">–</b><span>진 판</span></div>
-              <div><b class="num"><span data-v="q6:1:score_pct">–</span>%</b><span>점수율</span></div>
-            </div>
+            <!-- 점수율은 크게, 판 수·진 판은 작게 -->
+            <div class="score"><b class="num"><span data-v="q6:1:score_pct">–</span>%</b><span>점수율</span></div>
+            <p class="meta"><span class="num" data-v="q6:1:games">–</span>판 · <span class="num" data-v="q6:1:losses">–</span>판 짐</p>
             <ul class="list" data-list="strong" data-color="white"></ul>
             <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
           </article>
           <article class="card card--strong">
             <div class="card__head"><span class="tag tag--strong">강점</span><span class="note">흑일 때 · 20판 이상 중 점수율 높은 순</span></div>
             <h2 class="card__title" data-v="q6:3:family_name">–</h2>
-            <div class="big">
-              <div><b class="num" data-v="q6:3:games">–</b><span>판</span></div>
-              <div><b class="num" data-v="q6:3:losses">–</b><span>진 판</span></div>
-              <div><b class="num"><span data-v="q6:3:score_pct">–</span>%</b><span>점수율</span></div>
-            </div>
+            <!-- 점수율은 크게, 판 수·진 판은 작게 -->
+            <div class="score"><b class="num"><span data-v="q6:3:score_pct">–</span>%</b><span>점수율</span></div>
+            <p class="meta"><span class="num" data-v="q6:3:games">–</span>판 · <span class="num" data-v="q6:3:losses">–</span>판 짐</p>
             <ul class="list" data-list="strong" data-color="black"></ul>
             <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
           </article>
@@ -284,7 +307,7 @@
         <div class="grid">
           <article class="card">
             <div class="card__head"><h2 class="card__title">오프닝 점수율 (백, 20판 이상)</h2></div>
-            <div class="legend"><span><i style="background:var(--green)"></i>강한 Top 3</span><span><i style="background:var(--orange)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-v="q2:3:my_color=white:score_pct">–</span>%</span></div>
+            <div class="legend"><span><i style="background:var(--accent)"></i>강한 Top 3</span><span><i style="background:var(--weak)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-v="q2:3:my_color=white:score_pct">–</span>%</span></div>
             <div class="bars" data-chart="score" data-color="white"></div>
             <div class="actions">
               <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q6:6" data-cols="family_name,games,wins,draws,losses,score_pct"></div></details>
@@ -293,7 +316,7 @@
           </article>
           <article class="card">
             <div class="card__head"><h2 class="card__title">오프닝 점수율 (흑, 20판 이상)</h2></div>
-            <div class="legend"><span><i style="background:var(--green)"></i>강한 Top 3</span><span><i style="background:var(--orange)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-v="q2:3:my_color=black:score_pct">–</span>%</span></div>
+            <div class="legend"><span><i style="background:var(--accent)"></i>강한 Top 3</span><span><i style="background:var(--weak)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-v="q2:3:my_color=black:score_pct">–</span>%</span></div>
             <div class="bars" data-chart="score" data-color="black"></div>
             <div class="actions">
               <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q6:7" data-cols="family_name,games,wins,draws,losses,score_pct"></div></details>
@@ -327,7 +350,7 @@
               </div>
             </div>
           </div>
-          <div class="legend"><span><i style="background:var(--green)"></i>승</span><span><i style="background:var(--draw)"></i>무</span><span><i style="background:var(--orange)"></i>패</span><span>±점 = 점수율 − 평균 <span class="num" data-v="q2:3:my_color={color}:score_pct">–</span>% (%p)</span></div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>승</span><span><i style="background:var(--draw)"></i>무</span><span><i style="background:#b8b8b8"></i>패</span><span>±점 = 점수율 − 평균 <span class="num" data-v="q2:3:my_color={color}:score_pct">–</span>% (%p)</span></div>
           <div data-chart="q2"></div>
           <p class="note">막대 길이(승·무·패 비율)와 ±점은 SQL이 계산한 값(win_pct, draw_pct, loss_pct, vs_avg)이다. 백일 때의 Caro-Kann, French 같은 이름은 상대가 흑으로 고른 방어다.</p>
           <div class="actions">
@@ -473,6 +496,7 @@
         </div>
       </section>
     </main>
+    <footer class="foot"><p class="credit">Photo: <a href="https://unsplash.com/photos/4uNnbfOwxdU">Thomas Lai on Unsplash</a></p></footer>
   </div>
   </div><!-- /#app -->
 
