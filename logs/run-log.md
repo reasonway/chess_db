@@ -3652,3 +3652,308 @@ foreach($k in $map.Keys){ $i=[Drawing.Image]::FromFile("$d\$k"); $i.Save("$o\$($
 ```
 saved
 ```
+
+## 2026-12-06 01:03:44 · Log the change and commit
+
+```
+cat >> docs/process-log.md <<'EOF'
+
+## 2026-12-06 · 색을 샴페인 골드로 바꾸기
+
+- 한 일: `docs/index.html`의 색만 바꿨다. 숫자, 배치, 기능은 그대로다. 바로 앞의 실버 버전은 커밋 `481d2f6`에 남아 있다.
+  - 큰 숫자·로고 강조·링크 #d4b47a. 버튼(진단하기, 선택된 탭)은 배경 #d4b47a + 글자 #1a1408.
+  - 막대: 강한 #d4b47a, 약한 #7a6a55, 나머지 #3a3a3a. 강점 카드 위쪽 테두리도 골드. 범례 색은 막대와 같은 변수를 써서 함께 바뀐다.
+  - 파랑 확인: 소스에서 #3d63f0, #7f9cf5, #3355d6, rgb(61 99 240) 검색 → 0곳. 브라우저에서 4개 탭과 첫 화면의 모든 요소(1,508개)를 검사 → 파랑 계열 0개, 쓰인 유채색은 골드 계열 4가지뿐(#d4b47a, #7a6a55, #1a1408, 약점 태그 글자 #c2b294).
+  - 캡처 다시 찍음: `screenshots/20261206_web_첫화면_{1280,768,375}.png`, `screenshots/20261206_web_진단_{1280,768,375}.png`.
+- AI 제안 (학생 확인 필요):
+  - "큰 숫자 = 골드"를 따라 강점 카드뿐 아니라 공부 추천(약점) 카드의 큰 점수율도 골드로 했다. 약점 카드는 위쪽 테두리·태그(#7a6a55 계열)로 구분된다.
+  - 약점 태그 글자는 #7a6a55로 하면 잘 안 읽혀서 밝은 #c2b294로 했다. 진단하기 버튼에 마우스를 올리면 조금 밝은 #e0c48f.
+  - Q2 승·무·패 막대: 승 #d4b47a, 무 #3a3a3a, 패 #7a6a55 (강한·나머지·약한 규칙을 그대로 씀).
+- 내 판단·수정: (학생 확인 필요)
+- 최종 결정과 이유: (이유 보충 필요)
+- 새로 이해한 것: 없음
+EOF
+git add docs/index.html docs/process-log.md logs/run-log.md screenshots/20261206_web_*.png && printf '진단 리포트: 강조색을 샴페인 골드로\n\n- 큰 숫자·로고·링크·버튼 #d4b47a (버튼 글자 #1a1408)\n- 막대 강한 #d4b47a / 약한 #7a6a55 / 나머지 #3a3a3a, 범례 맞춤\n- 파랑 남은 곳 0곳 확인, 캡처 다시 찍음\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' > "$TEMP/cm.txt" && git commit -q -F "$TEMP/cm.txt" && git log --oneline -1 && git status --short
+```
+
+결과:
+
+```
+warning: in the working copy of 'docs/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+cf6e8ac 진단 리포트: 강조색을 샴페인 골드로
+```
+
+## 2026-12-06 01:09:53 · Download 12 cburnett piece SVGs and lila COPYING.md
+
+```
+mkdir -p docs/img/pieces && cd docs/img/pieces && for c in w b; do for p in K Q R B N P; do curl -sSfL -o "$c$p.svg" "https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/$c$p.svg" || echo "FAIL $c$p"; done; done; ls -la; grep -l -i -E '<script|onload|href=|xlink:href|javascript:' *.svg || echo "no scripts/links"; head -c 300 wN.svg; echo; T="C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad"; curl -sSfL -o "$T/COPYING.md" https://raw.githubusercontent.com/lichess-org/lila/master/COPYING.md; grep -n -i -B2 -A2 cburnett "$T/COPYING.md"
+```
+
+결과:
+
+```
+total 34
+drwxr-xr-x 1 leeeu 197609   0 Dec  6 01:09 .
+drwxr-xr-x 1 leeeu 197609   0 Dec  6 01:09 ..
+-rw-r--r-- 1 leeeu 197609 738 Dec  6 01:09 bB.svg
+-rw-r--r-- 1 leeeu 197609 815 Dec  6 01:09 bK.svg
+-rw-r--r-- 1 leeeu 197609 837 Dec  6 01:09 bN.svg
+-rw-r--r-- 1 leeeu 197609 353 Dec  6 01:09 bP.svg
+-rw-r--r-- 1 leeeu 197609 965 Dec  6 01:09 bQ.svg
+-rw-r--r-- 1 leeeu 197609 612 Dec  6 01:09 bR.svg
+-rw-r--r-- 1 leeeu 197609 755 Dec  6 01:09 wB.svg
+-rw-r--r-- 1 leeeu 197609 642 Dec  6 01:09 wK.svg
+-rw-r--r-- 1 leeeu 197609 648 Dec  6 01:09 wN.svg
+-rw-r--r-- 1 leeeu 197609 455 Dec  6 01:09 wP.svg
+-rw-r--r-- 1 leeeu 197609 827 Dec  6 01:09 wQ.svg
+-rw-r--r-- 1 leeeu 197609 531 Dec  6 01:09 wR.svg
+no scripts/links
+<svg xmlns="http://www.w3.org/2000/svg" style="color-scheme:light only" width="45" height="45" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path fill="#fff" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><
+37-public/flags/PT-30.webp | [Brian Boru](https://commons.wikimedia.org/wiki/User:Brian_Boru), [Nuno Tavares](https://commons.wikimedia.org/wiki/User:Nuno_Tavares) | [CC-BY-SA 1.0](https://commons.wikimedia.org/wiki/File:Flag_of_Madeira.svg)
+38-public/images/board | the lila authors and [pirouetti](https://lichess.org/@/pirouetti) | AGPLv3+
+39:public/images/learn/pieces | Thibault Duplessis and [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) | [GPLv2+](https://www.gnu.org/licenses/gpl-2.0.txt)
+40:public/piece/mono | Thibault Duplessis and [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) | [GPLv2+](https://www.gnu.org/licenses/gpl-2.0.txt)
+41:public/piece/cburnett | [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) | [GPLv2+](https://www.gnu.org/licenses/gpl-2.0.txt)
+42-public/piece/chessnut | [Alexis Luengas](https://github.com/LexLuengas) | [Apache 2.0](https://github.com/LexLuengas/chessnut-pieces/blob/master/LICENSE.txt)
+43-public/piece/letter | [usolando](https://lichess.org/@/usolando) | AGPLv3+
+```
+
+## 2026-12-06 01:10:30 · Show the diag card markup and script/footer lines
+
+```
+cd /c/Users/leeeu/Documents/chess-db && grep -n 'id="diag"' docs/index.html && sed -n '/id="diag"/,/계열 이름은 상대가/p' docs/index.html && grep -n '<script\|</footer>\|credit\|\.score {\|@media' docs/index.html
+```
+
+결과:
+
+```
+261:      <section class="panel" id="diag" role="tabpanel" aria-labelledby="tab-diag">
+      <section class="panel" id="diag" role="tabpanel" aria-labelledby="tab-diag">
+        <!-- 진단 탭은 토글과 상관없이 백·흑을 항상 나란히 보여 준다 -->
+        <div class="grid">
+          <!-- 공부 추천 (백): Q6 5번 결과 = 백 약한 1위 -->
+          <article class="card card--weak">
+            <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note">백일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
+            <h2 class="card__title">상대의 <span data-v="q6:4:my_color=white:family_name">–</span>에 대한 대응을 공부</h2>
+            <!-- 점수율은 크게, 판 수·진 판은 작게 -->
+            <div class="score"><b class="num"><span data-v="q6:4:my_color=white:score_pct">–</span>%</b><span>점수율</span></div>
+            <p class="meta"><span class="num" data-v="q6:4:my_color=white:games">–</span>판 · <span class="num" data-v="q6:4:my_color=white:losses">–</span>판 짐</p>
+            <p class="note note--warn">주의: <span class="num" data-v="q6:4:my_color=white:games">–</span>판뿐이라 한 판이 점수율을 크게 움직인다. 이 판단은 확정적이지 않다.</p>
+            <!-- 백 약한 Top 3(Q6 1번 결과)의 두 번째 행 -->
+            <p class="note">판 수까지 보면 <span data-v="q6:0:#1:family_name">–</span>(<span class="num" data-v="q6:0:#1:games">–</span>판, <span class="num" data-v="q6:0:#1:score_pct">–</span>%)도 함께 볼 것</p>
+            <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
+          </article>
+          <!-- 공부 추천 (흑): Q6 6번 결과 = 흑 약한 1위 -->
+          <article class="card card--weak">
+            <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note">흑일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
+            <h2 class="card__title">상대의 <span data-v="q6:5:my_color=black:family_name">–</span>에 대한 대응을 공부</h2>
+            <!-- 점수율은 크게, 판 수·진 판은 작게 -->
+            <div class="score"><b class="num"><span data-v="q6:5:my_color=black:score_pct">–</span>%</b><span>점수율</span></div>
+            <p class="meta"><span class="num" data-v="q6:5:my_color=black:games">–</span>판 · <span class="num" data-v="q6:5:my_color=black:losses">–</span>판 짐</p>
+            <p class="note">1.e4 e5 뒤에 상대가 백으로 둔 오프닝이다.</p>
+            <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
+          </article>
+          <!-- 강점 (백·흑): Q6 2번·4번 결과 = 강한 Top 3 -->
+          <article class="card card--strong">
+            <div class="card__head"><span class="tag tag--strong">강점</span><span class="note">백일 때 · 20판 이상 중 점수율 높은 순</span></div>
+            <h2 class="card__title" data-v="q6:1:family_name">–</h2>
+            <!-- 점수율은 크게, 판 수·진 판은 작게 -->
+            <div class="score"><b class="num"><span data-v="q6:1:score_pct">–</span>%</b><span>점수율</span></div>
+            <p class="meta"><span class="num" data-v="q6:1:games">–</span>판 · <span class="num" data-v="q6:1:losses">–</span>판 짐</p>
+            <ul class="list" data-list="strong" data-color="white"></ul>
+            <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
+          </article>
+          <article class="card card--strong">
+            <div class="card__head"><span class="tag tag--strong">강점</span><span class="note">흑일 때 · 20판 이상 중 점수율 높은 순</span></div>
+            <h2 class="card__title" data-v="q6:3:family_name">–</h2>
+            <!-- 점수율은 크게, 판 수·진 판은 작게 -->
+            <div class="score"><b class="num"><span data-v="q6:3:score_pct">–</span>%</b><span>점수율</span></div>
+            <p class="meta"><span class="num" data-v="q6:3:games">–</span>판 · <span class="num" data-v="q6:3:losses">–</span>판 짐</p>
+            <ul class="list" data-list="strong" data-color="black"></ul>
+            <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
+          </article>
+        </div>
+        <p class="note">계열 이름은 상대가 고른 오프닝이라서, 그 오프닝을 두는 것이 아니라 그 오프닝에 대한 대응을 공부한다.</p>
+59:    .credit { font-size: 12px; color: var(--muted); }
+60:    .credit a { color: var(-
+... (이하 602자 생략)
+```
+
+## 2026-12-06 01:11:08 · Add chess boards, black strong title, credit, CSS and JS
+
+```
+python - <<'EOF'
+import re
+p='docs/index.html'
+s=open(p,encoding='utf-8').read()
+# 1) 네 카드: 점수율·판 수를 왼쪽, 체스판을 오른쪽에 두는 묶음(.hero)으로 감싼다
+cards=[('q6:4:my_color=white','white'),('q6:5:my_color=black','black'),('q6:1','white'),('q6:3','black')]
+for spec,side in cards:
+    pat=re.compile(r'(            <!-- 점수율은 크게, 판 수·진 판은 작게 -->\n)(            <div class="score"><b class="num"><span data-v="'+re.escape(spec)+r':score_pct">–</span>%</b><span>점수율</span></div>\n            <p class="meta">.*?</p>\n)', re.S)
+    m=pat.search(s); assert m, spec
+    inner=m.group(2).replace('            <','                <')
+    new=('            <!-- 점수율은 크게, 판 수·진 판은 작게. 오른쪽(좁은 화면은 아래)에 이 계열의 대표 국면 체스판 -->\n'
+         '            <div class="hero">\n              <div class="hero__nums">\n'+inner+
+         '              </div>\n'
+         '              <figure class="board" data-board="'+spec+':family_name" data-flip="'+side+'"></figure>\n'
+         '            </div>\n')
+    s=s[:m.start()]+new+s[m.end():]
+# 2) 흑 강점 카드 제목
+old='<h2 class="card__title" data-v="q6:3:family_name">–</h2>'
+assert s.count(old)==1
+s=s.replace(old,'<h2 class="card__title">상대의 <span data-v="q6:3:family_name">–</span></h2>')
+# 3) 말 그림 출처 (리포트 맨 아래)
+old='<footer class="foot"><p class="credit">Photo: <a href="https://unsplash.com/photos/4uNnbfOwxdU">Thomas Lai on Unsplash</a></p></footer>'
+assert s.count(old)==1
+s=s.replace(old,'<footer class="foot"><p class="credit">Photo: <a href="https://unsplash.com/photos/4uNnbfOwxdU">Thomas Lai on Unsplash</a> · Chess pieces: <a href="https://github.com/lichess-org/lila/tree/master/public/piece/cburnett">cburnett</a> (Colin M.L. Burnett, GPLv2+), via Lichess</p></footer>')
+# 4) positions.js 불러오기
+old='  <script>\n  // ---- 첫 화면 (데모) ----'
+assert s.count(old)==1
+s=s.replace(old,'  <!-- 대표 국면 목록 (사람이 손으로 정한 것, DB 결과 아님) -->\n  <script src="data/positions.js"></script>\n'+old)
+# 5) CSS
+old='    /* ---------- 막대 ---------- */'
+css='''    /* ---------- 대표 국면 체스판 (진단 탭 카드 4개) ---------- */
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+    .hero__nums { display: grid; gap: 14px; align-content: start; min-width: 0; }
+    .board { margin: 0; width: 190px; }
+    .board[hidden] { display: none; }
+    .board__grid { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+    .sq { position: relative; background: #262626; }                 /* 어두운 칸 */
+    .sq--light { background: #3a3a3a; }                               /* 밝은 칸 */
+    .sq--hl::before { content: ""; position: absolute; inset: 0; background: rgb(212 180 122 / 0.45); }   /* 하이라이트 = 반투명 골드 */
+    .sq img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .board figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+'''+old
+assert s.count(old)==1; s=s.replace(old,css)
+old='    @media (max-width: 1023px) {\n'
+assert s.count(old)==1
+s=s.replace(old,old+'      .board { width: 140px; }   /* 카드가 두 칸인 중간 너비에서는 판을 조금 작게 */\n')
+old='      .grid { grid-template-columns: minmax(0, 1fr); }\n'
+assert s.count(old)==1
+s=s.replace(old,old+'      .hero { grid-template-columns: minmax(0, 1fr); }   /* 체스판을 숫자 아래로 */\n      .board { width: 100%; }\n')
+# 6) JS: 판 그리기
+old='    var LISTS = {'
+js='''    // ---- 대표 국면 체스판 ----
+    // 카드의 계열 이름은 results.js(Q6 결과)에서 가져오고, 그 이름으로 positions.js(손으로 정한 국면)를 찾는다.
+    // FEN 글자를 8x8 칸에 옮겨 그릴 뿐 계산은 없다. 목록에 없는 계열이면 판을 숨기고 카드만 보인다.
+    function drawBoard(fig) {
+      var v = lookup(fig.dataset.board);
+      var pos = v && window.POSITIONS ? window.POSITIONS[v.raw] : null;
+      fig.replaceChildren();
+      if (!pos) { fig.hidden = true; return; }
+      fig.hidden = false;
+      // FEN "rnbqkb1r/ppp1pp1p/..." -> 줄 8개 x 칸 8개 (숫자는 그 수만큼 빈 칸)
+      var rows = pos.fen.split('/').map(function (line) {
+        var cells = [];
+        line.split('').forEach(function (ch) {
+          if (/[1-8]/.test(ch)) { for (var k = 0; k < +ch; k++) cells.push(''); } else { cells.push(ch); }
+        });
+        return cells;
+      });
+      var flip = fig.dataset.flip === 'black';   // 흑 카드는 판을 뒤집어 흑이 아래
+      var grid = el('div', 'board__grid');
+      grid.setAttribute('role', 'img');
+      grid.setAttribute('aria-label', v.raw + ' 대표 국면: ' + pos.moves);
+      for (var i = 0; i < 8; i++) {
+        for (var j = 0; j < 8; j++) {
+          var r = flip ? 7 - i : i;   // r: 0 = 8번 줄
+          var f = flip ? 7 - j : j;   // f: 0 = a파일
+          var square = 'abcdefgh'.charAt(f) + (8 - r);   // 칸 이름 (예: g6)
+          var cls = 'sq' + ((r + f) % 2 === 0 ? ' sq--light' : '') + (pos.highlight.indexOf(square) >= 0 ? ' sq--hl' : '');
+          var sq = el('div', cls);
+          var ch = rows[r][f];
+          if (ch) {   // 대문자 = 백, 소문자 = 흑 -> 그림 파일 wN.svg, bP.svg ...
+            var img = el('img');
+            img.src = 'img/pieces/' + (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase() + '.svg';
+            img.alt = '';
+            sq.appendChild(img);
+          }
+          grid.appendChild(sq);
+        }
+      }
+      fig.appendChild(grid);
+      fig.appendChild(el('figcaption', '', pos.moves));
+    }
+
+'''+old
+assert s.count(old)==1; s=s.replace(old,js)
+old="      document.querySelectorAll('[data-colorname]')"
+assert s.count(old)==1
+s=s.replace(old,"      document.querySelectorAll('[data-board]').forEach(drawBoard);\n"+old)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+print('ok')
+EOF
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:11:32 · Take 1280/768 report screenshots and crop the card area
+
+```
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; $S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\edge8"; $D = "C:\Users\leeeu\Documents\chess-db\screenshots"
+foreach ($w in 1280, 768) {
+  $h = if ($w -eq 768) { 2300 } else { 2000 }
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--virtual-time-budget=3000","--screenshot=`"$D\20261206_web_진단_$w.png`"","--window-size=$w,$h","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)"
+}
+Add-Type -AssemblyName System.Drawing; $i=[Drawing.Image]::FromFile("$D\20261206_web_진단_1280.png"); $c=New-Object Drawing.Bitmap 560,620; $g=[Drawing.Graphics]::FromImage($c); $g.DrawImage($i,(New-Object Drawing.Rectangle 0,0,560,620),(New-Object Drawing.Rectangle 100,210,1080,1200),[Drawing.GraphicsUnit]::Pixel); $c.Save("C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\crop.png"); $g.Dispose(); $i.Dispose(); "ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:12:04 · Save the 375 report screenshot as PNG
+
+```
+Add-Type -AssemblyName System.Drawing; $i=[Drawing.Image]::FromFile("C:\Users\leeeu\.claude\projects\C--Users-leeeu-Documents-chess-db\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\tool-results\mcp-Claude_Browser-blob-1796487115435-0zx12x.jpg"); $i.Save("C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_375.png",[Drawing.Imaging.ImageFormat]::Png); $i.Dispose(); "saved"
+```
+
+결과:
+
+```
+saved
+```
+
+## 2026-12-06 01:12:15 · Add credits to README and a license note for the pieces
+
+```
+python - <<'EOF'
+p='README.md'
+s=open(p,encoding='utf-8').read()
+old='(Unsplash 라이선스)'
+assert s.count(old)==1
+s=s.replace(old, old+'\n- 체스 말 그림 (`docs/img/pieces/`): Chess pieces: cburnett, via Lichess. 저작자 Colin M.L. Burnett, 라이선스 GPLv2+ (lila 저장소 COPYING.md 기준). 원본 https://github.com/lichess-org/lila/tree/master/public/piece/cburnett\n- 진단 탭 체스판의 대표 국면(`docs/data/positions.js`): 사람이 손으로 정한 것. DB 결과가 아님')
+open(p,'w',encoding='utf-8',newline='').write(s)
+EOF
+cat > docs/img/pieces/README.md <<'EOF'
+# 체스 말 그림 (cburnett)
+
+- 파일: wK, wQ, wR, wB, wN, wP, bK, bQ, bR, bB, bN, bP (.svg) — 2026-12-06에 내려받음, 고치지 않음
+- 원본: https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+- 저작자: Colin M.L. Burnett (https://en.wikipedia.org/wiki/User:Cburnett)
+- 라이선스: GPLv2+ (https://www.gnu.org/licenses/gpl-2.0.txt)
+  - 근거: lila 저장소 COPYING.md의 `public/piece/cburnett | Colin M.L. Burnett | GPLv2+` 줄
+- 표기: Chess pieces: cburnett, via Lichess
+EOF
+grep -n -A8 '## 출처' README.md
+```
+
+결과:
+
+```
+34:## 출처
+35-
+36-- 대국: Chess.com Published-Data API, 2026-11-26 조회
+37-- 오프닝 계열: https://github.com/lichess-org/chess-openings
+38-- 진단 리포트 첫 화면 사진 (`docs/img/knight.jpg`): Photo by Thomas Lai on Unsplash, https://unsplash.com/photos/4uNnbfOwxdU (Unsplash 라이선스)
+39-- 체스 말 그림 (`docs/img/pieces/`): Chess pieces: cburnett, via Lichess. 저작자 Colin M.L. Burnett, 라이선스 GPLv2+ (lila 저장소 COPYING.md 기준). 원본 https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+40-- 진단 탭 체스판의 대표 국면(`docs/data/positions.js`): 사람이 손으로 정한 것. DB 결과가 아님
+```

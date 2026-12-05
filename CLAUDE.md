@@ -46,6 +46,7 @@
   - 미리보기: `.claude/launch.json`의 `report`(python http.server로 docs/를 띄움). 앱 미리보기 창은 파일을 직접 열면 results.js를 못 읽는다.
 - 2026-12-04 추가: 맨 위 요약 카드(q0 4·5번 표), Q2 승·무·패 막대와 평균 대비 ±점(q2 win_pct·draw_pct·loss_pct·vs_avg, 4번 표 = 색별 평균), Q6 초록·빨강 카드, 테이블 연결 그림. 참고한 사이트: ChessStalker(chessstalker.com)의 계열별 표와 강점·약점 카드 — 요소만 참고, 보고서 레퍼런스에 넣는다.
 - 2026-12-06 v2 (학생 결정): 탭 4개(진단 / 오프닝 / 레퍼토리 / 데이터·SQL)로 된 웹앱 화면. 이유: "보고서처럼 긴 문서라 웹페이지답지 않았다." 이전 디자인은 `docs/index_v1.html`(발표 전후 비교용). 막대 길이 비율도 SQL에서 계산한다(Q5 share_pct, Q6 7·8번 표 = 20판 이상 전체).
+- 2026-12-06 진단 카드 체스판: 국면은 `docs/data/positions.js`(사람이 손으로 정함, DB 결과 아님). 카드의 계열은 results.js가 정하고 그 이름으로 찾는다. 없는 계열이면 판을 그리지 않는다. 말 그림은 Lichess cburnett(Colin M.L. Burnett, GPLv2+), 출처 표기 필수. 색은 검정 배경 + 샴페인 골드(#d4b47a).
 - 아직 정하지 않은 것: 저장소가 Public인지 (무료 GitHub Pages는 Public 저장소가 필요하다)
 
 ## 학생에 대해 (작업 방식에 반영할 것)
