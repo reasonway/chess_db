@@ -3387,3 +3387,171 @@ sed -i 's/주황(#f08a3e 계열)/주황(#f0883e)/' docs/process-log.md; echo ok
 ```
 ok
 ```
+
+## 2026-12-06 00:57:47 · Commit the summary-line fix
+
+```
+cd C:\Users\leeeu\Documents\chess-db
+$msg = @'
+진단 리포트: 요약 줄에서 판 수와 레이팅 구분, 약점 색 주황
+
+- 블리츠 822·래피드 1267은 판 수가 아니라 최근 레이팅이었음 -> "현재 레이팅"으로 표시
+- 판 수 블리츠 1,173·래피드 535, "전체 1,708판 (레이팅 1,666판)" 추가
+- 승·무·패와 점수율에 "레이팅 기준" 표시
+- 첫 화면 제목 줄바꿈, 약점 색 주황
+- results.js 다시 생성, 캡처 다시 찍음, process-log 기록
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+'@
+$p = "$env:TEMP\commitmsg.txt"; [IO.File]::WriteAllText($p, $msg, (New-Object Text.UTF8Encoding $false))
+git add docs/index.html docs/data/results.js docs/process-log.md logs/run-log.md screenshots/20261206_web_*.png; if ($?) { git commit -q -F $p }; git status --short; git log --oneline -1
+```
+
+결과:
+
+```
+warning: in the working copy of 'docs/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+1c4811d 진단 리포트: 요약 줄에서 판 수와 레이팅 구분, 약점 색 주황
+```
+
+## 2026-12-06 00:58:44 · List every accent, weak and bar color use
+
+```
+grep -n -i 'accent\|--weak\|#3d63f0\|#7f9cf5\|#3355d6\|61 99 240\|rgb(61\|#555\|#8c8c8c\|#b8b8b8\|--draw\|fill--\|focus\|f0883e\|240 136' docs/index.html | grep -v '^\s*$' | cut -c1-220
+```
+
+결과:
+
+```
+21:      --ink: #f2f2f2; --ink-2: #c8c8c8; --muted: #8c8c8c;
+22:      --accent: #3d63f0; --accent-ink: #7f9cf5; --accent-bg: rgb(61 99 240 / 0.16);
+23:      --weak: #f0883e; --weak-bg: rgb(240 136 62 / 0.16);   /* 약점 = 주황 (2026-12-06 학생 요청) */
+24:      --draw: #4a4a4a; --track: #232323; --focus: #7f9cf5;
+33:    a { color: var(--accent-ink); }
+35:    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+54:    .btn.btn--primary { flex: none; padding: 11px 18px; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
+55:    .btn.btn--primary:hover { background: #3355d6; }
+67:    .brand span { color: var(--accent-ink); }
+71:    .tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+76:    .tag--switch { background: var(--accent-bg); color: var(--accent-ink); }
+82:    .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; }
+86:    .badge--win b:first-of-type { color: var(--accent-ink); }
+98:    .tag--weak { background: var(--weak-bg); color: var(--weak); }
+99:    .tag--strong { background: var(--accent-bg); color: var(--accent-ink); }
+100:    .card--weak { border-top: 3px solid var(--weak); }
+101:    .card--strong { border-top: 3px solid var(--accent); }
+103:    .note--warn { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--card-2); border-left: 3px solid var(--weak); color: var(--ink-2); }
+107:    .card--strong .score b { color: var(--accent-ink); }
+121:    .fill { height: 100%; border-radius: 999px; background: #555; }
+122:    .fill--strong { background: var(--accent); } .fill--weak { background: var(--weak); } .fill--ink { background: #8c8c8c; }
+126:    .wdl .w { background: var(--accent); } .wdl .d { background: var(--draw); } .wdl .l { background: #b8b8b8; }
+130:    .up { color: var(--accent-ink); font-weight: 700; } .down { color: var(--ink-2); font-weight: 700; }
+156:    .sql-panel__head code { font: 13px var(--mono); color: var(--accent-ink); overflow-wrap: anywhere; }
+166:    .erd .k { font: 11px var(--mono); fill: var(--accent-ink); }
+264:          <article class="card card--weak">
+265:            <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note">백일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
+276:          <article class="card card--weak">
+277:            <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note">흑일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
+310:            <div class="legend"><span><i style="background:var(--accent)"></i>강한 Top 3</span><span><i style="background:var(--weak)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-
+319:            <div class="legend"><span><i style="background:var(--accent)"></i>강한 Top 3</span><span><i style="background:var(--weak)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-
+353:          <div class="legend"><span><i style="background:var(--accent)"></i>승</span><span><i style="background:var(--draw)"></i>무</span><span><i style="background:#b8b8b8"></i>패</span><span>±점 = 점수율 �
+364:          <article class="card card--weak">
+365:            <div class="card__head"><span class="tag tag--weak">약한 Top 3</span><span class="note">백 · 점수율 낮은 순</span></div>
+383:          <article class="card card--weak">
+384:            <div class="card__head"><span class="tag tag--weak">약한 Top 3</span><span class="note">흑 · 점수율 낮은 순</span></div>
+440:          <article class="card card--weak">
+441:            <div class="card__head"><span class="tag tag--weak">데이터 한계</span><span class="tag">Q4</span><h2 class="card__title">정확도</h2></div>
+657:          var cls = strong.indexOf(name) >= 0 ? 'fill--strong' : (weak.indexOf(name) >= 0 ? 'fill--weak' : '');
+666:          box.appendChild(barRow(label, col(t, r, 'share_pct'), show(col(t, r, 'games'), 'games') + '판', col(t, r, 'share_pct') + '%', 'fill--ink'));
+674:        
+... (이하 618자 생략)
+```
+
+## 2026-12-06 00:59:03 · Switch accent tokens to silver and search for leftover blue
+
+```
+python - <<'EOF'
+p='docs/index.html'
+s=open(p,encoding='utf-8').read()
+R=[
+('    /* v3 (2026-12-06): 검정 배경 + 파랑 강조색 하나. 숫자와 기능은 v2와 같고 겉모습만 바꿨다.\n       강점 = 파랑, 약점 = 주황, 나머지 = 어두운 회색 */',
+ '    /* v3 (2026-12-06): 검정 배경 + 실버 모노크롬. 숫자와 기능은 v2와 같고 겉모습만 바꿨다.\n       강한 막대 = 밝은 실버 #d9d9d9, 약한 막대 = 회색 #6b6b6b, 나머지 막대 = 어두운 회색 #3a3a3a */'),
+('--accent: #3d63f0; --accent-ink: #7f9cf5; --accent-bg: rgb(61 99 240 / 0.16);',
+ '--accent: #d9d9d9; --accent-ink: #e8e8e8; --accent-bg: rgb(255 255 255 / 0.10);   /* 강조 = 실버 (큰 숫자·로고·링크 #e8e8e8) */'),
+('--weak: #f0883e; --weak-bg: rgb(240 136 62 / 0.16);   /* 약점 = 주황 (2026-12-06 학생 요청) */',
+ '--weak: #6b6b6b; --weak-bg: rgb(255 255 255 / 0.06);   /* 약점 = 회색 */'),
+('--draw: #4a4a4a; --track: #232323; --focus: #7f9cf5;',
+ '--draw: #3a3a3a; --track: #1c1c1c; --focus: #e8e8e8;\n      --btn: #f2f2f2; --btn-ink: #0a0a0a;   /* 버튼(진단하기, 선택된 탭) */'),
+('background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }',
+ 'background: var(--btn); border-color: var(--btn); color: var(--btn-ink); font-weight: 700; font-size: 14px; }'),
+('.btn.btn--primary:hover { background: #3355d6; }','.btn.btn--primary:hover { background: #ffffff; color: var(--btn-ink); }'),
+('.tab[aria-selected="true"] { background: var(--accent); color: #fff; }','.tab[aria-selected="true"] { background: var(--btn); color: var(--btn-ink); }'),
+('border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; }','border-radius: 50%; background: var(--btn); color: var(--btn-ink); font-size: 15px; }'),
+('.tag--weak { background: var(--weak-bg); color: var(--weak); }','.tag--weak { background: var(--weak-bg); color: #bdbdbd; }   /* 글자는 읽히도록 막대보다 밝게 */'),
+('.fill { height: 100%; border-radius: 999px; background: #555; }','.fill { height: 100%; border-radius: 999px; background: #3a3a3a; }'),
+('.fill--ink { background: #8c8c8c; }','.fill--ink { background: #3a3a3a; }'),
+('.wdl .l { background: #b8b8b8; }','.wdl .l { background: var(--weak); }'),
+('<i style="background:#b8b8b8"></i>패','<i style="background:var(--weak)"></i>패'),
+]
+for a,b in R:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+# 범례: 강한 = --accent(#d9d9d9), 약한 = --weak 그대로. '나머지' 범례 추가
+old='<span><i style="background:var(--weak)"></i>약한 Top 3</span>'
+assert s.count(old)==2
+s=s.replace(old, old+'<span><i style="background:#3a3a3a"></i>나머지</span>')
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+echo; grep -n -i -E '3d63f0|7f9cf5|3355d6|61 99 240|f0883e|240 136|blue|#00f|rgb\(0, ?0, ?255' docs/index.html || echo "index.html: 파랑·주황 없음"
+```
+
+결과:
+
+```
+index.html: 파랑·주황 없음
+```
+
+## 2026-12-06 00:59:16 · Check other docs files for the blue colors
+
+```
+grep -l -i -E '3d63f0|7f9cf5' docs/*.html docs/*.css 2>/dev/null; echo "---"; grep -c -i -E '#[0-9a-f]{6}' docs/index_v1.html
+```
+
+결과:
+
+```
+---
+0
+```
+
+## 2026-12-06 00:59:31 · Take 1280 and 768 screenshots
+
+```
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; $S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\edge6"; $D = "C:\Users\leeeu\Documents\chess-db\screenshots"
+foreach ($w in 1280, 768) {
+  $h = if ($w -eq 768) { 2250 } else { 1950 }
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--screenshot=`"$D\20261206_web_첫화면_$w.png`"","--window-size=$w,900","http://localhost:8765/index.html?v=$(Get-Random)"
+  Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--virtual-time-budget=3000","--screenshot=`"$D\20261206_web_진단_$w.png`"","--window-size=$w,$h","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)"
+}
+"ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 00:59:47 · Save the 375 screenshots as PNG
+
+```
+Add-Type -AssemblyName System.Drawing; $d="C:\Users\leeeu\.claude\projects\C--Users-leeeu-Documents-chess-db\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\tool-results"; $o="C:\Users\leeeu\Documents\chess-db\screenshots"
+$map=@{"mcp-Claude_Browser-blob-1796486378907-faesey.jpg"="20261206_web_첫화면_375.png";"mcp-Claude_Browser-blob-1796486383194-g6q1ey.jpg"="20261206_web_진단_375.png"}
+foreach($k in $map.Keys){ $i=[Drawing.Image]::FromFile("$d\$k"); $i.Save("$o\$($map[$k])",[Drawing.Imaging.ImageFormat]::Png); $i.Dispose() }; "saved"
+```
+
+결과:
+
+```
+saved
+```
