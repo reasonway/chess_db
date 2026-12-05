@@ -29,7 +29,26 @@ SELECT 'white' AS my_color,
        -- 화면 표시용 구분 (페이지가 숫자를 비교하지 않도록 SQL에서 정함): 0판 / 10판 미만(참고용) / 10판 이상
        CASE WHEN COUNT(g.game_id) = 0  THEN 'none'
             WHEN COUNT(g.game_id) < 10 THEN 'small'
-            ELSE 'ok' END AS sample_size
+            ELSE 'ok' END AS sample_size,
+       -- (2026-12-06 추가) 진단 탭 막대 색 구분. 페이지가 숫자를 비교하지 않도록 SQL에서 정한다.
+       --   none = 0판, small = 10판 미만, above = 이탈리안 전체 점수율 이상, below = 미만
+       --   이탈리안 전체 점수율은 괄호 안 SELECT(서브쿼리)로 센다: 같은 계열·같은 색·레이팅 판 전체 (Q2의 Italian Game 행과 같은 값)
+       --   비교는 화면에 보이는 값끼리 하려고 둘 다 소수 첫째 자리로 반올림한 뒤 한다
+       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'
+            WHEN COUNT(g.game_id) < 10 THEN 'small'
+            WHEN ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                                      WHEN r.outcome = 'draw' THEN 0.5
+                                      ELSE 0 END) / COUNT(g.game_id), 1)
+                 >= (SELECT ROUND(100 * SUM(CASE WHEN r2.outcome = 'win'  THEN 1
+                                                 WHEN r2.outcome = 'draw' THEN 0.5
+                                                 ELSE 0 END) / COUNT(*), 1)
+                       FROM games g2
+                       INNER JOIN openings o2 ON g2.opening_id  = o2.opening_id
+                       INNER JOIN results  r2 ON g2.result_code = r2.result_code
+                      WHERE o2.family_id = v.family_id       -- 이 바리에이션의 계열(Italian Game)
+                        AND g2.my_color  = 'white'
+                        AND g2.rated     = 1)
+            THEN 'above' ELSE 'below' END AS bar_group
 FROM variations v
 LEFT JOIN openings o ON o.family_id = v.family_id                    -- 같은 계열(Italian Game)의 오프닝 중
                     AND o.eco_url REGEXP v.url_pattern               --   주소에 패턴이 들어 있는 것만
@@ -37,7 +56,7 @@ LEFT JOIN games    g ON g.opening_id = o.opening_id                  -- 그 오�
                     AND g.my_color   = 'white'                       --   백으로 둔 판만  <- ON에 둔다
                     AND g.rated      = 1                             --   레이팅 반영 판만 <- ON에 둔다
 LEFT JOIN results  r ON r.result_code = g.result_code
-GROUP BY v.variation_id, v.parent_id, v.name_ko
+GROUP BY v.variation_id, v.parent_id, v.name_ko, v.family_id   -- family_id: 서브쿼리가 쓰므로 함께 묶는다
 ORDER BY COALESCE(v.parent_id, v.variation_id),                      -- 자식은 부모 번호로 묶어서
          v.parent_id IS NOT NULL,                                    -- 부모(0)가 자식(1)보다 먼저
          v.variation_id;
@@ -57,7 +76,26 @@ SELECT 'black' AS my_color,
                  / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct,
        CASE WHEN COUNT(g.game_id) = 0  THEN 'none'
             WHEN COUNT(g.game_id) < 10 THEN 'small'
-            ELSE 'ok' END AS sample_size
+            ELSE 'ok' END AS sample_size,
+       -- (2026-12-06 추가) 진단 탭 막대 색 구분. 페이지가 숫자를 비교하지 않도록 SQL에서 정한다.
+       --   none = 0판, small = 10판 미만, above = 이탈리안 전체 점수율 이상, below = 미만
+       --   이탈리안 전체 점수율은 괄호 안 SELECT(서브쿼리)로 센다: 같은 계열·같은 색·레이팅 판 전체 (Q2의 Italian Game 행과 같은 값)
+       --   비교는 화면에 보이는 값끼리 하려고 둘 다 소수 첫째 자리로 반올림한 뒤 한다
+       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'
+            WHEN COUNT(g.game_id) < 10 THEN 'small'
+            WHEN ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                                      WHEN r.outcome = 'draw' THEN 0.5
+                                      ELSE 0 END) / COUNT(g.game_id), 1)
+                 >= (SELECT ROUND(100 * SUM(CASE WHEN r2.outcome = 'win'  THEN 1
+                                                 WHEN r2.outcome = 'draw' THEN 0.5
+                                                 ELSE 0 END) / COUNT(*), 1)
+                       FROM games g2
+                       INNER JOIN openings o2 ON g2.opening_id  = o2.opening_id
+                       INNER JOIN results  r2 ON g2.result_code = r2.result_code
+                      WHERE o2.family_id = v.family_id       -- 이 바리에이션의 계열(Italian Game)
+                        AND g2.my_color  = 'black'
+                        AND g2.rated     = 1)
+            THEN 'above' ELSE 'below' END AS bar_group
 FROM variations v
 LEFT JOIN openings o ON o.family_id = v.family_id
                     AND o.eco_url REGEXP v.url_pattern
@@ -65,7 +103,7 @@ LEFT JOIN games    g ON g.opening_id = o.opening_id
                     AND g.my_color   = 'black'
                     AND g.rated      = 1
 LEFT JOIN results  r ON r.result_code = g.result_code
-GROUP BY v.variation_id, v.parent_id, v.name_ko
+GROUP BY v.variation_id, v.parent_id, v.name_ko, v.family_id   -- family_id: 서브쿼리가 쓰므로 함께 묶는다
 ORDER BY COALESCE(v.parent_id, v.variation_id),
          v.parent_id IS NOT NULL,
          v.variation_id;

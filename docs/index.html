@@ -145,6 +145,13 @@
     .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
     .legend .dash { width: 0; height: 12px; border-left: 2px dashed #fff; border-radius: 0; margin-right: 6px; }
 
+    /* ---------- Q7 이탈리안 바리에이션 점수율 막대 (진단 탭) ---------- */
+    .fill--above { background: #d4b47a; }   /* 10판 이상 + 이탈리안 전체 점수율 이상 */
+    .fill--below { background: #8a6a4a; }   /* 10판 이상 + 이탈리안 전체 점수율 미만 */
+    .fill--small { background: #3a3a3a; }   /* 10판 미만 (참고용) */
+    .bar-row--small, .bar-row--none { color: var(--muted); }
+    .bar-row--child .bar-row__label { padding-left: 14px; }   /* 나이트 어택 하위 항목 들여쓰기 */
+
     /* ---------- Q7 이탈리안 바리에이션 표 ---------- */
     .var-table td.indent { padding-left: 22px; }                     /* 나이트 어택의 하위 항목은 들여쓰기 */
     .var-table td.indent::before { content: "└ "; color: var(--muted); }
@@ -369,15 +376,25 @@
         </div>
         <p class="note">평균(점선) = 같은 색의 레이팅 반영 판 전체 점수율 (Q2 4번 결과)</p>
 
+        <!-- Q7 이탈리안 바리에이션 점수율 (백·흑 전환은 이 카드에만 걸린다). 막대 색 구분은 SQL의 bar_group 값 -->
         <article class="card">
-          <div class="card__head"><h2 class="card__title">레퍼토리 실전 등장</h2><span class="note">막대 = 그 색으로 둔 판 중 이 계열이 나온 비율</span></div>
-          <div class="bars" data-chart="rep"></div>
-          <p class="note note--warn">흑 레퍼토리 시실리안은 <span class="num" data-v="q5:0:family_name=Sicilian Defense:games">–</span>판에만 나왔다. 공부한 것과 실전이 어긋난다.</p>
+          <div class="card__head">
+            <span class="tag">Q7</span><h2 class="card__title">이탈리안 바리에이션 점수율 (<span data-q7barname>백</span>)</h2>
+            <div class="switch"><span class="tag tag--switch">백·흑 전환</span>
+              <div class="seg" role="group" aria-label="바리에이션 점수율 색 고르기">
+                <button type="button" data-q7bar="white" aria-pressed="true">백</button>
+                <button type="button" data-q7bar="black" aria-pressed="false">흑</button>
+              </div>
+            </div>
+          </div>
+          <div class="legend"><span><i style="background:#d4b47a"></i>평균 이상 (10판 이상)</span><span><i style="background:#8a6a4a"></i>평균 미만 (10판 이상)</span><span><i style="background:#3a3a3a"></i>10판 미만 (참고용)</span><span><i class="dash"></i>이탈리안 전체 <span class="num" data-q7avg>–</span>%</span></div>
+          <div class="bars" data-chart="q7bar"></div>
+          <p class="note">Chess.com이 이름 붙인 바리에이션만 셈. 하위 항목 합계는 전체와 다를 수 있음</p>
           <div class="actions">
-            <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q5:0" data-cols="my_side,family_name,note,games,share_pct,wins,draws,losses,score_pct"></div></details>
-            <button class="btn" type="button" data-sql="q5">SQL 보기</button>
+            <button class="btn" type="button" data-sql="q7">SQL 보기</button>
           </div>
         </article>
+
       </section>
 
       <!-- ============ 오프닝 탭 ============ -->
@@ -445,28 +462,6 @@
 
       <!-- ============ 레퍼토리 탭 ============ -->
       <section class="panel" id="rep" role="tabpanel" aria-labelledby="tab-rep" hidden>
-        <div class="grid">
-          <article class="card">
-            <div class="card__head"><span class="tag">Q5</span><h2 class="card__title">레퍼토리 계열별 실전 결과</h2></div>
-            <p class="card__lead">공부 중인 계열이 실전에서 몇 판 나왔는지 (색 맞춤, LEFT JOIN, 0판 포함)</p>
-            <div class="bars" data-chart="rep"></div>
-            <ul class="list" data-list="rep"></ul>
-            <p class="note">계열은 Chess.com 이름 기준으로 연결했다. 그래서 시실리안 판에는 1...e6으로 시작해 시실리안으로 이어진 판도 들어 있어, 첫 수 기준(Q3의 1...c5)과 판 수가 다르다.</p>
-            <div class="actions">
-              <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q5:0" data-cols="my_side,family_name,note,games,share_pct,wins,draws,losses,score_pct"></div></details>
-              <button class="btn" type="button" data-sql="q5">SQL 보기</button>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card__head"><span class="tag">Q3</span><h2 class="card__title">흑으로 1.e4를 만났을 때 내 첫 응수</h2></div>
-            <p class="card__lead">흑으로 1.e4를 만난 <span class="num" data-v="q3:2:black_vs_e4_games">–</span>판 중 비율</p>
-            <div class="bars" data-chart="q3"></div>
-            <div class="actions">
-              <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q3:0" data-cols="first_moves,games,share_pct,wins,draws,losses,score_pct"></div></details>
-              <button class="btn" type="button" data-sql="q3">SQL 보기</button>
-            </div>
-          </article>
-        </div>
         <!-- Q7: 이탈리안 게임 바리에이션 (백·흑 전환은 이 카드에만 걸린다) -->
         <article class="card">
           <div class="card__head">
@@ -504,6 +499,23 @@
               <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q4:1" data-cols="time_class,outcome,games,with_accuracy,analyzed_pct,avg_accuracy"></div></details>
               <button class="btn" type="button" data-sql="q4">SQL 보기</button>
             </div>
+          </article>
+        </div>
+
+        <!-- Q5·Q3: 진단·레퍼토리 화면에서는 뺐지만 결론의 근거라 SQL과 결과표를 여기 남긴다 -->
+        <div class="grid">
+          <article class="card">
+            <div class="card__head"><span class="tag">Q5</span><h2 class="card__title">레퍼토리 계열별 실전 결과</h2></div>
+            <p class="card__lead">공부 중인 계열이 실전에서 몇 판 나왔는지 (색 맞춤, LEFT JOIN, 0판 포함). 비율 = 그 색으로 둔 레이팅 판 중 이 계열이 나온 비율</p>
+            <div class="tbl-wrap" data-table="q5:0" data-cols="my_side,family_name,note,games,share_pct,wins,draws,losses,score_pct"></div>
+            <p class="note">계열은 Chess.com 이름 기준으로 연결했다. 그래서 시실리안 판에는 1...e6으로 시작해 시실리안으로 이어진 판도 들어 있어, 첫 수 기준(Q3의 1...c5)과 판 수가 다르다.</p>
+            <div class="actions"><button class="btn" type="button" data-sql="q5">SQL 보기</button></div>
+          </article>
+          <article class="card">
+            <div class="card__head"><span class="tag">Q3</span><h2 class="card__title">흑으로 1.e4를 만났을 때 내 첫 응수</h2></div>
+            <p class="card__lead">흑으로 1.e4를 만난 <span class="num" data-v="q3:2:black_vs_e4_games">–</span>판 중 비율</p>
+            <div class="tbl-wrap" data-table="q3:0" data-cols="first_moves,games,share_pct,wins,draws,losses,score_pct"></div>
+            <div class="actions"><button class="btn" type="button" data-sql="q3">SQL 보기</button></div>
           </article>
         </div>
 
@@ -630,6 +642,7 @@
     var color = 'black';   // 백·흑 토글: Q2 Top 10 카드에만 쓴다
     var Q7 = { white: 0, black: 1 };
     var q7color = 'white';   // Q7 이탈리안 바리에이션 카드의 백·흑 토글 (Q2 토글과 따로 움직인다)
+    var q7bar = 'white';     // 진단 탭 바리에이션 점수율 그래프의 백·흑 토글 (따로 움직인다)
 
     function table(key, i) { return R[key].tables[+i]; }
     function col(t, row, name) { return row[t.columns.indexOf(name)]; }
@@ -724,23 +737,6 @@
           box.appendChild(barRow(name, col(t, r, 'score_pct'), col(t, r, 'score_pct') + '%', show(col(t, r, 'games'), 'games') + '판', cls, avg));
         });
       },
-      // 레퍼토리 실전 등장 (Q5 share_pct)
-      rep: function (box) {
-        var t = table('q5', 0);
-        t.rows.forEach(function (r) {
-          var label = WORD[col(t, r, 'my_side')] + ' ' + col(t, r, 'family_name');
-          box.appendChild(barRow(label, col(t, r, 'share_pct'), show(col(t, r, 'games'), 'games') + '판', col(t, r, 'share_pct') + '%', 'fill--ink'));
-        });
-      },
-      // Q3 첫 응수 비율 (share_pct)
-      q3: function (box) {
-        var t = table('q3', 0);
-        t.rows.forEach(function (r) {
-          var m = col(t, r, 'first_moves');
-          var cls = m === '1.e4 e5' ? 'fill--weak' : (m === '1.e4 c5' ? 'fill--strong' : '');
-          box.appendChild(barRow(m, col(t, r, 'share_pct'), col(t, r, 'share_pct') + '%', show(col(t, r, 'games'), 'games') + '판 · 점수율 ' + col(t, r, 'score_pct') + '%', cls));
-        });
-      },
       // Q6 약한·강한 Top 3
       weak3: function (box, c) { top3(box, Q6[c].weak, 'fill--weak'); },
       strong3: function (box, c) { top3(box, Q6[c].strong, 'fill--strong'); },
@@ -758,6 +754,28 @@
         t.rows.forEach(function (r) {
           var label = WORD[col(t, r, 'time_class')] + ' · ' + WORD[col(t, r, 'outcome')];
           box.appendChild(barRow(label, col(t, r, 'analyzed_pct'), col(t, r, 'analyzed_pct') + '%', show(col(t, r, 'with_accuracy'), 'with_accuracy') + ' / ' + show(col(t, r, 'games'), 'games') + '판', col(t, r, 'time_class') === 'blitz' ? 'fill--weak' : 'fill--ink'));
+        });
+      },
+      // Q7 이탈리안 바리에이션 점수율 막대 (진단 탭)
+      // 막대 길이 = SQL의 score_pct, 점선 = Q2의 Italian Game 점수율, 색 = SQL의 bar_group (none / small / above / below)
+      q7bar: function (box) {
+        var t = table('q7', Q7[q7bar]);
+        var avg = lookup('q2:' + Q2[q7bar] + ':family_name=Italian Game:score_pct').raw;
+        var FILL = { above: 'fill--above', below: 'fill--below', small: 'fill--small' };
+        t.rows.forEach(function (r) {
+          var group = col(t, r, 'bar_group');
+          var child = col(t, r, 'parent_id') !== null;
+          var label = (child ? '└ ' : '') + col(t, r, 'name_ko');
+          var row;
+          if (group === 'none') {   // 0판: 막대 없이 '—'
+            row = barRow(label, '0', '—', '', '', avg);
+            row.querySelector('.fill').remove();
+          } else {
+            row = barRow(label, col(t, r, 'score_pct'), col(t, r, 'score_pct') + '%', show(col(t, r, 'games'), 'games') + '판', FILL[group], avg);
+          }
+          row.classList.add('bar-row--' + group);
+          if (child) row.classList.add('bar-row--child');
+          box.appendChild(row);
         });
       },
       // Q7 이탈리안 바리에이션: SQL 결과 표를 그대로 옮긴다.
@@ -869,16 +887,6 @@
           li.appendChild(el('span', 'num', col(t, r, 'score_pct') + '% · ' + show(col(t, r, 'games'), 'games') + '판'));
           ul.appendChild(li);
         });
-      },
-      // 레퍼토리 탭: 계열별 승·무·패와 점수율
-      rep: function (ul) {
-        var t = table('q5', 0);
-        t.rows.forEach(function (r) {
-          var li = el('li');
-          li.appendChild(el('span', '', WORD[col(t, r, 'my_side')] + ' ' + col(t, r, 'family_name') + ' — ' + col(t, r, 'note')));
-          li.appendChild(el('span', 'num', col(t, r, 'wins') + '승 ' + col(t, r, 'draws') + '무 ' + col(t, r, 'losses') + '패 · ' + (col(t, r, 'score_pct') === null ? 'NULL' : col(t, r, 'score_pct') + '%')));
-          ul.appendChild(li);
-        });
       }
     };
 
@@ -903,6 +911,9 @@
       document.querySelectorAll('.seg button[data-color]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.color === color)); });
       document.querySelectorAll('.seg button[data-q7color]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q7color === q7color)); });
       document.querySelectorAll('[data-q7name]').forEach(function (e) { e.textContent = WORD[q7color]; });
+      document.querySelectorAll('.seg button[data-q7bar]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q7bar === q7bar)); });
+      document.querySelectorAll('[data-q7barname]').forEach(function (e) { e.textContent = WORD[q7bar]; });
+      document.querySelectorAll('[data-q7avg]').forEach(function (e) { e.textContent = lookup('q2:' + Q2[q7bar] + ':family_name=Italian Game:score_pct').raw; });
     }
 
     // 탭: 주소 끝(#diag 등)으로 어느 탭을 볼지 정한다
@@ -939,6 +950,9 @@
     });
     document.querySelectorAll('.seg button[data-q7color]').forEach(function (b) {
       b.addEventListener('click', function () { q7color = b.dataset.q7color; render(); });
+    });
+    document.querySelectorAll('.seg button[data-q7bar]').forEach(function (b) {
+      b.addEventListener('click', function () { q7bar = b.dataset.q7bar; render(); });
     });
     document.getElementById('generated').textContent = window.RESULTS_GENERATED || '알 수 없음';
     render();

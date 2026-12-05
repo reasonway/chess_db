@@ -4560,3 +4560,257 @@ sql/02_data.sql | 12 ++++++++++++
  1 file changed, 12 insertions(+)
 --- a/sql/02_data.sql
 ```
+
+## 2026-12-06 01:37:23 · Commit Q7 work
+
+```
+cd C:\Users\leeeu\Documents\chess-db
+$msg = @'
+Q7: 이탈리안 게임 바리에이션 단위 분석 추가
+
+- variations 테이블 (8행, parent_id 자기 참조, eco_url에 REGEXP로 연결)
+- 01_schema / build_sql.py -> 02_data / 03_check 수정, DB 재구축
+- sql/analysis/q7_italian_variations.sql: 백·흑 따로, 0판 포함 LEFT JOIN
+- 레퍼토리 탭에 바리에이션 표 + 백·흑 전환, 데이터 탭 테이블 연결 그림에 variations
+- results.js 다시 생성, 캡처, process-log 기록
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+'@
+$p = "$env:TEMP\commitmsg.txt"; [IO.File]::WriteAllText($p, $msg, (New-Object Text.UTF8Encoding $false))
+git add CLAUDE.md docs/data/results.js docs/index.html docs/process-log.md logs/run-log.md sql/01_schema.sql sql/02_data.sql sql/03_check.sql sql/analysis/q0_data_summary.sql sql/analysis/q7_italian_variations.sql tools/build_sql.py screenshots/20261206_web_레퍼토리Q7_1280.png screenshots/20261206_web_레퍼토리Q7_375.png; if ($?) { git commit -q -F $p }; git log --oneline -1; git status --short
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/01_schema.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/03_check.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q0_data_summary.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/build_sql.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/analysis/q7_italian_variations.sql', LF will be replaced by CRLF the next time Git touches it
+35420ec Q7: 이탈리안 게임 바리에이션 단위 분석 추가
+```
+
+## 2026-12-06 01:45:18 · Locate cards and chart functions to change
+
+```
+grep -n "레퍼토리 실전 등장\|id=\"rep\"\|id=\"data\"\|Q7: 이탈리안\|<!-- Q7\|data-chart=\"rep\"\|data-list=\"rep\"\|data-chart=\"q3\"\|rep: function\|q3: function\|// 레퍼토리 실전\|// Q3 첫 응수\|// 레퍼토리 탭: 계열별\|테이블 연결</h2>\|<article class=\"card\">$" docs/index.html
+```
+
+결과:
+
+```
+351:          <article class="card">
+360:          <article class="card">
+372:        <article class="card">
+373:          <div class="card__head"><h2 class="card__title">레퍼토리 실전 등장</h2><span class="note">막대 = 그 색으로 둔 판 중 이 계열이 나온 비율</span></div>
+374:          <div class="bars" data-chart="rep"></div>
+385:        <article class="card">
+447:      <section class="panel" id="rep" role="tabpanel" aria-labelledby="tab-rep" hidden>
+449:          <article class="card">
+452:            <div class="bars" data-chart="rep"></div>
+453:            <ul class="list" data-list="rep"></ul>
+460:          <article class="card">
+463:            <div class="bars" data-chart="q3"></div>
+470:        <!-- Q7: 이탈리안 게임 바리에이션 (백·흑 전환은 이 카드에만 걸린다) -->
+471:        <article class="card">
+489:      <section class="panel" id="data" role="tabpanel" aria-labelledby="tab-data" hidden>
+491:          <article class="card">
+510:        <article class="card">
+511:          <h2 class="card__title">테이블 연결</h2>
+542:          <article class="card">
+553:          <article class="card">
+727:      // 레퍼토리 실전 등장 (Q5 share_pct)
+728:      rep: function (box) {
+735:      // Q3 첫 응수 비율 (share_pct)
+736:      q3: function (box) {
+873:      // 레퍼토리 탭: 계열별 승·무·패와 점수율
+874:      rep: function (ul) {
+```
+
+## 2026-12-06 01:45:47 · Add bar_group to Q7 and run it
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\q7_sql.py" C:/Users/leeeu/Documents/chess-db; cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\q7_italian_variations.sql"
+```
+
+결과:
+
+```
+2 1 1
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size | bar_group |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+| white    |            1 |      NULL | 지우코 피아니시모         |     1 |    0 |     0 |      1 |       0.0 | small       | small     |
+| white    |            2 |      NULL | 나이트 어택               |   133 |   85 |     4 |     44 |      65.4 | ok          | above     |
+| white    |            3 |         2 | 폴레리오                  |    17 |   11 |     0 |      6 |      64.7 | ok          | above     |
+| white    |            4 |         2 | 프리츠                    |    16 |   10 |     0 |      6 |      62.5 | ok          | below     |
+| white    |            5 |         2 | 울베슈타드                |     2 |    1 |     0 |      1 |      50.0 | small       | small     |
+| white    |            6 |         2 | 트랙슬러                  |    24 |   13 |     1 |     10 |      56.3 | ok          | below     |
+| white    |            7 |      NULL | 헝가리안 디펜스           |     4 |    0 |     0 |      4 |       0.0 | small       | small     |
+| white    |            8 |      NULL | 에반스 갬빗               |    59 |   37 |     1 |     21 |      63.6 | ok          | above     |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size | bar_group |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+| black    |            1 |      NULL | 지우코 피아니시모         |    36 |   23 |     2 |     11 |      66.7 | ok          | above     |
+| black    |            2 |      NULL | 나이트 어택               |    44 |   24 |     2 |     18 |      56.8 | ok          | below     |
+| black    |            3 |         2 | 폴레리오                  |    43 |   24 |     2 |     17 |      58.1 | ok          | below     |
+| black    |            4 |         2 | 프리츠                    |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+| black    |            5 |         2 | 울베슈타드                |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+| black    |            6 |         2 | 트랙슬러                  |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+| black    |            7 |      NULL | 헝가리안 디펜스           |     0 |    0 |     0 |      0 |      NULL | none        | none      |
+| black    |            8 |      NULL | 에반스 갬빗               |     0 |    0 |     0 |      0 |      NULL | none        | none      |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+-----------+
+```
+
+## 2026-12-06 01:46:41 · Apply diag/repertoire/data tab changes
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\q7_web2.py" C:/Users/leeeu/Documents/chess-db
+```
+
+결과:
+
+```
+data-chart="rep" 0
+data-list="rep" 0
+data-chart="q3" 0
+rep: function 0
+q3: function 0
+__REP_LIST__ 0
+레퍼토리 실전 등장 0
+```
+
+## 2026-12-06 01:46:49 · Show the list code and syntax-check the page script
+
+```
+sed -n '/var LISTS = {/,/^    };/p' docs/index.html && grep -n "CHARTS = {" docs/index.html && sed -n '/CHARTS = {/,/score: function/p' docs/index.html | head -5 && node -e "
+const fs=require('fs');const h=fs.readFileSync('docs/index.html','utf8');const m=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)];m.forEach(x=>{try{new Function(x[1]);console.log('script OK')}catch(e){console.log('ERR',e.message)}})" 2>&1 || echo "node 없음"
+```
+
+결과:
+
+```
+var LISTS = {
+      // 강점 카드: 강한 Top 3 목록
+      strong: function (ul) {
+        var t = table('q6', Q6[ul.dataset.color].strong);
+        t.rows.forEach(function (r, i) {
+          var li = el('li');
+          li.appendChild(el('span', '', (i === 0 ? '1위 ' : i === 1 ? '2위 ' : '3위 ') + col(t, r, 'family_name')));
+          li.appendChild(el('span', 'num', col(t, r, 'score_pct') + '% · ' + show(col(t, r, 'games'), 'games') + '판'));
+          ul.appendChild(li);
+        });
+      }
+    };
+726:    var CHARTS = {
+    var CHARTS = {
+      // 진단: 20판 이상 계열 점수율 (Q6 7·8번 표). 강한·약한 Top 3에 든 계열은 Q6 표에 이름이 있는지로 색을 고른다
+      // c = 그 막대 묶음의 색 (HTML의 data-color)
+      score: function (box, c) {
+script OK
+```
+
+## 2026-12-06 01:47:00 · Re-export and compare all results with MySQL
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py | Select-Object -Last 2; python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\check_results.py" . | Select-Object -Last 3
+```
+
+결과:
+
+```
+q7_italian_variations.sql: 결과 표 2개
+저장: docs\data\results.js
+q6 tables 8 rows 34
+q7 tables 2 rows 16
+MISMATCHES: 0
+```
+
+## 2026-12-06 01:48:40 · Check the 375px wrapper file in the scratchpad
+
+```
+$sp="C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad"; Get-ChildItem $sp -Filter "frame*" | Select-Object Name; if (Test-Path "$sp\frame375.html") { Get-Content "$sp\frame375.html" -Raw }
+```
+
+결과:
+
+```
+Name         
+----         
+frame375.html
+<!DOCTYPE html><html><body style="margin:0;background:#000"><iframe src="http://localhost:8765/index.html?id=eeeuro&v=788358761#rep" width="375" height="3400" style="border:0;display:block"></iframe></body></html>
+```
+
+## 2026-12-06 01:49:16 · Save the script with a BOM and run it
+
+```
+$f="C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\shots.ps1"; $t=[IO.File]::ReadAllText($f,[Text.Encoding]::UTF8); [IO.File]::WriteAllText($f,$t,(New-Object Text.UTF8Encoding $true)); & $f
+```
+
+결과:
+
+```
+C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_1280.png  1280x2431
+C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_375.png  375x4000
+C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_레퍼토리Q7_1280.png  1280x891
+C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_레퍼토리Q7_375.png  375x1243
+```
+
+## 2026-12-06 01:49:36 · Fix the script syntax and run it again
+
+```
+$f="C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\shots.ps1"; $t=[IO.File]::ReadAllText($f,[Text.Encoding]::UTF8); $t=$t.Replace("name='진단'}, )","name='진단'})"); [IO.File]::WriteAllText($f,$t,(New-Object Text.UTF8Encoding $true)); Select-String -Path $f -Pattern 'tabs =|Shot |Trim \$raw' | ForEach-Object Line; & $f
+```
+
+결과:
+
+```
+$tabs = @(@{hash=''; name='진단'})
+  Shot ('file:///' + ($frame -replace '\\','/')) 600 8000 $raw
+  Trim $raw (Join-Path $out "20261206_web_$($t.name)_375.png") 375
+C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_375.png  375x5655
+```
+
+## 2026-12-06 01:49:43 · Crop the bottom graph of the 375 screenshot for a closer look
+
+```
+Add-Type -AssemblyName System.Drawing; $b=[System.Drawing.Bitmap]::FromFile("C:\Users\leeeu\Documents\chess-db\screenshots\20261206_web_진단_375.png"); $c=$b.Clone((New-Object System.Drawing.Rectangle 0,4900,375,755),$b.PixelFormat); $c.Save("C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\q7crop.png"); $b.Dispose(); $c.Dispose()
+```
+
+결과:
+
+```
+{
+  "stdout": "",
+  "stderr": "",
+  "interrupted": false,
+  "isImage": false
+}
+```
+
+## 2026-12-06 01:50:12 · Add the process-log entry, update CLAUDE.md and show changed files
+
+```
+python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\layout_log.py" .; git status --short
+```
+
+결과:
+
+```
+ok
+ M CLAUDE.md
+ M docs/data/results.js
+ M docs/index.html
+ M docs/process-log.md
+ M logs/run-log.md
+ M "screenshots/20261206_web_\353\240\210\355\215\274\355\206\240\353\246\254Q7_1280.png"
+ M "screenshots/20261206_web_\353\240\210\355\215\274\355\206\240\353\246\254Q7_375.png"
+ M "screenshots/20261206_web_\354\247\204\353\213\250_1280.png"
+ M "screenshots/20261206_web_\354\247\204\353\213\250_375.png"
+ M sql/analysis/q7_italian_variations.sql
+```
