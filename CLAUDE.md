@@ -73,8 +73,9 @@
 | results | Chess.com 결과 코드 → win/draw/loss | 11행 |
 | games | 대국 1판 | 1,708행. result_code, opening_id 참조. my_accuracy는 NULL 가능(669판) |
 | repertoire | 학생이 공부 중인 계열 (직접 작성, `build_sql.py`의 REPERTOIRE) | 3행 (2026-12-04): 백 Italian Game(메모 2026-12-04 변경: 에반스 갬빗, 폴레리오 디펜스 위주로 공부), 흑 Sicilian Defense(엑셀드래곤, 안티 시실리안 대응 포함), 흑 Nimzo-Indian Defense(1.d4 상대). 계열 단위만 분석하고 세부 라인은 향후 계획 |
+| variations | 이탈리안 게임 바리에이션 (직접 작성, `build_sql.py`의 VARIATIONS) | 8행 (2026-12-06). parent_id는 자기 자신 참조(폴레리오·프리츠·울베슈타드·트랙슬러 → 나이트 어택). 오프닝 연결은 eco_url에 url_pattern을 REGEXP로 맞춤(새 칼럼 없음). Chess.com이 이름 붙인 바리에이션만 |
 
-입력 순서: families, results → openings → games → repertoire (순서가 틀리면 Error 1452).
+입력 순서: families, results → openings → games → repertoire → variations(부모 행 먼저) (순서가 틀리면 Error 1452).
 상대(opponents) 테이블은 만들지 않기로 했다. 상대가 거의 겹치지 않기 때문이다(1,947판에 1,859명).
 
 ### 분석 질문
@@ -84,6 +85,7 @@
 - Q5 레퍼토리 계열이 실전에서 몇 판 나왔나, 0판 포함 (LEFT JOIN)
 - Q4(보조) 정확도 NULL과 평균 정확도 (COUNT(*) vs COUNT(컬럼), AVG)
 - Q6 약한 오프닝과 강한 오프닝 (판 수 기준 이상, 승률 순) → 진단 리포트의 강한·약한 Top 3와 공부 추천 카드의 근거. 정할 것: 기준 판 수, 계열 단위 vs 세부 오프닝 단위, 승률 정의(Q1처럼 점수율로 할지)
+- Q7 (2026-12-06) 이탈리안 게임 바리에이션별 판 수·승무패·점수율, 백·흑 따로, 0판 포함 (LEFT JOIN, REGEXP) → 레퍼토리 탭 표
 - 질문별 최종 SQL은 `sql/analysis/`에 둔다(2026-11-27 Q1·Q2 옮김, 학생 결정). 첫 버전은 `sql/drafts/`.
 
 ### 데이터 범위

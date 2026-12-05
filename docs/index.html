@@ -145,6 +145,12 @@
     .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
     .legend .dash { width: 0; height: 12px; border-left: 2px dashed #fff; border-radius: 0; margin-right: 6px; }
 
+    /* ---------- Q7 이탈리안 바리에이션 표 ---------- */
+    .var-table td.indent { padding-left: 22px; }                     /* 나이트 어택의 하위 항목은 들여쓰기 */
+    .var-table td.indent::before { content: "└ "; color: var(--muted); }
+    .var-table tr.is-small td, .var-table tr.is-none td { color: var(--muted); }   /* 10판 미만·0판은 회색 */
+    .tag--ref { margin-left: 6px; padding: 0 8px; font-size: 11px; font-weight: 500; }
+
     /* ---------- 카드 아래 버튼: 표로 보기, SQL 보기 ---------- */
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
     /* 닫혀 있으면 [표로 보기][SQL 보기]가 한 줄, 표를 펼치면 표가 아래 줄을 다 쓴다 */
@@ -160,7 +166,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
     th { color: var(--muted); font-weight: 500; white-space: nowrap; }
-    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }   /* 숫자는 중간에서 줄을 바꾸지 않는다 */
 
     /* ---------- SQL 패널 (오른쪽에서 열림): 고정폭 글꼴, 어두운 배경에서도 읽히는 밝은 글자 ---------- */
     dialog.sql-panel { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(720px, 100vw); max-width: 100vw; height: 100vh; max-height: 100vh; padding: 0; border: 0; border-left: 1px solid var(--line-2); border-radius: var(--radius) 0 0 var(--radius); background: #0b0b0b; color: var(--ink); }
@@ -214,6 +220,7 @@
       .q2-row > .wdl, .q2-row > .q2-bar-head { grid-column: 1 / -1; grid-row: 2; }
       .bar-row__label { white-space: normal; }   /* 좁은 화면에서는 계열 이름을 자르지 않고 줄을 바꾼다 */
       .switch { margin-left: 0; }
+      .var-table th, .var-table td { padding-right: 6px; }   /* 좁은 화면: 바리에이션 표 칸 간격을 줄인다 */
       dialog.sql-panel { border-radius: 0; }
     }
   </style>
@@ -460,6 +467,22 @@
             </div>
           </article>
         </div>
+        <!-- Q7: 이탈리안 게임 바리에이션 (백·흑 전환은 이 카드에만 걸린다) -->
+        <article class="card">
+          <div class="card__head">
+            <span class="tag">Q7</span><h2 class="card__title">이탈리안 바리에이션 (<span data-q7name>백</span>)</h2>
+            <div class="switch"><span class="tag tag--switch">백·흑 전환</span>
+              <div class="seg" role="group" aria-label="이탈리안 바리에이션 색 고르기">
+                <button type="button" data-q7color="white" aria-pressed="true">백</button>
+                <button type="button" data-q7color="black" aria-pressed="false">흑</button>
+              </div>
+            </div>
+          </div>
+          <div class="tbl-wrap" data-chart="q7"></div>
+          <p class="note">들여 쓴 항목은 나이트 어택의 하위 항목이다. 하위 항목 합계는 전체와 다를 수 있음. 회색 = 10판 미만(참고용), — = 0판.</p>
+          <p class="note">Chess.com이 이름을 붙인 바리에이션만 셈. 블랙번 실링처럼 이름 없는 수순은 빠져 있음</p>
+          <div class="actions"><button class="btn" type="button" data-sql="q7">SQL 보기</button></div>
+        </article>
       </section>
 
       <!-- ============ 데이터·SQL 탭 ============ -->
@@ -487,13 +510,15 @@
         <article class="card">
           <h2 class="card__title">테이블 연결</h2>
           <p class="card__lead">화살표는 외래키(FK) 방향이다. 화살표 위 글자는 연결에 쓰는 칸이고, 화살표 끝의 테이블에서는 그 칸이 기본키(PK)다.</p>
-          <svg class="erd" viewBox="0 0 760 320" role="img" aria-label="games가 openings와 results를, openings와 repertoire가 families를 참조한다">
+          <svg class="erd" viewBox="0 0 760 320" role="img" aria-label="games가 openings와 results를, openings와 repertoire와 variations가 families를 참조한다. variations는 자기 자신(parent_id)도 참조한다">
             <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
             <g><rect x="20" y="110" width="180" height="72"/><text class="t" x="34" y="136">games</text><text class="s" x="34" y="156">PK game_id</text><text class="s" x="34" y="173"><tspan data-v="q0:2:table_name=games:row_count">–</tspan>행</text></g>
             <g><rect x="290" y="110" width="180" height="72"/><text class="t" x="304" y="136">openings</text><text class="s" x="304" y="156">PK opening_id</text><text class="s" x="304" y="173"><tspan data-v="q0:2:table_name=openings:row_count">–</tspan>행</text></g>
             <g><rect x="560" y="110" width="180" height="72"/><text class="t" x="574" y="136">families</text><text class="s" x="574" y="156">PK family_id</text><text class="s" x="574" y="173"><tspan data-v="q0:2:table_name=families:row_count">–</tspan>행</text></g>
             <g><rect x="20" y="240" width="180" height="72"/><text class="t" x="34" y="266">results</text><text class="s" x="34" y="286">PK result_code</text><text class="s" x="34" y="303"><tspan data-v="q0:2:table_name=results:row_count">–</tspan>행</text></g>
             <g><rect x="560" y="8" width="180" height="72"/><text class="t" x="574" y="34">repertoire</text><text class="s" x="574" y="54">PK repertoire_id</text><text class="s" x="574" y="71"><tspan data-v="q0:2:table_name=repertoire:row_count">–</tspan>행</text></g>
+            <g><rect x="290" y="8" width="180" height="88"/><text class="t" x="304" y="34">variations</text><text class="s" x="304" y="54">PK variation_id</text><text class="s" x="304" y="71">FK parent_id → 자신</text><text class="s" x="304" y="88"><tspan data-v="q0:2:table_name=variations:row_count">–</tspan>행</text></g>
+            <line x1="470" y1="70" x2="574" y2="108"/><text class="k" x="508" y="70" text-anchor="middle">family_id</text>
             <line x1="200" y1="146" x2="288" y2="146"/><text class="k" x="244" y="139" text-anchor="middle">opening_id</text>
             <line x1="470" y1="146" x2="558" y2="146"/><text class="k" x="514" y="139" text-anchor="middle">family_id</text>
             <line x1="110" y1="182" x2="110" y2="238"/><text class="k" x="118" y="214">result_code</text>
@@ -505,6 +530,7 @@
             <dt><code>families</code></dt><dd>Lichess 공개 데이터의 오프닝 계열 1개 = 1행. 다른 테이블이 참조하는 기준 목록이다.</dd>
             <dt><code>results</code></dt><dd>Chess.com 결과 코드(resigned, timeout 등) 1개 = 1행. 승·무·패 중 무엇인지를 담는다.</dd>
             <dt><code>repertoire</code></dt><dd>내가 공부 중인 계열 1개 = 1행. 어느 색으로 두는지와 메모를 담는다.</dd>
+            <dt><code>variations</code></dt><dd>이탈리안 게임 바리에이션 1개 = 1행 (직접 작성). 상위 항목(parent_id)과 Chess.com 주소에 맞출 패턴(url_pattern)을 담는다.</dd>
           </dl>
           <div class="actions">
             <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q0:2" data-cols="table_name,row_count"></div></details>
@@ -602,6 +628,8 @@
     var Q6 = { white: { weak: 0, strong: 1, all: 6 }, black: { weak: 2, strong: 3, all: 7 } };
     var Q2 = { white: 0, black: 1 };
     var color = 'black';   // 백·흑 토글: Q2 Top 10 카드에만 쓴다
+    var Q7 = { white: 0, black: 1 };
+    var q7color = 'white';   // Q7 이탈리안 바리에이션 카드의 백·흑 토글 (Q2 토글과 따로 움직인다)
 
     function table(key, i) { return R[key].tables[+i]; }
     function col(t, row, name) { return row[t.columns.indexOf(name)]; }
@@ -732,6 +760,33 @@
           box.appendChild(barRow(label, col(t, r, 'analyzed_pct'), col(t, r, 'analyzed_pct') + '%', show(col(t, r, 'with_accuracy'), 'with_accuracy') + ' / ' + show(col(t, r, 'games'), 'games') + '판', col(t, r, 'time_class') === 'blitz' ? 'fill--weak' : 'fill--ink'));
         });
       },
+      // Q7 이탈리안 바리에이션: SQL 결과 표를 그대로 옮긴다.
+      // 0판·10판 미만 구분은 SQL의 sample_size 값(none / small / ok)을 보고 정한다 (페이지는 숫자를 비교하지 않는다)
+      q7: function (box) {
+        var t = table('q7', Q7[q7color]);
+        var cols = [['name_ko', '바리에이션'], ['games', '판 수'], ['wins', '승'], ['draws', '무'], ['losses', '패'], ['score_pct', '점수율(%)']];
+        var tbl = el('table', 'var-table');
+        var head = tbl.createTHead().insertRow();
+        cols.forEach(function (c, i) { head.appendChild(el('th', i ? 'n' : '', c[1])); });
+        var tb = tbl.createTBody();
+        t.rows.forEach(function (r) {
+          var size = col(t, r, 'sample_size');
+          var tr = tb.insertRow();
+          if (size !== 'ok') tr.className = 'is-' + size;
+          cols.forEach(function (c, i) {
+            var td = tr.insertCell();
+            if (i === 0) {   // 이름 칸: 하위 항목이면 들여쓰기, 10판 미만이면 '참고용'
+              if (col(t, r, 'parent_id') !== null) td.className = 'indent';
+              td.appendChild(document.createTextNode(col(t, r, 'name_ko')));
+              if (size === 'small') td.appendChild(el('span', 'tag tag--ref', '참고용'));
+            } else {         // 숫자 칸: 0판이면 '—'
+              td.className = 'n';
+              td.textContent = size === 'none' ? '—' : show(col(t, r, c[0]), c[0]);
+            }
+          });
+        });
+        box.replaceChildren(tbl);
+      },
       // Q2 Top 10: 승·무·패 막대 + 판 수 + 점수율 + ±점
       q2: function (box) {
         var t = table('q2', Q2[color]);
@@ -845,7 +900,9 @@
       document.querySelectorAll('[data-list]').forEach(function (ul) { ul.replaceChildren(); LISTS[ul.dataset.list](ul); });
       document.querySelectorAll('[data-board]').forEach(drawBoard);
       document.querySelectorAll('[data-colorname]').forEach(function (e) { e.textContent = WORD[color]; });
-      document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.color === color)); });
+      document.querySelectorAll('.seg button[data-color]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.color === color)); });
+      document.querySelectorAll('.seg button[data-q7color]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q7color === q7color)); });
+      document.querySelectorAll('[data-q7name]').forEach(function (e) { e.textContent = WORD[q7color]; });
     }
 
     // 탭: 주소 끝(#diag 등)으로 어느 탭을 볼지 정한다
@@ -877,8 +934,11 @@
     document.getElementById('sql-close').addEventListener('click', function () { panel.close(); });
     panel.addEventListener('click', function (e) { if (e.target === panel) panel.close(); });   // 바깥(어두운 곳)을 누르면 닫기
 
-    document.querySelectorAll('.seg button').forEach(function (b) {
+    document.querySelectorAll('.seg button[data-color]').forEach(function (b) {
       b.addEventListener('click', function () { color = b.dataset.color; render(); });
+    });
+    document.querySelectorAll('.seg button[data-q7color]').forEach(function (b) {
+      b.addEventListener('click', function () { q7color = b.dataset.q7color; render(); });
     });
     document.getElementById('generated').textContent = window.RESULTS_GENERATED || '알 수 없음';
     render();

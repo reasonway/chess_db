@@ -3957,3 +3957,606 @@ grep -n -A8 '## 출처' README.md
 39-- 체스 말 그림 (`docs/img/pieces/`): Chess pieces: cburnett, via Lichess. 저작자 Colin M.L. Burnett, 라이선스 GPLv2+ (lila 저장소 COPYING.md 기준). 원본 https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
 40-- 진단 탭 체스판의 대표 국면(`docs/data/positions.js`): 사람이 손으로 정한 것. DB 결과가 아님
 ```
+
+## 2026-12-06 01:12:37 · Log the step, note it in CLAUDE.md, and commit
+
+```
+cat >> docs/process-log.md <<'EOF'
+
+## 2026-12-06 · 진단 카드에 오프닝 국면 체스판 넣기
+
+- 한 일:
+  - 말 그림: Lichess cburnett SVG 12개를 `docs/img/pieces/`에 내려받았다(고치지 않음). lila 저장소 COPYING.md를 확인한 결과 `public/piece/cburnett`는 저작자 Colin M.L. Burnett, 라이선스 **GPLv2+**다. README 「출처」, 리포트 맨 아래(사진 출처 옆), `docs/img/pieces/README.md`에 표기했다.
+  - 국면: `docs/data/positions.js`에 계열 이름 → FEN, 하이라이트 두 칸, 수순을 적었다(Pirc Defense, Ruy Lopez, Italian Game). 파일 맨 위 주석 "대표 국면은 사람이 손으로 정한 것. DB 결과가 아님".
+  - 그리는 방식: 카드에 나올 계열은 지금처럼 results.js(Q6 결과)가 정하고, 페이지가 그 이름으로 positions.js를 찾아 8x8 칸(div)에 FEN을 옮겨 그린다. 외부 라이브러리 없음. 흑 카드(흑 약점 Ruy Lopez, 흑 강점 Italian Game)는 판을 뒤집어 흑이 아래. 칸 색 밝은 #3a3a3a / 어두운 #262626, 하이라이트는 반투명 골드. 판 아래에 수순을 작은 회색 글씨로.
+  - 크기: 1024px 이상 190px(카드 오른쪽), 768~1023px 140px, 767px 이하는 숫자 아래로 내려 카드 가로를 꽉 채움(375px에서 293px).
+  - 흑 강점 카드 제목을 "상대의 Italian Game"으로 바꿨다.
+  - 확인: 4개 판 모두 칸 64개·말 32개·하이라이트 2칸, 깨진 그림 0개, 375px에서 가로 넘침 없음. positions.js에 없는 계열이면 판이 사라지고 카드만 남는 것을 확인했다(브라우저 메모리에서 Ruy Lopez 항목만 지워 시험, 파일은 그대로). SQL과 results.js는 바꾸지 않았다.
+  - 캡처: `screenshots/20261206_web_진단_{1280,768,375}.png` 다시 찍음(375px은 체스판이 보이는 첫 카드 위치).
+- AI 제안 (학생 확인 필요):
+  - 판 크기를 190px로 하고, 카드가 두 칸인 중간 너비(768~1023px)에서는 140px로 줄였다(768px에서 190px이면 숫자 칸이 너무 좁아짐).
+  - 국면 위치와 수순을 카드 숫자와 같은 줄에 두고, 제목은 위에 그대로 두었다.
+  - 말 그림 라이선스 표기를 `docs/img/pieces/README.md`에도 따로 남겼다(GPL은 라이선스 안내를 함께 두는 것이 원칙이라서).
+- 내 판단·수정: "진단 카드가 심심해서 체스 유튜브 썸네일처럼 판 그림을 넣기로 함.
+    국면은 DB에서 뽑을 수도 있었지만 범위를 줄이려고 손으로 정함(그래서 positions.js에 그 사실을 적음).
+    말 그림은 Lichess cburnett을 출처 표기하고 사용"
+- 최종 결정과 이유: 위 내 판단과 같음. 화면의 숫자는 여전히 SQL 결과에서만 나오고, 체스판은 숫자가 없는 그림이라 손으로 정한 것임을 파일과 README에 밝혔다.
+- 새로 이해한 것: FEN은 판을 한 줄 글자로 적는 방법이다. 8번 줄부터 '/'로 나누고, 숫자는 빈 칸 수, 대문자는 백, 소문자는 흑이다.
+EOF
+python - <<'EOF'
+p='CLAUDE.md'
+s=open(p,encoding='utf-8').read()
+old='- 아직 정하지 않은 것: 저장소가 Public인지'
+assert s.count(old)==1
+s=s.replace(old,'- 2026-12-06 진단 카드 체스판: 국면은 `docs/data/positions.js`(사람이 손으로 정함, DB 결과 아님). 카드의 계열은 results.js가 정하고 그 이름으로 찾는다. 없는 계열이면 판을 그리지 않는다. 말 그림은 Lichess cburnett(Colin M.L. Burnett, GPLv2+), 출처 표기 필수. 색은 검정 배경 + 샴페인 골드(#d4b47a).\n'+old)
+open(p,'w',encoding='utf-8',newline='').write(s)
+EOF
+git add CLAUDE.md README.md docs/index.html docs/data/positions.js docs/img/pieces docs/process-log.md logs/run-log.md screenshots/20261206_web_*.png && printf '진단 카드에 오프닝 국면 체스판 추가\n\n- Lichess cburnett 말 SVG 12개 (Colin M.L. Burnett, GPLv2+), 출처를 README·페이지·pieces/README.md에 표기\n- docs/data/positions.js: 손으로 정한 대표 국면 3개 (DB 결과 아님)\n- 카드의 계열(results.js)로 국면을 찾아 8x8로 그림, 흑 카드는 뒤집음, 없는 계열은 판 생략\n- 흑 강점 카드 제목 "상대의 Italian Game"\n- 캡처 다시 찍음, process-log 기록\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' > "$TEMP/cm.txt" && git commit -q -F "$TEMP/cm.txt" && git log --oneline -1 && git status --short
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/data/positions.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/img/pieces/README.md', LF will be replaced by CRLF the next time Git touches it
+92ea84d 진단 카드에 오프닝 국면 체스판 추가
+```
+
+## 2026-12-06 01:32:02 · Show schema, check SQL, and build script outline
+
+```
+cat sql/01_schema.sql && echo ==== && cat sql/03_check.sql && echo ==== && grep -n 'REPERTOIRE\|repertoire\|def \|eco_url\|write\|INSERT' tools/build_sql.py | head -60
+```
+
+결과:
+
+```
+-- 01_schema.sql : 데이터베이스와 테이블 만들기 (MySQL 8)
+-- 실행 순서: 01_schema.sql -> 02_data.sql -> 03_check.sql
+
+DROP DATABASE IF EXISTS chess_project;          -- 다시 실행할 때 처음부터 새로 만들기 위해 지운다
+CREATE DATABASE chess_project DEFAULT CHARACTER SET utf8mb4;
+USE chess_project;
+
+-- 오프닝 계열 (Lichess 공개 데이터 기준). 다른 테이블이 참조하는 '기준 목록'
+CREATE TABLE families (
+    family_id    INT          PRIMARY KEY,
+    family_name  VARCHAR(80)  NOT NULL UNIQUE      -- 예: 'Sicilian Defense'
+);
+
+-- 결과 코드표: Chess.com 결과 코드를 승/무/패로 묶는다
+CREATE TABLE results (
+    result_code     VARCHAR(30)  PRIMARY KEY,      -- 예: 'resigned'
+    outcome         VARCHAR(4)   NOT NULL,         -- 'win' / 'draw' / 'loss'
+    description_ko  VARCHAR(50)
+);
+
+-- 세부 오프닝 (Chess.com이 붙인 이름). 각 오프닝은 계열 하나에 속한다
+CREATE TABLE openings (
+    opening_id    INT           PRIMARY KEY,
+    eco_code      CHAR(3),                         -- 예: 'B36' (ECO 분류기호)
+    eco_url       VARCHAR(255)  NOT NULL UNIQUE,   -- Chess.com 오프닝 주소
+    opening_name  VARCHAR(200)  NOT NULL,
+    -- family_id는 NULL을 허용한다 (2026-11-26 변경, 처음에는 NOT NULL).
+    -- 이유: Chess.com이 이름을 붙이지 못한 'Undefined' 오프닝은 서로 다른 첫 수(1.a4, 1.Nh3)의 판이
+    --       주소 하나를 같이 써서 계열 하나로 정할 수 없다. families는 Lichess 데이터를 그대로 두는 것이
+    --       원칙이라 '미분류' 행을 만들지 않고, 계열을 '모름'(NULL)으로 둔다.
+    --       NULL이어도 FOREIGN KEY는 그대로 동작한다 (값이 있으면 families에 있는 값이어야 한다).
+    family_id     INT           NULL,
+    family_match  VARCHAR(6)    NOT NULL,          -- 'auto' = 이름으로 자동 연결, 'manual' = 직접 연결, 'none' = 계열 없음(family_id NULL)
+    FOREIGN KEY (family_id) REFERENCES families(family_id)
+);
+
+-- 대국 1판 = 1행
+CREATE TABLE games (
+    game_id       BIGINT        PRIMARY KEY,       -- 대국 주소 끝의 번호
+    played_at     DATETIME      NOT NULL,          -- 대국 종료 시각 (한국 시간)
+    time_class    VARCHAR(10)   NOT NULL,          -- 'blitz' / 'rapid'
+    time_control  VARCHAR(10)   NOT NULL,          -- 예: '180+2' (3분 + 수당 2초)
+    rated         BOOLEAN       NOT NULL,          -- 1 = 레이팅 반영 대국
+    my_color      VARCHAR(5)    NOT NULL,          -- 'white' / 'black'
+    my_rating     INT           NOT NULL,
+    opp_rating    INT           NOT NULL,
+    first_moves   VARCHAR(20),                     -- 예: '1.e4 c5'
+    my_accuracy   DECIMAL(5,2),                    -- 분석하지 않은 판은 NULL
+    result_code   VARCHAR(30)   NOT NULL,
+    opening_id    INT           NOT NULL,
+    FOREIGN KEY (result_code) REFERENCES results(result_code),
+    FOREIGN KEY (opening_id)  REFERENCES openings(opening_id)
+);
+
+-- 내가 공부 중인 오프닝 계열 (직접 작성)
+CREATE TABLE repertoire (
+    repertoire_id  INT          PRIMARY KEY,
+    family_id      INT          NOT NULL,
+    my_side        VARCHAR(5)   NOT NULL,          -- 이 계열을 어느 색으로 두는지
+    note           VARCHAR(100),
+    FOREIGN KEY (family_id) REFERENCES families(family_id)
+);
+====
+-- 03_check.sql : 데이터가 제대로 들어갔는지 확인하는 조회
+USE chess_project;
+
+-- 1) 테이블별 행 수
+--    기대값 (전체 데이터, 2026-12-04 기준): families 149, results 11, openings 620, games 1708, repertoire 3
+--    (repertoire는 2026-11-26에는 1행, 2026-12-04에 3행으로 바꿈)
+--    (처음 100판 시험판일 때: families 149, results 11, openings 84, games 100, repertoire 1)
+SELECT 'families' AS table_name, COUNT(*) AS row_count FROM families
+UNION ALL SELECT 'results',    COUNT(*) FROM results
+UNION ALL SELECT 'openings',   COUNT(*) FROM openings
+UNION ALL SELECT 'games',      COUNT(*) FROM games
+UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;
+
+-- 2) 정확도가 비어 있는 판 수: COUNT(*)는 모든 행, COUNT(my_accuracy)는 NULL이 아닌 행만 센다
+SELECT COUNT(*) AS all_games,
+       COUNT(my_accuracy) AS with_accuracy,
+       COUNT(*) - COUNT(my_accuracy) AS accuracy_null
+FROM games;
+
+-- 3) JOIN 맛보기: 색별 승/무/패 (Q1의 첫 버전)
+SELECT g.my_color, r.outcome, COUNT(*) AS games
+FROM games g
+INNER JOIN results r ON g.result_code = r.result_code
+GROUP BY g.my_color, r.outcome
+ORDER BY g.my_color, r.outcome;
+
+-- 4) 직접 연결한(manual) 오프닝 확인
+SELECT o.opening_name, f.family_name
+FROM openings o
+INNER JOIN families f ON o.family_id = f.family_id
+WHERE o.family_match = 'manual';
+
+-- 5) 계열이 NULL인 오
+... (이하 1904자 생략)
+```
+
+## 2026-12-06 01:32:10 · List Italian Game opening URLs with rated game counts
+
+```
+$q = @'
+USE chess_project;
+SELECT g.my_color, SUBSTRING_INDEX(o.eco_url,'/',-1) AS slug, COUNT(*) AS games
+FROM games g JOIN openings o ON g.opening_id=o.opening_id JOIN families f ON o.family_id=f.family_id
+WHERE f.family_name='Italian Game' AND g.rated=1
+GROUP BY g.my_color, slug ORDER BY g.my_color, games DESC;
+'@; $p="$env:TEMP\chk.sql"; [IO.File]::WriteAllText($p,$q,(New-Object Text.UTF8Encoding $false)); cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < $p"
+```
+
+결과:
+
+```
++----------+------------------------------------------------------------------------------------+-------+
+| my_color | slug                                                                               | games |
++----------+------------------------------------------------------------------------------------+-------+
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line-6...c6-7.dxc6-bxc6            |    14 |
+| black    | Italian-Game-Knight-Attack-Polerio-Defense                                         |    12 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6                              |    11 |
+| black    | Italian-Game-Two-Knights-Defense-4.O-O-Nxe4                                        |     8 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6-5.O-O-d6                     |     8 |
+| black    | Italian-Game-Two-Knights-Modern-Bishops-Opening                                    |     6 |
+| black    | Italian-Game-Knight-Attack-Polerio-Kieseritzky-Variation                           |     4 |
+| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation-5...d6-6.h3                |     4 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Canal-Variation-6...Na5   |     4 |
+| black    | Italian-Game-Two-Knights-Defense                                                   |     3 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Bogoljubov-Blackburne-Variation    |     3 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...Nf6-5.Bg5                        |     3 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...7.dxc6-bxc6-8.Bd3-h6        |     2 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Variation-5...d6          |     2 |
+| black    | Giuoco-Piano-Game-4.O-O-d6-5.c3-Nf6-6.d3                                           |     2 |
+| black    | Giuoco-Piano-Game-Four-Knights-Game-5.O-O                                          |     2 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...7.dxc6-bxc6-8.Bd3-h6-9.Ne4  |     2 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Variation-4...d6                               |     1 |
+| black    | Italian-Game-Two-Knights-Modern-Bishops-Opening-4...d5                             |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Bogoljubov-Variation               |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line-6...Bd7-7.Qe2                 |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...9.Nf3-Bd6-10.O-O-O-O-11.Re1 |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...8.Bd3-Nd5-9.Nf3-Bd6-10.O-O  |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Line...8.Bd3-h6-9.Ne4-Nd5          |     1 |
+| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation                            |     1 |
+| black    | Giuoco-Piano-Game-Four-Knights-Naroditsky-Variation                                |     1 |
+| black    | Giuoco-Piano-Game-Giuoco-Pianissimo-Italian-Four-Knights-Variation-5...d6-6.Be3    |     1 |
+| black    | Giuoco-Piano-Game-Four-Knights-Game                                                |     1 |
+| black    | Giuoco-Piano-Game-Main-Line-Albin-Gambit-5...d6-6.d4                               |     1 |
+| black    | Italian-Game-Knight-Attack-Normal-Variation                                        |     1 |
+| black    | Giuoco-Piano-Game-Main-Line-Giuoco-Pianissimo-Variation-5...d6-6.Bg5               |     1 |
+| black    | Italian-Game-Knight-Attack-Polerio-Bishop-Check-Suhle-Defense-9.Nf3                |     1 |
+| black    | Giuoco-Piano-Game                                                                  |     1 |
+| black    | Giuoco-Piano-Game-Main-Line-4...Nf6                                                |     1 |
+| white    | Italian-Game                
+... (이하 5093자 생략)
+```
+
+## 2026-12-06 01:33:02 · Regenerate data SQL and rebuild the database
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python tools/build_sql.py; Get-Content sql\02_data.sql -Encoding UTF8 -Tail 11
+$m = "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe"
+foreach ($f in "01_schema.sql","02_data.sql","03_check.sql") { "== $f"; cmd /c "`"$m`" --login-path=chess --default-character-set=utf8mb4 --table < sql\$f" }
+```
+
+결과:
+
+```
+games: 1708 openings: 620 auto: 477 manual: 142 none: 1
+-- 6) variations : 이탈리안 게임 바리에이션 (2026-12-06 학생이 정한 8개). families와 자기 자신(parent_id)을 참조
+--    상위 항목(나이트 어택)이 하위 항목(폴레리오 등)보다 먼저 들어가야 외래키 오류(1452)가 나지 않는다
+INSERT INTO variations (variation_id, family_id, parent_id, name_ko, url_pattern) VALUES
+(1, 62, NULL, '지우코 피아니시모', 'Pianissimo'),
+(2, 62, NULL, '나이트 어택', 'Knight-Attack|Traxler'),
+(3, 62, 2, '폴레리오', 'Polerio'),
+(4, 62, 2, '프리츠', 'Fritz'),
+(5, 62, 2, '울베슈타드', 'Ulvestad'),
+(6, 62, 2, '트랙슬러', 'Traxler'),
+(7, 62, NULL, '헝가리안 디펜스', 'Hungarian-Defense'),
+(8, 62, NULL, '에반스 갬빗', 'Evans');
+== 01_schema.sql
+== 02_data.sql
+== 03_check.sql
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| results    |        11 |
+| openings   |       620 |
+| games      |      1708 |
+| repertoire |         3 |
+| variations |         8 |
++------------+-----------+
++-----------+---------------+---------------+
+| all_games | with_accuracy | accuracy_null |
++-----------+---------------+---------------+
+|      1708 |          1039 |           669 |
++-----------+---------------+---------------+
++----------+---------+-------+
+| my_color | outcome | games |
++----------+---------+-------+
+| black    | draw    |    42 |
+| black    | loss    |   394 |
+| black    | win     |   414 |
+| white    | draw    |    34 |
+| white    | loss    |   365 |
+| white    | win     |   459 |
++----------+---------+-------+
++----------------------------------------------------------------------------------+----------------------+
+| opening_name                                                                     | family_name          |
++----------------------------------------------------------------------------------+----------------------+
+| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                             | Sicilian Defense     |
+| Indian Game Knights Variation 2...e6 3.Nc3 d5                                    | Indian Defense       |
+| Indian Game London System 3...c5 4.e3 Nc6                                        | Indian Defense       |
+| Indian Game East Indian Seirawan Attack                                          | Indian Defense       |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5                      | Italian Game         |
+| Giuoco Piano Game Evans Accepted Pierce Compromised Defense                      | Italian Game         |
+| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                              | Alekhine Defense     |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                            | Italian Game         |
+| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7                          | Queen's Pawn Game    |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6                   | Italian Game         |
+| Indian Game London System 3...c5 4.e3 Qb6                                        | Indian Defense       |
+| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5             | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5               | Nimzo-Larsen Attack  |
+| Queens Pawn Opening Accelerated London System 2...Nf6                            | Queen's Pawn Game    |
+| Queens Pawn Opening 1...d5 2.c3 Nf6                                              | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Classical Variation 2.Bb2 Nf6                          | Nimzo-Larsen Attack  |
+| Giuoco Piano Game Center Attack Greco Attack                                     | Italian Game         |
+| Queens Pawn Opening 1...d5 2.e3 Nf6                                              | Queen's Pawn Game    |
+| Giuoco Piano Game Evans Accepted McDonnell Defense 6.d4 exd4 7.O-O               | Italian Game         |
+| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c5                          | Queen's Pawn Game    |
+... (이하 13676자 생략)
+```
+
+## 2026-12-06 01:33:24 · Run the Q7 SQL
+
+```
+cd C:\Users\leeeu\Documents\chess-db; cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\q7_italian_variations.sql"
+```
+
+결과:
+
+```
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+| white    |            1 |      NULL | 지우코 피아니시모         |     1 |    0 |     0 |      1 |       0.0 | small       |
+| white    |            2 |      NULL | 나이트 어택               |   133 |   85 |     4 |     44 |      65.4 | ok          |
+| white    |            3 |         2 | 폴레리오                  |    17 |   11 |     0 |      6 |      64.7 | ok          |
+| white    |            4 |         2 | 프리츠                    |    16 |   10 |     0 |      6 |      62.5 | ok          |
+| white    |            5 |         2 | 울베슈타드                |     2 |    1 |     0 |      1 |      50.0 | small       |
+| white    |            6 |         2 | 트랙슬러                  |    24 |   13 |     1 |     10 |      56.3 | ok          |
+| white    |            7 |      NULL | 헝가리안 디펜스           |     4 |    0 |     0 |      4 |       0.0 | small       |
+| white    |            8 |      NULL | 에반스 갬빗               |    59 |   37 |     1 |     21 |      63.6 | ok          |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+| my_color | variation_id | parent_id | name_ko                   | games | wins | draws | losses | score_pct | sample_size |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+| black    |            1 |      NULL | 지우코 피아니시모         |    36 |   23 |     2 |     11 |      66.7 | ok          |
+| black    |            2 |      NULL | 나이트 어택               |    44 |   24 |     2 |     18 |      56.8 | ok          |
+| black    |            3 |         2 | 폴레리오                  |    43 |   24 |     2 |     17 |      58.1 | ok          |
+| black    |            4 |         2 | 프리츠                    |     0 |    0 |     0 |      0 |      NULL | none        |
+| black    |            5 |         2 | 울베슈타드                |     0 |    0 |     0 |      0 |      NULL | none        |
+| black    |            6 |         2 | 트랙슬러                  |     0 |    0 |     0 |      0 |      NULL | none        |
+| black    |            7 |      NULL | 헝가리안 디펜스           |     0 |    0 |     0 |      0 |      NULL | none        |
+| black    |            8 |      NULL | 에반스 갬빗               |     0 |    0 |     0 |      0 |      NULL | none        |
++----------+--------------+-----------+---------------------------+-------+------+-------+--------+-----------+-------------+
+```
+
+## 2026-12-06 01:33:51 · Check how q0 counts tables and where the page uses it
+
+```
+grep -n -i 'table_count\|table_name\|information_schema\|UNION' sql/analysis/q0_data_summary.sql | head; grep -n "q0:1\|q0:2\|테이블 연결\|erd\"" docs/index.html | head
+```
+
+결과:
+
+```
+14:-- 2) 테이블 수: 이 DB(chess_project)에 있는 테이블 개수 (information_schema는 MySQL이 DB 정보를 담아 두는 곳)
+15:SELECT COUNT(*) AS table_count
+16:FROM information_schema.tables
+20:SELECT 'families' AS table_name, COUNT(*) AS row_count FROM families
+21:UNION ALL SELECT 'openings',   COUNT(*) FROM openings
+22:UNION ALL SELECT 'results',    COUNT(*) FROM results
+23:UNION ALL SELECT 'games',      COUNT(*) FROM games
+24:UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;
+174:    /* ---------- 테이블 연결 그림 ---------- */
+488:          <h2 class="card__title">테이블 연결</h2>
+490:          <svg class="erd" viewBox="0 0 760 320" role="img" aria-label="games가 openings와 results를, openings와 repertoire가 families를 참조한다">
+492:            <g><rect x="20" y="110" width="180" height="72"/><text class="t" x="34" y="136">games</text><text class="s" x="34" y="156">PK game_id</text><text class="s" x="34" y="173"><tspan data-v="q0:2:table_name=games:row_count">–</tspan>행</text></g>
+493:            <g><rect x="290" y="110" width="180" height="72"/><text class="t" x="304" y="136">openings</text><text class="s" x="304" y="156">PK opening_id</text><text class="s" x="304" y="173"><tspan data-v="q0:2:table_name=openings:row_count">–</tspan>행</text></g>
+494:            <g><rect x="560" y="110" width="180" height="72"/><text class="t" x="574" y="136">families</text><text class="s" x="574" y="156">PK family_id</text><text class="s" x="574" y="173"><tspan data-v="q0:2:table_name=families:row_count">–</tspan>행</text></g>
+495:            <g><rect x="20" y="240" width="180" height="72"/><text class="t" x="34" y="266">results</text><text class="s" x="34" y="286">PK result_code</text><text class="s" x="34" y="303"><tspan data-v="q0:2:table_name=results:row_count">–</tspan>행</text></g>
+496:            <g><rect x="560" y="8" width="180" height="72"/><text class="t" x="574" y="34">repertoire</text><text class="s" x="574" y="54">PK repertoire_id</text><text class="s" x="574" y="71"><tspan data-v="q0:2:table_name=repertoire:row_count">–</tspan>행</text></g>
+510:            <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q0:2" data-cols="table_name,row_count"></div></details>
+521:              <dt>DB</dt><dd>MySQL <code>chess_project</code>, 테이블 <span class="num" data-v="q0:1:table_count">–</span>개</dd>
+```
+
+## 2026-12-06 01:34:02 · Show q0 row-count query and repertoire tab end
+
+```
+sed -n 17,26p sql/analysis/q0_data_summary.sql && grep -n 'id="rep"' docs/index.html && sed -n '/id="rep"/,/<\/section>/p' docs/index.html | tail -5 && grep -n "seg button" docs/index.html && grep -n '<dt><code>repertoire</code>' docs/index.html
+```
+
+결과:
+
+```
+WHERE table_schema = 'chess_project';
+
+-- 3) 테이블별 행 수 (03_check.sql 1번과 같은 쿼리)
+SELECT 'families' AS table_name, COUNT(*) AS row_count FROM families
+UNION ALL SELECT 'openings',   COUNT(*) FROM openings
+UNION ALL SELECT 'results',    COUNT(*) FROM results
+UNION ALL SELECT 'games',      COUNT(*) FROM games
+UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;
+
+-- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating
+440:      <section class="panel" id="rep" role="tabpanel" aria-labelledby="tab-rep" hidden>
+              <button class="btn" type="button" data-sql="q3">SQL 보기</button>
+            </div>
+          </article>
+        </div>
+      </section>
+74:    .seg button { border: 0; background: none; min-width: 48px; padding: 6px 12px; border-radius: 999px; color: var(--muted); font-weight: 700; cursor: pointer; }
+75:    .seg button[aria-pressed="true"] { background: var(--ink); color: #000; }
+848:      document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.color === color)); });
+880:    document.querySelectorAll('.seg button').forEach(function (b) {
+507:            <dt><code>repertoire</code></dt><dd>내가 공부 중인 계열 1개 = 1행. 어느 색으로 두는지와 메모를 담는다.</dd>
+```
+
+## 2026-12-06 01:34:30 · Apply q0 and page changes for Q7
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\q7_web.py" C:/Users/leeeu/Documents/chess-db
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:34:40 · Re-export results and compare with MySQL
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py; python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\check_results.py" .; git diff --stat docs/data/results.js
+```
+
+결과:
+
+```
+q0_data_summary.sql: 결과 표 5개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 4개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 8개
+q7_italian_variations.sql: 결과 표 2개
+저장: docs\data\results.js
+q0 tables 5 rows 11
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 8 rows 34
+q7 tables 2 rows 16
+MISMATCHES: 0
+ docs/data/results.js | 240 ++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 237 insertions(+), 3 deletions(-)
+```
+
+## 2026-12-06 01:34:45 · Show removed lines in results.js
+
+```
+git diff -U0 docs/data/results.js | grep '^-' | cut -c1-160
+```
+
+결과:
+
+```
+--- a/docs/data/results.js
+-window.RESULTS_GENERATED = "2026-12-06 00:56";   // 생성 시각 (페이지 아래쪽에 표시)
+-  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과�
+-      "5"
+```
+
+## 2026-12-06 01:35:03 · Take repertoire tab screenshot at 1280
+
+```
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"; $S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\edge9"; $D = "C:\Users\leeeu\Documents\chess-db\screenshots"
+Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S`"","--virtual-time-budget=3000","--screenshot=`"$D\20261206_web_레퍼토리Q7_1280.png`"","--window-size=1280,1450","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)#rep"; "ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:35:39 · Render the page at 375px inside a frame with headless Edge
+
+```
+$S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad"
+$html = '<!DOCTYPE html><html><body style="margin:0;background:#000"><iframe src="http://localhost:8765/index.html?id=eeeuro&v=' + (Get-Random) + '#rep" width="375" height="3400" style="border:0;display:block"></iframe></body></html>'
+[IO.File]::WriteAllText("$S\frame375.html", $html, (New-Object Text.UTF8Encoding $false))
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S\edge10`"","--virtual-time-budget=4000","--screenshot=`"$S\rep375_full.png`"","--window-size=600,3400","file:///$($S -replace '\\','/')/frame375.html"
+Add-Type -AssemblyName System.Drawing; $i=[Drawing.Image]::FromFile("$S\rep375_full.png"); "$($i.Width)x$($i.Height)"; $i.Dispose()
+```
+
+결과:
+
+```
+600x3400
+```
+
+## 2026-12-06 01:35:45 · Make a small overview of the 375 render
+
+```
+$S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad"
+Add-Type -AssemblyName System.Drawing; $i=[Drawing.Image]::FromFile("$S\rep375_full.png")
+$c=New-Object Drawing.Bitmap 188,1700; $g=[Drawing.Graphics]::FromImage($c); $g.DrawImage($i,(New-Object Drawing.Rectangle 0,0,188,1700),(New-Object Drawing.Rectangle 0,0,375,3400),[Drawing.GraphicsUnit]::Pixel); $c.Save("$S\rep375_small.png"); $g.Dispose(); $c.Dispose(); $i.Dispose(); "ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:35:58 · Keep number cells on one line and tighten table padding
+
+```
+python - <<'EOF'
+p='docs/index.html'; s=open(p,encoding='utf-8').read()
+a='    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }'
+assert s.count(a)==1
+s=s.replace(a,'    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }   /* 숫자는 중간에서 줄을 바꾸지 않는다 */')
+a='      .switch { margin-left: 0; }\n'
+assert s.count(a)==1
+s=s.replace(a,a+'      .var-table th, .var-table td { padding-right: 6px; }   /* 좁은 화면: 바리에이션 표 칸 간격을 줄인다 */\n')
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+echo ok
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:36:09 · Re-render at 375 and crop the Q7 card
+
+```
+$S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad"
+$html = '<!DOCTYPE html><html><body style="margin:0;background:#000"><iframe src="http://localhost:8765/index.html?id=eeeuro&v=' + (Get-Random) + '#rep" width="375" height="3400" style="border:0;display:block"></iframe></body></html>'
+[IO.File]::WriteAllText("$S\frame375.html", $html, (New-Object Text.UTF8Encoding $false))
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S\edge11`"","--virtual-time-budget=4000","--screenshot=`"$S\rep375_full.png`"","--window-size=600,3400","file:///$($S -replace '\\','/')/frame375.html"
+Add-Type -AssemblyName System.Drawing; $i=[Drawing.Image]::FromFile("$S\rep375_full.png")
+# Q7 카드 부분만 (위 overview 기준 y ≈ 1460~2440)
+$c=New-Object Drawing.Bitmap 375,1000; $g=[Drawing.Graphics]::FromImage($c); $g.DrawImage($i,(New-Object Drawing.Rectangle 0,0,375,1000),(New-Object Drawing.Rectangle 0,1460,375,1000),[Drawing.GraphicsUnit]::Pixel); $c.Save("$S\rep375_q7.png"); $g.Dispose(); $c.Dispose(); $i.Dispose(); "ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:36:26 · Save 375 shot, retake 1280, and capture the data tab
+
+```
+$S = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad"; $D = "C:\Users\leeeu\Documents\chess-db\screenshots"
+Copy-Item "$S\rep375_q7.png" "$D\20261206_web_레퍼토리Q7_375.png" -Force
+$E = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S\edge12`"","--virtual-time-budget=3000","--screenshot=`"$D\20261206_web_레퍼토리Q7_1280.png`"","--window-size=1280,1450","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)#rep"
+Start-Process -Wait -FilePath $E -ArgumentList "--headless=new","--disable-gpu","--hide-scrollbars","--user-data-dir=`"$S\edge12`"","--virtual-time-budget=3000","--screenshot=`"$S\data1280.png`"","--window-size=1280,1500","http://localhost:8765/index.html?id=eeeuro&v=$(Get-Random)#data"
+"ok"
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:36:41 · Fix ERD label placement and recapture data tab
+
+```
+python - <<'EOF'
+p='docs/index.html'; s=open(p,encoding='utf-8').read()
+for a,b in [('<text class="s" x="304" y="71">FK parent_id → 자기 자신</text>','<text class="s" x="304" y="71">FK parent_id → 자신</text>'),
+            ('<text class="k" x="530" y="80" text-anchor="middle">family_id</text>','<text class="k" x="508" y="70" text-anchor="middle">family_id</text>')]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
+EOF
+S="C:/Users/leeeu/AppData/Local/Temp/claude/28968b7ab87a23d9/bee80ac1-73b7-403a-b1c2-5b487ea44bfd/scratchpad"; "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$S/edge13" --virtual-time-budget=3000 --screenshot="$S/data1280.png" --window-size=1280,1500 "http://localhost:8765/index.html?id=eeeuro&v=$RANDOM#data" 2>/dev/null; echo ok
+```
+
+결과:
+
+```
+ok
+```
+
+## 2026-12-06 01:37:12 · Append process-log entry and update CLAUDE.md
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\q7_log.py" C:/Users/leeeu/Documents/chess-db; git status --short
+```
+
+결과:
+
+```
+ok
+ M CLAUDE.md
+ M docs/data/results.js
+ M docs/index.html
+ M docs/process-log.md
+ M logs/run-log.md
+ M sql/01_schema.sql
+ M sql/02_data.sql
+ M sql/03_check.sql
+ M sql/analysis/q0_data_summary.sql
+ M tools/build_sql.py
+?? "screenshots/20261206_web_\353\240\210\355\215\274\355\206\240\353\246\254Q7_1280.png"
+?? "screenshots/20261206_web_\353\240\210\355\215\274\355\206\240\353\246\254Q7_375.png"
+?? sql/analysis/q7_italian_variations.sql
+```
+
+## 2026-12-06 01:37:17 · Confirm 02_data.sql only gained the variations insert
+
+```
+git diff --stat sql/02_data.sql && git diff -U0 sql/02_data.sql | grep '^-' | head -5
+```
+
+결과:
+
+```
+sql/02_data.sql | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+--- a/sql/02_data.sql
+```

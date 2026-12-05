@@ -2508,3 +2508,15 @@ INSERT INTO repertoire (repertoire_id, family_id, my_side, note) VALUES
 (1, 62, 'white', '에반스 갬빗, 폴레리오 디펜스 위주로 공부'),
 (2, 128, 'black', '엑셀드래곤, 안티 시실리안 대응 포함'),
 (3, 90, 'black', '1.d4 상대');
+
+-- 6) variations : 이탈리안 게임 바리에이션 (2026-12-06 학생이 정한 8개). families와 자기 자신(parent_id)을 참조
+--    상위 항목(나이트 어택)이 하위 항목(폴레리오 등)보다 먼저 들어가야 외래키 오류(1452)가 나지 않는다
+INSERT INTO variations (variation_id, family_id, parent_id, name_ko, url_pattern) VALUES
+(1, 62, NULL, '지우코 피아니시모', 'Pianissimo'),
+(2, 62, NULL, '나이트 어택', 'Knight-Attack|Traxler'),
+(3, 62, 2, '폴레리오', 'Polerio'),
+(4, 62, 2, '프리츠', 'Fritz'),
+(5, 62, 2, '울베슈타드', 'Ulvestad'),
+(6, 62, 2, '트랙슬러', 'Traxler'),
+(7, 62, NULL, '헝가리안 디펜스', 'Hungarian-Defense'),
+(8, 62, NULL, '에반스 갬빗', 'Evans');

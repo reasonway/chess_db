@@ -1,10 +1,10 @@
 // 자동 생성 파일: tools/export_results.py 가 sql/analysis/ 의 SQL을 MySQL에서 실행한 결과다.
 // 직접 고치지 말 것. SQL을 고쳤으면 스크립트를 다시 실행한다.
-window.RESULTS_GENERATED = "2026-12-06 00:56";   // 생성 시각 (페이지 아래쪽에 표시)
+window.RESULTS_GENERATED = "2026-12-06 01:34";   // 생성 시각 (페이지 아래쪽에 표시)
 window.RESULTS = {
  "q0": {
   "file": "sql/analysis/q0_data_summary.sql",
-  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 만들었다.\nUSE chess_project;\n\n-- 1) 대국 수와 기간: 전체, 블리츠, 래피드, 레이팅 반영, 첫 판과 마지막 판 (한국 시간)\nSELECT COUNT(*)                                              AS all_games,\n       SUM(CASE WHEN time_class = 'blitz' THEN 1 ELSE 0 END) AS blitz_games,\n       SUM(CASE WHEN time_class = 'rapid' THEN 1 ELSE 0 END) AS rapid_games,\n       SUM(CASE WHEN rated = 1 THEN 1 ELSE 0 END)            AS rated_games,\n       DATE(MIN(played_at))                                  AS first_day,\n       DATE(MAX(played_at))                                  AS last_day\nFROM games;\n\n-- 2) 테이블 수: 이 DB(chess_project)에 있는 테이블 개수 (information_schema는 MySQL이 DB 정보를 담아 두는 곳)\nSELECT COUNT(*) AS table_count\nFROM information_schema.tables\nWHERE table_schema = 'chess_project';\n\n-- 3) 테이블별 행 수 (03_check.sql 1번과 같은 쿼리)\nSELECT 'families' AS table_name, COUNT(*) AS row_count FROM families\nUNION ALL SELECT 'openings',   COUNT(*) FROM openings\nUNION ALL SELECT 'results',    COUNT(*) FROM results\nUNION ALL SELECT 'games',      COUNT(*) FROM games\nUNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;\n\n-- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating\n--    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.\n--    괄호 안 SELECT(서브쿼리)가 '같은 시간 제한에서 가장 늦은 종료 시각'을 찾고, 바깥 WHERE가 그 판을 고른다.\nSELECT g.time_class,\n       g.played_at  AS last_played,       -- 마지막 판이 끝난 시각 (한국 시간)\n       g.my_rating  AS latest_rating      -- 그 판이 끝난 뒤 레이팅\nFROM games g\nWHERE g.rated = 1\n  AND g.played_at = (SELECT MAX(g2.played_at)\n                       FROM games g2\n                      WHERE g2.rated = 1\n                        AND g2.time_class = g.time_class)   -- 바깥 행과 같은 시간 제한\nORDER BY g.time_class;\n\n-- 5) (2026-12-04 추가) 전체 승·무·패와 점수율: 레이팅 반영 판 (다른 분석과 같은 기준)\nSELECT COUNT(*) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct\nFROM games g\nINNER JOIN results r ON g.result_code = r.result_code\nWHERE g.rated = 1;\n",
+  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 만들었다.\nUSE chess_project;\n\n-- 1) 대국 수와 기간: 전체, 블리츠, 래피드, 레이팅 반영, 첫 판과 마지막 판 (한국 시간)\nSELECT COUNT(*)                                              AS all_games,\n       SUM(CASE WHEN time_class = 'blitz' THEN 1 ELSE 0 END) AS blitz_games,\n       SUM(CASE WHEN time_class = 'rapid' THEN 1 ELSE 0 END) AS rapid_games,\n       SUM(CASE WHEN rated = 1 THEN 1 ELSE 0 END)            AS rated_games,\n       DATE(MIN(played_at))                                  AS first_day,\n       DATE(MAX(played_at))                                  AS last_day\nFROM games;\n\n-- 2) 테이블 수: 이 DB(chess_project)에 있는 테이블 개수 (information_schema는 MySQL이 DB 정보를 담아 두는 곳)\nSELECT COUNT(*) AS table_count\nFROM information_schema.tables\nWHERE table_schema = 'chess_project';\n\n-- 3) 테이블별 행 수 (03_check.sql 1번과 같은 쿼리)\nSELECT 'families' AS table_name, COUNT(*) AS row_count FROM families\nUNION ALL SELECT 'openings',   COUNT(*) FROM openings\nUNION ALL SELECT 'results',    COUNT(*) FROM results\nUNION ALL SELECT 'games',      COUNT(*) FROM games\nUNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire\nUNION ALL SELECT 'variations', COUNT(*) FROM variations;   -- 2026-12-06 추가 (Q7)\n\n-- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating\n--    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.\n--    괄호 안 SELECT(서브쿼리)가 '같은 시간 제한에서 가장 늦은 종료 시각'을 찾고, 바깥 WHERE가 그 판을 고른다.\nSELECT g.time_class,\n       g.played_at  AS last_played,       -- 마지막 판이 끝난 시각 (한국 시간)\n       g.my_rating  AS latest_rating      -- 그 판이 끝난 뒤 레이팅\nFROM games g\nWHERE g.rated = 1\n  AND g.played_at = (SELECT MAX(g2.played_at)\n                       FROM games g2\n                      WHERE g2.rated = 1\n                        AND g2.time_class = g.time_class)   -- 바깥 행과 같은 시간 제한\nORDER BY g.time_class;\n\n-- 5) (2026-12-04 추가) 전체 승·무·패와 점수율: 레이팅 반영 판 (다른 분석과 같은 기준)\nSELECT COUNT(*) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct\nFROM games g\nINNER JOIN results r ON g.result_code = r.result_code\nWHERE g.rated = 1;\n",
   "tables": [
    {
     "columns": [
@@ -32,7 +32,7 @@ window.RESULTS = {
     ],
     "rows": [
      [
-      "5"
+      "6"
      ]
     ]
    },
@@ -61,6 +61,10 @@ window.RESULTS = {
      [
       "repertoire",
       "3"
+     ],
+     [
+      "variations",
+      "8"
      ]
     ]
    },
@@ -1160,6 +1164,236 @@ window.RESULTS = {
       "1",
       "27",
       "40.2"
+     ]
+    ]
+   }
+  ]
+ },
+ "q7": {
+  "file": "sql/analysis/q7_italian_variations.sql",
+  "sql": "-- Q7 (2026-12-06): 이탈리안 게임을 바리에이션 단위로 보면 판 수와 결과가 어떤가 (백·흑 따로)\n-- 기준 (학생이 정함)\n--   - 바리에이션 목록은 variations 테이블 (8개, 직접 작성). Chess.com이 이름을 붙인 바리에이션만 센다.\n--     그래서 블랙번 실링처럼 Chess.com 이름에 없는 수순은 빠진다.\n--   - 어떤 오프닝이 어느 바리에이션인지: openings.eco_url(Chess.com 오프닝 주소)에 url_pattern을 REGEXP로 맞춘다.\n--     REGEXP는 \"이 글자 묶음이 주소 안에 들어 있나\"를 본다. 'Knight-Attack|Traxler'의 | 는 \"또는\"이다.\n--   - 레이팅 반영 판만, 점수율 = (승 + 0.5 x 무) / 판 수 (Q1~Q6과 같음)\n--   - 0판인 바리에이션도 남도록 LEFT JOIN. 게임 조건(색, rated)은 WHERE가 아니라 ON에 둔다 (Q5와 같은 이유).\n--     판 수는 COUNT(*)가 아니라 COUNT(g.game_id)로 센다 (짝 없는 NULL 행을 세지 않으려고).\n--   - 부모(나이트 어택) 바로 다음에 자식(폴레리오, 프리츠, 울베슈타드, 트랙슬러)이 오게 정렬한다.\n--   - 주의: 부모 행은 자식 패턴과 상관없이 따로 센다. 한 오프닝 주소가 두 자식 패턴에 동시에 맞거나\n--     어느 자식에도 안 맞을 수 있어서, 자식 판 수의 합은 부모 판 수와 다를 수 있다.\n-- 백·흑을 따로 보려고 같은 모양의 SELECT를 두 번 쓴다 (Q2처럼). 결과 표 1번 = 백, 2번 = 흑.\nUSE chess_project;\n\n-- 1) 백일 때\nSELECT 'white' AS my_color,\n       v.variation_id,\n       v.parent_id,                                                  -- NULL이면 맨 위 항목, 값이 있으면 그 항목의 하위\n       v.name_ko,                                                    -- 바리에이션 이름\n       COUNT(g.game_id) AS games,                                    -- 판 수 (0판이면 0)\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END)\n                 / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct,     -- 0판이면 NULL (계산할 수 없음)\n       -- 화면 표시용 구분 (페이지가 숫자를 비교하지 않도록 SQL에서 정함): 0판 / 10판 미만(참고용) / 10판 이상\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            ELSE 'ok' END AS sample_size\nFROM variations v\nLEFT JOIN openings o ON o.family_id = v.family_id                    -- 같은 계열(Italian Game)의 오프닝 중\n                    AND o.eco_url REGEXP v.url_pattern               --   주소에 패턴이 들어 있는 것만\nLEFT JOIN games    g ON g.opening_id = o.opening_id                  -- 그 오프닝으로 둔 대국\n                    AND g.my_color   = 'white'                       --   백으로 둔 판만  <- ON에 둔다\n                    AND g.rated      = 1                             --   레이팅 반영 판만 <- ON에 둔다\nLEFT JOIN results  r ON r.result_code = g.result_code\nGROUP BY v.variation_id, v.parent_id, v.name_ko\nORDER BY COALESCE(v.parent_id, v.variation_id),                      -- 자식은 부모 번호로 묶어서\n         v.parent_id IS NOT NULL,                                    -- 부모(0)가 자식(1)보다 먼저\n         v.variation_id;\n\n-- 2) 흑일 때 (1)과 같고 색만 다르다\nSELECT 'black' AS my_color,\n       v.variation_id,\n       v.parent_id,\n       v.name_ko,\n       COUNT(g.game_id) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END)\n                 / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct,\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            ELSE 'ok' END AS sample_size\nFROM variations v\nLEFT JOIN openings o ON o.family_id = v.family_id\n                    AND o.eco_url REGEXP v.url_pattern\nLEFT JOIN games    g ON g.opening_id = o.opening_id\n                    AND g.my_color   = 'black'\n                    AND g.rated      = 1\nLEFT JOIN results  r ON r.result_code = g.result_code\nGROUP BY v.variation_id, v.parent_id, v.name_ko\nORDER BY COALESCE(v.parent_id, v.variation_id),\n         v.parent_id IS NOT NULL,\n         v.variation_id;\n",
+  "tables": [
+   {
+    "columns": [
+     "my_color",
+     "variation_id",
+     "parent_id",
+     "name_ko",
+     "games",
+     "wins",
+     "draws",
+     "losses",
+     "score_pct",
+     "sample_size"
+    ],
+    "rows": [
+     [
+      "white",
+      "1",
+      null,
+      "지우코 피아니시모",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0.0",
+      "small"
+     ],
+     [
+      "white",
+      "2",
+      null,
+      "나이트 어택",
+      "133",
+      "85",
+      "4",
+      "44",
+      "65.4",
+      "ok"
+     ],
+     [
+      "white",
+      "3",
+      "2",
+      "폴레리오",
+      "17",
+      "11",
+      "0",
+      "6",
+      "64.7",
+      "ok"
+     ],
+     [
+      "white",
+      "4",
+      "2",
+      "프리츠",
+      "16",
+      "10",
+      "0",
+      "6",
+      "62.5",
+      "ok"
+     ],
+     [
+      "white",
+      "5",
+      "2",
+      "울베슈타드",
+      "2",
+      "1",
+      "0",
+      "1",
+      "50.0",
+      "small"
+     ],
+     [
+      "white",
+      "6",
+      "2",
+      "트랙슬러",
+      "24",
+      "13",
+      "1",
+      "10",
+      "56.3",
+      "ok"
+     ],
+     [
+      "white",
+      "7",
+      null,
+      "헝가리안 디펜스",
+      "4",
+      "0",
+      "0",
+      "4",
+      "0.0",
+      "small"
+     ],
+     [
+      "white",
+      "8",
+      null,
+      "에반스 갬빗",
+      "59",
+      "37",
+      "1",
+      "21",
+      "63.6",
+      "ok"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "my_color",
+     "variation_id",
+     "parent_id",
+     "name_ko",
+     "games",
+     "wins",
+     "draws",
+     "losses",
+     "score_pct",
+     "sample_size"
+    ],
+    "rows": [
+     [
+      "black",
+      "1",
+      null,
+      "지우코 피아니시모",
+      "36",
+      "23",
+      "2",
+      "11",
+      "66.7",
+      "ok"
+     ],
+     [
+      "black",
+      "2",
+      null,
+      "나이트 어택",
+      "44",
+      "24",
+      "2",
+      "18",
+      "56.8",
+      "ok"
+     ],
+     [
+      "black",
+      "3",
+      "2",
+      "폴레리오",
+      "43",
+      "24",
+      "2",
+      "17",
+      "58.1",
+      "ok"
+     ],
+     [
+      "black",
+      "4",
+      "2",
+      "프리츠",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "none"
+     ],
+     [
+      "black",
+      "5",
+      "2",
+      "울베슈타드",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "none"
+     ],
+     [
+      "black",
+      "6",
+      "2",
+      "트랙슬러",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "none"
+     ],
+     [
+      "black",
+      "7",
+      null,
+      "헝가리안 디펜스",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "none"
+     ],
+     [
+      "black",
+      "8",
+      null,
+      "에반스 갬빗",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "none"
      ]
     ]
    }

@@ -21,7 +21,8 @@ SELECT 'families' AS table_name, COUNT(*) AS row_count FROM families
 UNION ALL SELECT 'openings',   COUNT(*) FROM openings
 UNION ALL SELECT 'results',    COUNT(*) FROM results
 UNION ALL SELECT 'games',      COUNT(*) FROM games
-UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;
+UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire
+UNION ALL SELECT 'variations', COUNT(*) FROM variations;   -- 2026-12-06 추가 (Q7)
 
 -- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating
 --    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.

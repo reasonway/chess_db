@@ -60,3 +60,16 @@ CREATE TABLE repertoire (
     note           VARCHAR(100),
     FOREIGN KEY (family_id) REFERENCES families(family_id)
 );
+
+-- 이탈리안 게임 바리에이션 목록 (직접 작성, 2026-12-06 추가). API에 없는 정보라 repertoire처럼 내가 정했다.
+-- Chess.com이 이름을 붙인 바리에이션만 다룬다. 어떤 오프닝이 어느 바리에이션인지는
+-- openings.eco_url(Chess.com 오프닝 주소)에 url_pattern을 REGEXP로 맞춰서 찾는다. (새 칼럼을 만들지 않으려고)
+CREATE TABLE variations (
+    variation_id  INT           PRIMARY KEY,
+    family_id     INT           NOT NULL,          -- 어느 계열의 바리에이션인지 (지금은 모두 Italian Game)
+    parent_id     INT           NULL,              -- 상위 바리에이션 (예: 폴레리오 -> 나이트 어택). 맨 위 항목은 NULL
+    name_ko       VARCHAR(50)   NOT NULL,          -- 예: '나이트 어택'
+    url_pattern   VARCHAR(100)  NOT NULL,          -- 예: 'Knight-Attack|Traxler' ( | = 또는 )
+    FOREIGN KEY (family_id) REFERENCES families(family_id),
+    FOREIGN KEY (parent_id) REFERENCES variations(variation_id)   -- 같은 테이블을 가리키는 외래키
+);

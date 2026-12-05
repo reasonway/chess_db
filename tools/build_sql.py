@@ -145,7 +145,23 @@ REPERTOIRE = [  # (색, 계열 이름, 메모) - 세부 라인(에반스 갬빗 
 ]
 out.append("INSERT INTO repertoire (repertoire_id, family_id, my_side, note) VALUES")
 out.append(",\n".join(f"({i + 1}, {family_id[fam]}, {q(side)}, {q(note)})"
-                      for i, (side, fam, note) in enumerate(REPERTOIRE)) + ";")
+                      for i, (side, fam, note) in enumerate(REPERTOIRE)) + ";\n")
+
+out.append("-- 6) variations : 이탈리안 게임 바리에이션 (2026-12-06 학생이 정한 8개). families와 자기 자신(parent_id)을 참조")
+out.append("--    상위 항목(나이트 어택)이 하위 항목(폴레리오 등)보다 먼저 들어가야 외래키 오류(1452)가 나지 않는다")
+VARIATIONS = [  # (번호, 상위 번호, 계열 이름, 한국어 이름, eco_url에 REGEXP로 맞출 패턴)
+    (1, None, "Italian Game", "지우코 피아니시모", "Pianissimo"),
+    (2, None, "Italian Game", "나이트 어택", "Knight-Attack|Traxler"),  # 트랙슬러 주소에는 Knight-Attack이 없어서 함께 넣음
+    (3, 2, "Italian Game", "폴레리오", "Polerio"),
+    (4, 2, "Italian Game", "프리츠", "Fritz"),
+    (5, 2, "Italian Game", "울베슈타드", "Ulvestad"),
+    (6, 2, "Italian Game", "트랙슬러", "Traxler"),
+    (7, None, "Italian Game", "헝가리안 디펜스", "Hungarian-Defense"),
+    (8, None, "Italian Game", "에반스 갬빗", "Evans"),
+]
+out.append("INSERT INTO variations (variation_id, family_id, parent_id, name_ko, url_pattern) VALUES")
+out.append(",\n".join(f"({vid}, {family_id[fam]}, {q(parent)}, {q(name)}, {q(pat)})"
+                      for vid, parent, fam, name, pat in VARIATIONS) + ";")
 
 (ROOT / "sql/02_data.sql").write_text("\n".join(out) + "\n", encoding="utf-8")
 print("games:", len(games), "openings:", len(opening_rows),

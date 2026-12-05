@@ -4,12 +4,14 @@ USE chess_project;
 -- 1) 테이블별 행 수
 --    기대값 (전체 데이터, 2026-12-04 기준): families 149, results 11, openings 620, games 1708, repertoire 3
 --    (repertoire는 2026-11-26에는 1행, 2026-12-04에 3행으로 바꿈)
+--    variations 8 (2026-12-06 추가)
 --    (처음 100판 시험판일 때: families 149, results 11, openings 84, games 100, repertoire 1)
 SELECT 'families' AS table_name, COUNT(*) AS row_count FROM families
 UNION ALL SELECT 'results',    COUNT(*) FROM results
 UNION ALL SELECT 'openings',   COUNT(*) FROM openings
 UNION ALL SELECT 'games',      COUNT(*) FROM games
-UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire;
+UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire
+UNION ALL SELECT 'variations', COUNT(*) FROM variations;
 
 -- 2) 정확도가 비어 있는 판 수: COUNT(*)는 모든 행, COUNT(my_accuracy)는 NULL이 아닌 행만 센다
 SELECT COUNT(*) AS all_games,
