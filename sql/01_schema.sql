@@ -2,7 +2,11 @@
 -- 실행 순서: 01_schema.sql -> 02_data.sql -> 03_check.sql
 
 DROP DATABASE IF EXISTS chess_project;          -- 다시 실행할 때 처음부터 새로 만들기 위해 지운다
-CREATE DATABASE chess_project DEFAULT CHARACTER SET utf8mb4;
+-- COLLATE(문자 비교·정렬 규칙)를 명시한다 (2026-12-06 추가).
+-- 이유: 기본값이 로컬 MySQL 9.7은 utf8mb4_0900_ai_ci(대소문자·악센트 구별 안 함),
+--       TiDB Cloud는 utf8mb4_bin(글자 코드 그대로 비교, 대소문자 구별)으로 서로 달라서
+--       같은 SQL이라도 비교·정렬·REGEXP 결과가 달라질 수 있다. 두 DB가 같은 규칙을 쓰도록 맞춘다.
+CREATE DATABASE chess_project DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 USE chess_project;
 
 -- 오프닝 계열 (Lichess 공개 데이터 기준). 다른 테이블이 참조하는 '기준 목록'

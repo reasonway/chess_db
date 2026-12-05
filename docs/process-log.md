@@ -515,3 +515,28 @@
 - 새로 이해한 것:
   - SELECT 안에 괄호로 SELECT를 하나 더 넣으면(서브쿼리) 행마다 비교 기준값(계열 전체 점수율)을 함께 구할 수 있다.
   - 분석에 쓰는 것과 화면에 보여 주는 것을 나눌 수 있다. SQL과 결과는 보고서 근거로 남기고, 화면에는 결정에 필요한 것만 둔다.
+
+## 2026-12-06 · TiDB Cloud Starter에 같은 DB 올리기 (collation 맞추기, 읽기 전용 계정)
+
+- 한 일:
+  - TiDB Cloud Starter(TiDB v8.5.3, MySQL 8.0 호환)에 login-path `tidb`로 접속했다(접속 설정과 비밀번호 입력은 내가 터미널에서 직접). TiDB Starter는 SSL이 필수라 접속할 때마다 `--ssl-mode=REQUIRED`를 붙인다(login-path에는 ssl-mode가 저장되지 않는다).
+  - collation(문자 비교·정렬 규칙)을 확인했다. 기본값이 서로 달랐다.
+    - 로컬 MySQL 9.7.2: `utf8mb4_0900_ai_ci` (대소문자·악센트를 구별하지 않음. 'a' = 'A', 'ö' = 'o')
+    - TiDB: `utf8mb4_bin` (글자 코드 그대로 비교, 대소문자를 구별함)
+    - 그대로 두면 같은 SQL이라도 `WHERE my_color = 'white'` 같은 비교, `ORDER BY` 이름 정렬(예: 'Döry Defense'), Q7의 `REGEXP`가 DB마다 다르게 동작할 수 있다.
+  - `01_schema.sql`의 CREATE DATABASE에 `COLLATE utf8mb4_0900_ai_ci`를 명시했다. TiDB가 이 collation을 지원하는지 먼저 확인했다(`SHOW COLLATION` → 있음). 실행 뒤 TiDB의 DB와 테이블 6개 모두 `utf8mb4_0900_ai_ci`인 것을 확인했다.
+  - TiDB에 `01_schema.sql` → `02_data.sql` → `03_check.sql`을 실행했다. 에러 없음. 행 수 149·11·620·1708·3·8, 정확도 NULL 669판, 계열 NULL 1개(2판) 모두 기대값과 같다.
+  - `sql/analysis/` q0~q7을 로컬과 TiDB에서 각각 실행해 결과 파일을 글자 단위로 비교했다. 숫자는 모두 같았다. q0의 테이블별 행 수 표만 **행 순서**가 달랐다(TiDB는 repertoire가 openings보다 먼저 나옴).
+    - 원인: `UNION ALL`은 행 순서를 정해 주지 않는다. 로컬은 우연히 쓴 순서대로 나왔을 뿐이다. → q0에 `ORDER BY table_name`을 넣어 순서를 고정했다. export_results.py 다시 실행 → results.js는 이 표의 행 순서만 바뀌었다(페이지는 테이블 이름으로 값을 찾으므로 화면 숫자는 같다). 다시 비교하니 q0~q7 8개 파일 모두 완전히 같았다.
+    - `03_check.sql` 1번도 같은 UNION ALL이라 순서가 바뀌어 나왔지만(값은 같음), 이번에는 고치지 않았다.
+  - TiDB에 웹앱용 읽기 전용 계정 `<prefix>.reader`를 만들었다(`CREATE USER`와 비밀번호는 내가 직접 실행). `GRANT SELECT ON chess_project.*`만 주고 `SHOW GRANTS`로 확인: `USAGE ON *.*`(접속만 가능) + `SELECT ON chess_project.*`.
+- AI 제안: collation이 다르니 Q1~Q7 비교할 때 "확인"하겠다고 했다. q0 순서 차이는 값은 같다고 보고 그대로 두려 했다.
+- 내 판단·수정:
+  - "AI Studio 앱이 내 컴퓨터 MySQL에 접속할 수 없어서 MySQL 호환 클라우드 DB인 TiDB에 같은 SQL 파일을 그대로 올림. 앱에는 SELECT만 되는 계정을 줘서 데이터가 바뀌지 않게 함"
+  - collation은 "확인만 하지 말고 처음부터 맞추자" → 01_schema.sql에 COLLATE를 명시해서 로컬과 TiDB가 같은 규칙을 쓰게 함.
+  - q0 행 수 표에 ORDER BY를 넣어 순서를 고정하게 함.
+- 최종 결정과 이유: 위 내 판단과 같음. 결과가 우연히 같은지가 아니라, 같은 규칙(collation, ORDER BY)을 SQL에 직접 적어서 어느 DB에서나 같게 나오도록 했다.
+- 새로 이해한 것:
+  - "MySQL 호환"이어도 기본 설정(collation)이 다를 수 있다. 문자 비교·정렬 결과는 데이터가 아니라 collation이 정한다.
+  - ORDER BY가 없으면 행 순서는 보장되지 않는다. 같은 SQL이 DB에 따라 다른 순서로 나올 수 있다.
+  - 계정 권한은 DB 단위로 줄 수 있다. SELECT만 주면 앱이 데이터를 읽기만 하고 바꿀 수 없다.

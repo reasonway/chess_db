@@ -1,10 +1,10 @@
 // 자동 생성 파일: tools/export_results.py 가 sql/analysis/ 의 SQL을 MySQL에서 실행한 결과다.
 // 직접 고치지 말 것. SQL을 고쳤으면 스크립트를 다시 실행한다.
-window.RESULTS_GENERATED = "2026-12-06 01:46";   // 생성 시각 (페이지 아래쪽에 표시)
+window.RESULTS_GENERATED = "2026-12-06 02:05";   // 생성 시각 (페이지 아래쪽에 표시)
 window.RESULTS = {
  "q0": {
   "file": "sql/analysis/q0_data_summary.sql",
-  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 만들었다.\nUSE chess_project;\n\n-- 1) 대국 수와 기간: 전체, 블리츠, 래피드, 레이팅 반영, 첫 판과 마지막 판 (한국 시간)\nSELECT COUNT(*)                                              AS all_games,\n       SUM(CASE WHEN time_class = 'blitz' THEN 1 ELSE 0 END) AS blitz_games,\n       SUM(CASE WHEN time_class = 'rapid' THEN 1 ELSE 0 END) AS rapid_games,\n       SUM(CASE WHEN rated = 1 THEN 1 ELSE 0 END)            AS rated_games,\n       DATE(MIN(played_at))                                  AS first_day,\n       DATE(MAX(played_at))                                  AS last_day\nFROM games;\n\n-- 2) 테이블 수: 이 DB(chess_project)에 있는 테이블 개수 (information_schema는 MySQL이 DB 정보를 담아 두는 곳)\nSELECT COUNT(*) AS table_count\nFROM information_schema.tables\nWHERE table_schema = 'chess_project';\n\n-- 3) 테이블별 행 수 (03_check.sql 1번과 같은 쿼리)\nSELECT 'families' AS table_name, COUNT(*) AS row_count FROM families\nUNION ALL SELECT 'openings',   COUNT(*) FROM openings\nUNION ALL SELECT 'results',    COUNT(*) FROM results\nUNION ALL SELECT 'games',      COUNT(*) FROM games\nUNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire\nUNION ALL SELECT 'variations', COUNT(*) FROM variations;   -- 2026-12-06 추가 (Q7)\n\n-- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating\n--    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.\n--    괄호 안 SELECT(서브쿼리)가 '같은 시간 제한에서 가장 늦은 종료 시각'을 찾고, 바깥 WHERE가 그 판을 고른다.\nSELECT g.time_class,\n       g.played_at  AS last_played,       -- 마지막 판이 끝난 시각 (한국 시간)\n       g.my_rating  AS latest_rating      -- 그 판이 끝난 뒤 레이팅\nFROM games g\nWHERE g.rated = 1\n  AND g.played_at = (SELECT MAX(g2.played_at)\n                       FROM games g2\n                      WHERE g2.rated = 1\n                        AND g2.time_class = g.time_class)   -- 바깥 행과 같은 시간 제한\nORDER BY g.time_class;\n\n-- 5) (2026-12-04 추가) 전체 승·무·패와 점수율: 레이팅 반영 판 (다른 분석과 같은 기준)\nSELECT COUNT(*) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct\nFROM games g\nINNER JOIN results r ON g.result_code = r.result_code\nWHERE g.rated = 1;\n",
+  "sql": "-- Q0 (2026-12-04): 진단 리포트 「데이터와 방법」에 쓰는 숫자\n-- 진단 리포트의 숫자는 모두 sql/analysis/의 SQL 결과에서만 나온다는 규칙 때문에 만들었다.\nUSE chess_project;\n\n-- 1) 대국 수와 기간: 전체, 블리츠, 래피드, 레이팅 반영, 첫 판과 마지막 판 (한국 시간)\nSELECT COUNT(*)                                              AS all_games,\n       SUM(CASE WHEN time_class = 'blitz' THEN 1 ELSE 0 END) AS blitz_games,\n       SUM(CASE WHEN time_class = 'rapid' THEN 1 ELSE 0 END) AS rapid_games,\n       SUM(CASE WHEN rated = 1 THEN 1 ELSE 0 END)            AS rated_games,\n       DATE(MIN(played_at))                                  AS first_day,\n       DATE(MAX(played_at))                                  AS last_day\nFROM games;\n\n-- 2) 테이블 수: 이 DB(chess_project)에 있는 테이블 개수 (information_schema는 MySQL이 DB 정보를 담아 두는 곳)\nSELECT COUNT(*) AS table_count\nFROM information_schema.tables\nWHERE table_schema = 'chess_project';\n\n-- 3) 테이블별 행 수 (03_check.sql 1번과 같은 쿼리)\nSELECT 'families' AS table_name, COUNT(*) AS row_count FROM families\nUNION ALL SELECT 'openings',   COUNT(*) FROM openings\nUNION ALL SELECT 'results',    COUNT(*) FROM results\nUNION ALL SELECT 'games',      COUNT(*) FROM games\nUNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire\nUNION ALL SELECT 'variations', COUNT(*) FROM variations    -- 2026-12-06 추가 (Q7)\n-- ORDER BY 추가 (2026-12-06): UNION ALL은 행 순서를 정해 주지 않는다.\n-- 로컬 MySQL은 쓴 순서대로 나왔지만 TiDB에서는 순서가 바뀌어 나왔다. 그래서 테이블 이름 순으로 고정한다.\n-- (UNION 전체에 붙는 ORDER BY는 맨 마지막에 한 번만 쓰고, 첫 SELECT의 별칭 table_name을 쓴다)\nORDER BY table_name;\n\n-- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating\n--    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.\n--    괄호 안 SELECT(서브쿼리)가 '같은 시간 제한에서 가장 늦은 종료 시각'을 찾고, 바깥 WHERE가 그 판을 고른다.\nSELECT g.time_class,\n       g.played_at  AS last_played,       -- 마지막 판이 끝난 시각 (한국 시간)\n       g.my_rating  AS latest_rating      -- 그 판이 끝난 뒤 레이팅\nFROM games g\nWHERE g.rated = 1\n  AND g.played_at = (SELECT MAX(g2.played_at)\n                       FROM games g2\n                      WHERE g2.rated = 1\n                        AND g2.time_class = g.time_class)   -- 바깥 행과 같은 시간 제한\nORDER BY g.time_class;\n\n-- 5) (2026-12-04 추가) 전체 승·무·패와 점수율: 레이팅 반영 판 (다른 분석과 같은 기준)\nSELECT COUNT(*) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END) / COUNT(*), 1) AS score_pct\nFROM games g\nINNER JOIN results r ON g.result_code = r.result_code\nWHERE g.rated = 1;\n",
   "tables": [
    {
     "columns": [
@@ -47,20 +47,20 @@ window.RESULTS = {
       "149"
      ],
      [
-      "openings",
-      "620"
-     ],
-     [
-      "results",
-      "11"
-     ],
-     [
       "games",
       "1708"
      ],
      [
+      "openings",
+      "620"
+     ],
+     [
       "repertoire",
       "3"
+     ],
+     [
+      "results",
+      "11"
      ],
      [
       "variations",

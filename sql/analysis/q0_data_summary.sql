@@ -22,7 +22,11 @@ UNION ALL SELECT 'openings',   COUNT(*) FROM openings
 UNION ALL SELECT 'results',    COUNT(*) FROM results
 UNION ALL SELECT 'games',      COUNT(*) FROM games
 UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire
-UNION ALL SELECT 'variations', COUNT(*) FROM variations;   -- 2026-12-06 추가 (Q7)
+UNION ALL SELECT 'variations', COUNT(*) FROM variations    -- 2026-12-06 추가 (Q7)
+-- ORDER BY 추가 (2026-12-06): UNION ALL은 행 순서를 정해 주지 않는다.
+-- 로컬 MySQL은 쓴 순서대로 나왔지만 TiDB에서는 순서가 바뀌어 나왔다. 그래서 테이블 이름 순으로 고정한다.
+-- (UNION 전체에 붙는 ORDER BY는 맨 마지막에 한 번만 쓰고, 첫 SELECT의 별칭 table_name을 쓴다)
+ORDER BY table_name;
 
 -- 4) (2026-12-04 추가) 시간 제한별 가장 최근 레이팅: 레이팅 반영 판 중 가장 늦게 끝난 판의 my_rating
 --    my_rating은 그 판이 끝난 뒤의 내 레이팅이다.
