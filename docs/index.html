@@ -3,357 +3,409 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>eeeuro 오프닝 진단 리포트</title>
+  <title>내 체스 기록실 · eeeuro 오프닝 진단</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
   <!--
+    v2 (2026-12-06): 보고서처럼 긴 문서였던 v1(index_v1.html)을 탭으로 나눈 웹앱 화면으로 바꿨다. 내용과 숫자는 같다.
     숫자 규칙: 이 페이지의 숫자는 모두 data/results.js 에서 온다.
     results.js 는 tools/export_results.py 가 sql/analysis/ 의 SQL을 MySQL에서 실행한 결과다.
-    아래 JavaScript는 결과 표에서 값을 찾아 글자 그대로 넣기만 하고, 계산·반올림·정렬을 하지 않는다.
-    (색 디자인은 book-cover-project/next 의 토큰을 참고했다)
+    막대 길이도 SQL이 계산한 비율(%)을 그대로 쓴다. JavaScript는 계산·반올림·정렬을 하지 않는다.
   -->
   <style>
     :root {
-      --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
-      --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.488rem;
-      --color-paper: oklch(97% 0.007 86); --color-paper-2: oklch(94% 0.010 86); --color-paper-3: oklch(91% 0.012 84);
-      --color-ink: oklch(16% 0.012 280); --color-ink-2: oklch(29% 0.011 280); --color-muted: oklch(46% 0.010 75);
-      --color-rule: oklch(85% 0.009 85); --color-rule-2: oklch(64% 0.010 80);
-      --color-accent: oklch(49% 0.130 152); --color-accent-ink: oklch(98% 0.005 88); --color-focus: oklch(52% 0.135 152);
-      --color-warn: oklch(52% 0.150 40);
-      --color-win: oklch(52% 0.130 152); --color-loss: oklch(52% 0.170 27); --color-draw: oklch(72% 0.010 80);
-      --font-display: "Bricolage Grotesque", "Pretendard Variable", ui-sans-serif, sans-serif;
-      --font-body: "Noto Serif KR", ui-serif, Georgia, serif;
-      --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
-      --rule-hair: 1px; --rule-heavy: 4px;
-      --container: 1120px; --gutter: 48px;
+      --bg: #f1f2f4; --card: #ffffff; --line: #e4e6ea; --line-2: #cfd3d9;
+      --ink: #1b1e23; --ink-2: #3d434c; --muted: #6b717b;
+      --green: #1e8449; --green-bg: #e5f4eb; --orange: #d4621a; --orange-bg: #fdeddf;
+      --draw: #b9bec6; --track: #eceef1; --focus: #2563eb;
+      --radius: 14px; --radius-sm: 8px;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04);
+      --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.6; -webkit-font-smoothing: antialiased; word-break: keep-all; }
-    h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 800; line-height: 1.1; font-variation-settings: "wdth" 75, "opsz" 96; letter-spacing: -0.012em; text-wrap: balance; }
-    p { margin: 0; text-wrap: pretty; }
-    a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--color-accent); }
-    :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-    .wrap { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
-    .ui { font-family: var(--font-display); font-variation-settings: "opsz" 12; font-weight: 500; }
-    .num { font-variant-numeric: lining-nums tabular-nums; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font); word-break: keep-all; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p { margin: 0; }
+    a { color: var(--focus); }
+    button { font: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-    /* 머리 */
-    .bar { display: flex; align-items: center; gap: var(--space-lg); min-height: 64px; border-bottom: var(--rule-hair) solid var(--color-rule); }
-    .mark { font: 800 var(--text-xl)/1 var(--font-display); font-variation-settings: "wdth" 75, "opsz" 48; }
-    .bar__meta { margin-left: auto; font-size: var(--text-sm); color: var(--color-muted); }
-    .intro { padding: var(--space-2xl) 0 var(--space-xl); border-bottom: var(--rule-heavy) solid var(--color-ink); display: grid; gap: var(--space-lg); }
-    .intro__kicker { font-size: var(--text-sm); color: var(--color-accent); }
-    .intro__title { font-size: var(--text-3xl); max-width: 26ch; line-height: 1.15; }
-    .intro__title em { font-style: normal; color: var(--color-accent); }
+    /* 위쪽 고정 메뉴 */
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
+    .topbar__in { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "brand tabs color"; align-items: center; gap: 16px; min-height: 60px; }
+    .brand { grid-area: brand; font-weight: 800; font-size: 17px; white-space: nowrap; }
+    .brand span { color: var(--green); }
+    .tabs { grid-area: tabs; display: flex; justify-content: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .tab { flex: none; border: 0; background: none; padding: 8px 14px; border-radius: 999px; color: var(--muted); font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .tab:hover { background: var(--bg); color: var(--ink); }
+    .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+    .seg { grid-area: color; display: inline-flex; padding: 3px; background: var(--bg); border-radius: 999px; }
+    .seg button { border: 0; background: none; min-width: 48px; padding: 6px 12px; border-radius: 999px; color: var(--muted); font-weight: 700; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 
-    /* 색 선택 */
-    .filters { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); padding: var(--space-md) 0; background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); }
-    .filters__label { font-size: var(--text-sm); color: var(--color-muted); }
-    .seg { display: inline-flex; }
-    .seg button { min-height: 40px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-rule-2); border-radius: 0; background: transparent; color: var(--color-ink-2); font: inherit; cursor: pointer; }
-    .seg button + button { border-left: 0; }
-    .seg button[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
-    .seg button:hover:not([aria-pressed="true"]) { background: var(--color-paper-2); }
-    .filters__hint { font-size: var(--text-xs); color: var(--color-muted); }
+    /* 프로필 머리말 */
+    .profile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 20px 0 8px; }
+    .profile__name { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+    .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 15px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+    .badge b { font-weight: 700; color: var(--ink); }
+    .badge--win b { color: var(--green); } .badge--loss b { color: var(--orange); }
 
-    /* 구역과 카드 */
-    .section { padding: var(--space-2xl) 0 0; display: grid; gap: var(--space-lg); }
-    .section__head { display: grid; gap: var(--space-2xs); padding-top: var(--space-sm); border-top: var(--rule-heavy) solid var(--color-ink); }
-    .section__no { font-size: var(--text-sm); color: var(--color-muted); }
-    .section__title { font-size: var(--text-2xl); }
-    .section__lead { color: var(--color-ink-2); max-width: 64ch; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
-    .card { display: grid; gap: var(--space-md); align-content: start; padding: var(--space-lg); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); }
-    .card--accent { border-top: var(--rule-heavy) solid var(--color-accent); }
-    .card--warn { border-top: var(--rule-heavy) solid var(--color-warn); }
-    .card__tag { font-size: var(--text-xs); color: var(--color-muted); }
-    .card__title { font-size: var(--text-xl); }
-    .card__body { color: var(--color-ink-2); }
-    .big { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
-    .big__item { display: grid; gap: 0; }
-    .big__value { font: 800 var(--text-3xl)/1 var(--font-display); font-variation-settings: "wdth" 75, "opsz" 96; }
-    .big__label { font-size: var(--text-xs); color: var(--color-muted); }
-    .note { font-size: var(--text-sm); color: var(--color-muted); padding-left: var(--space-sm); border-left: 2px solid var(--color-rule-2); }
-    .note--warn { color: var(--color-ink-2); border-left-color: var(--color-warn); }
+    /* 탭 내용과 카드 */
+    main { padding: 12px 0 64px; }
+    .panel[hidden] { display: none; }
+    .panel { display: grid; gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { display: grid; gap: 14px; align-content: start; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
+    .card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .card__title { font-size: 17px; font-weight: 700; }
+    .card__lead { color: var(--ink-2); font-size: 14px; }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--bg); color: var(--muted); }
+    .tag--weak { background: var(--orange-bg); color: var(--orange); }
+    .tag--strong { background: var(--green-bg); color: var(--green); }
+    .card--weak { border-color: #f2c9a8; border-top: 4px solid var(--orange); }
+    .card--strong { border-color: #b9dfc8; border-top: 4px solid var(--green); }
+    .note { font-size: 13px; color: var(--muted); }
+    .note--warn { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--orange-bg); color: var(--ink-2); }
+    .headline { font-size: 22px; font-weight: 800; line-height: 1.4; }
+    .headline em { font-style: normal; color: var(--orange); }
+    .subline { font-size: 15px; color: var(--ink-2); }
+    .subline em { font-style: normal; font-weight: 700; color: var(--green); }
+    .big { display: flex; flex-wrap: wrap; gap: 20px; }
+    .big div { display: grid; }
+    .big b { font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .big > div > span { font-size: 12px; color: var(--muted); }
+    .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+    .list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .list li:last-child { border-bottom: 0; }
 
-    /* 표 */
-    .tbl-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-    th, td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); text-align: left; vertical-align: top; }
-    th { font-weight: 500; color: var(--color-muted); white-space: nowrap; }
-    td.n, th.n { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-    caption { caption-side: top; text-align: left; padding-bottom: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
-    tr.hl td { background: var(--color-paper-3); }
-
-    /* SQL 보기 */
-    details.sql { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-sm); }
-    details.sql summary { cursor: pointer; font-size: var(--text-sm); color: var(--color-ink-2); min-height: 32px; display: flex; align-items: center; gap: var(--space-xs); }
-    details.sql summary code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted); }
-    details.sql pre { margin: var(--space-sm) 0 0; padding: var(--space-md); max-height: 28rem; overflow: auto; background: var(--color-ink); color: var(--color-paper); font: 0.78rem/1.55 var(--font-mono); white-space: pre; tab-size: 4; }
-
-    /* 데이터와 방법 */
-    .facts { width: 100%; border-collapse: collapse; }
-    .facts th { width: 10rem; }
-    .foot { margin-top: var(--space-3xl); padding-block: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
-    .error { padding: var(--space-lg); border: 2px solid var(--color-warn); }
-
-    /* 요약 카드 (맨 위) */
-    .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); padding-top: var(--space-xl); }
-    .stat { display: grid; gap: var(--space-2xs); align-content: start; padding: var(--space-md); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); }
-    .stat__label { font-size: var(--text-xs); color: var(--color-muted); }
-    .stat__value { font: 800 var(--text-2xl)/1.05 var(--font-display); font-variation-settings: "wdth" 75, "opsz" 96; }
-    .stat__sub { font-size: var(--text-xs); color: var(--color-ink-2); }
-    .stat__sub .num { white-space: nowrap; }
-    .intro__sub { font: 800 var(--text-xl)/1.3 var(--font-display); font-variation-settings: "wdth" 75, "opsz" 96; color: var(--color-ink-2); max-width: 40ch; }
-    .intro__sub em { font-style: normal; color: var(--color-accent); }
-
-    /* 강한·약한 카드 */
-    .card--strong { border: 2px solid var(--color-win); border-top-width: var(--rule-heavy); }
-    .card--weak { border: 2px solid var(--color-loss); border-top-width: var(--rule-heavy); }
-    .card--strong .card__tag { color: var(--color-win); }
-    .card--weak .card__tag { color: var(--color-loss); }
-
-    /* 승·무·패 막대와 ±점 */
-    .wdl { display: flex; width: 100%; min-width: 120px; height: 12px; background: var(--color-paper-3); }
+    /* 막대 */
+    .bars { display: grid; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; }
+    .bar-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-row__value { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bar-row__value small { color: var(--muted); font-size: 12px; margin-left: 4px; }
+    .track { position: relative; height: 12px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; background: var(--line-2); }
+    .fill--strong { background: var(--green); } .fill--weak { background: var(--orange); } .fill--ink { background: var(--ink-2); }
+    .avg-line { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--ink); }
+    .wdl { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--track); }
     .wdl span { display: block; height: 100%; }
-    .wdl .w { background: var(--color-win); } .wdl .d { background: var(--color-draw); } .wdl .l { background: var(--color-loss); }
-    td.bar { width: 28%; vertical-align: middle; }
-    td.up { color: var(--color-win); font-weight: 500; } td.down { color: var(--color-loss); font-weight: 500; }
-    .legend { display: flex; flex-wrap: wrap; gap: var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
-    .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+    .wdl .w { background: var(--green); } .wdl .d { background: var(--draw); } .wdl .l { background: var(--orange); }
+    .q2-row { display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr) 52px 52px 58px; align-items: center; gap: 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .q2-row--head { font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line-2); }
+    .q2-row > :nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+    .up { color: var(--green); font-weight: 700; } .down { color: var(--orange); font-weight: 700; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    .legend .dash { width: 0; height: 12px; border-left: 2px dashed var(--ink); border-radius: 0; margin-right: 6px; }
+
+    /* 카드 아래 버튼: 표로 보기, SQL 보기 */
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; padding-top: 4px; border-top: 1px solid var(--line); }
+    /* 닫혀 있으면 [표로 보기][SQL 보기]가 한 줄, 표를 펼치면 표가 아래 줄을 다 쓴다 */
+    .actions details { order: 1; }
+    .actions [data-sql] { order: 2; }
+    .actions details[open] { order: 3; flex-basis: 100%; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); color: var(--ink-2); font-size: 13px; cursor: pointer; list-style: none; }
+    .btn:hover { background: var(--bg); }
+    .actions summary::-webkit-details-marker { display: none; }
+    .actions details summary { display: inline-flex; }
+    .actions details[open] summary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tbl-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* SQL 패널 (오른쪽에서 열림) */
+    dialog.sql-panel { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(720px, 100vw); max-width: 100vw; height: 100vh; max-height: 100vh; padding: 0; border: 0; border-radius: var(--radius) 0 0 var(--radius); background: var(--card); box-shadow: -8px 0 32px rgb(0 0 0 / 0.15); }
+    dialog.sql-panel::backdrop { background: rgb(15 18 22 / 0.35); }
+    .sql-panel__head { position: sticky; top: 0; display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+    .sql-panel__head code { font: 13px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+    .sql-panel__head h2 { font-size: 16px; }
+    .sql-panel__close { margin-left: auto; }
+    .sql-panel pre { margin: 0; padding: 20px; background: #16191e; color: #e8eaed; font: 12.5px/1.6 var(--mono); white-space: pre; overflow: auto; min-height: calc(100vh - 62px); tab-size: 4; }
 
     /* 테이블 연결 그림 */
-    .erd { width: 100%; height: auto; max-width: 760px; color: var(--color-ink-2); }
-    .erd rect { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 1.5; }
-    .erd .t { font: 800 16px var(--font-display); fill: var(--color-ink); }
-    .erd .s { font: 12px var(--font-mono); fill: var(--color-muted); }
-    .erd .k { font: 11px var(--font-mono); fill: var(--color-accent); }
-    .erd line { stroke: var(--color-ink-2); stroke-width: 1.5; marker-end: url(#arrow); }
-    .tables { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-xs); font-size: var(--text-sm); }
-    .tables code { font-family: var(--font-mono); font-size: 0.8rem; }
+    .erd { width: 100%; height: auto; max-width: 760px; color: var(--ink-2); }
+    .erd rect { fill: var(--card); stroke: var(--ink-2); stroke-width: 1.5; rx: 10; }
+    .erd .t { font: 700 16px var(--font); fill: var(--ink); }
+    .erd .s { font: 12px var(--mono); fill: var(--muted); }
+    .erd .k { font: 11px var(--mono); fill: var(--green); }
+    .erd line { stroke: var(--ink-2); stroke-width: 1.5; marker-end: url(#arrow); }
+    .defs { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: 14px; }
+    .defs dt { font-weight: 700; color: var(--ink-2); }
+    .defs dd { margin: 0; }
+    .defs code, .card code { font: 12.5px var(--mono); }
+    .foot { padding: 24px 0 40px; font-size: 12px; color: var(--muted); }
+    .error { margin: 20px; padding: 16px; border-radius: var(--radius); background: var(--orange-bg); }
 
-    @media (max-width: 60rem) {
-      :root { --gutter: 20px; --text-3xl: 1.9rem; }
-      .grid-2 { grid-template-columns: minmax(0, 1fr); }
-      .bar__meta { display: none; }
-      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* 휴대폰 화면 */
+    @media (max-width: 760px) {
+      .topbar__in { grid-template-columns: 1fr auto; grid-template-areas: "brand color" "tabs tabs"; gap: 4px 12px; padding-top: 8px; }
+      .tabs { justify-content: flex-start; padding-bottom: 8px; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .headline { font-size: 19px; }
+      .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
+      .q2-row { grid-template-columns: minmax(0, 1fr) 44px 44px 52px; }
+      .q2-row > .wdl, .q2-row > .q2-bar-head { grid-column: 1 / -1; grid-row: 2; }
+      .bar-row__label { white-space: normal; }   /* 좁은 화면에서는 계열 이름을 자르지 않고 줄을 바꾼다 */
+      dialog.sql-panel { border-radius: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="bar">
-      <span class="mark">오프닝 진단 리포트</span>
-      <span class="bar__meta ui">Chess.com · eeeuro · 래피드·블리츠</span>
-    </header>
-
-    <!-- 0. 요약 카드 (q0 결과) -->
-    <section class="summary" aria-label="요약">
-      <div class="stat">
-        <span class="stat__label ui">대국</span>
-        <span class="stat__value num"><span data-v="q0:0:all_games">–</span>판</span>
-        <span class="stat__sub">레이팅 반영 <span class="num" data-v="q0:0:rated_games">–</span>판 · <span class="num" data-v="q0:0:first_day">–</span> ~ <span class="num" data-v="q0:0:last_day">–</span></span>
-      </div>
-      <div class="stat">
-        <span class="stat__label ui">전체 승·무·패 (레이팅 반영)</span>
-        <span class="stat__value num"><span data-v="q0:4:wins">–</span> · <span data-v="q0:4:draws">–</span> · <span data-v="q0:4:losses">–</span></span>
-        <span class="stat__sub">점수율 <span class="num" data-v="q0:4:score_pct">–</span>%</span>
-      </div>
-      <div class="stat">
-        <span class="stat__label ui">블리츠 최근 레이팅</span>
-        <span class="stat__value num" data-v="q0:3:time_class=blitz:latest_rating">–</span>
-        <span class="stat__sub">마지막 판 <span class="num" data-v="q0:3:time_class=blitz:last_played">–</span></span>
-      </div>
-      <div class="stat">
-        <span class="stat__label ui">래피드 최근 레이팅</span>
-        <span class="stat__value num" data-v="q0:3:time_class=rapid:latest_rating">–</span>
-        <span class="stat__sub">마지막 판 <span class="num" data-v="q0:3:time_class=rapid:last_played">–</span></span>
-      </div>
-    </section>
-
-    <!-- 1. 한 줄 결론 -->
-    <section class="intro" aria-labelledby="conclusion">
-      <p class="intro__kicker ui">한 줄 결론</p>
-      <h1 class="intro__title" id="conclusion">
-        공부는 시실리안인데 실전에서는 1...e5를 <em class="num" data-v="q3:0:first_moves=1.e4 e5:share_pct">–</em>% 두고,
-        흑 약한 Top 3는 모두 1...e5 이후 오프닝이다
-      </h1>
-      <p class="intro__sub">백은 공부한 이탈리안이 <em class="num"><span data-v="q5:0:family_name=Italian Game:games">–</span>판</em>, 점수율 <em class="num"><span data-v="q5:0:family_name=Italian Game:score_pct">–</span>%</em>로 가장 많이 두고 가장 강하다.</p>
-    </section>
-
-    <nav class="filters ui" aria-label="색 선택">
-      <span class="filters__label">내 색</span>
-      <div class="seg" role="group" aria-label="백 또는 흑">
+  <header class="topbar">
+    <div class="wrap topbar__in">
+      <div class="brand">내 체스 <span>기록실</span></div>
+      <nav class="tabs" role="tablist" aria-label="화면 선택">
+        <button class="tab" role="tab" id="tab-diag" aria-controls="diag" data-tab="diag">진단</button>
+        <button class="tab" role="tab" id="tab-open" aria-controls="open" data-tab="open">오프닝</button>
+        <button class="tab" role="tab" id="tab-rep" aria-controls="rep" data-tab="rep">레퍼토리</button>
+        <button class="tab" role="tab" id="tab-data" aria-controls="data" data-tab="data">데이터·SQL</button>
+      </nav>
+      <div class="seg" role="group" aria-label="내 색">
         <button type="button" data-color="white" aria-pressed="false">백</button>
         <button type="button" data-color="black" aria-pressed="true">흑</button>
       </div>
-      <span class="filters__hint">강한·약한 Top 3와 근거(Q1, Q2)가 바뀝니다. 레이팅 반영 판만.</span>
-    </nav>
+    </div>
+  </header>
 
-    <!-- 2. 공부 추천 -->
-    <section class="section" aria-labelledby="s-rec">
-      <div class="section__head">
-        <span class="section__no ui">01</span>
-        <h2 class="section__title" id="s-rec">공부 추천</h2>
-        <p class="section__lead">색별로 20판 이상 둔 계열 중 점수율이 가장 낮은 계열(Q6 약한 1위)이다. 계열 이름은 상대가 고른 오프닝이라서, 그 오프닝을 두는 것이 아니라 <strong>그 오프닝에 대한 대응</strong>을 공부한다.</p>
-      </div>
-      <div class="grid-2">
-        <article class="card card--accent">
-          <span class="card__tag ui">백일 때 · Q6 약한 1위</span>
-          <h3 class="card__title">상대의 <span data-v="q6:4:my_color=white:family_name">–</span>에 대한 대응을 공부</h3>
-          <div class="big">
-            <div class="big__item"><span class="big__value num" data-v="q6:4:my_color=white:games">–</span><span class="big__label ui">판</span></div>
-            <div class="big__item"><span class="big__value num" data-v="q6:4:my_color=white:losses">–</span><span class="big__label ui">진 판</span></div>
-            <div class="big__item"><span class="big__value num"><span data-v="q6:4:my_color=white:score_pct">–</span>%</span><span class="big__label ui">점수율</span></div>
-          </div>
-          <p class="note note--warn">주의: <span class="num" data-v="q6:4:my_color=white:games">–</span>판뿐이라 한 판이 점수율을 크게 움직인다. 이 판단은 확정적이지 않다.</p>
-          <details class="sql" data-sql="q6"></details>
-        </article>
-        <article class="card card--accent">
-          <span class="card__tag ui">흑일 때 · Q6 약한 1위</span>
-          <h3 class="card__title">상대의 <span data-v="q6:5:my_color=black:family_name">–</span>에 대한 대응을 공부</h3>
-          <div class="big">
-            <div class="big__item"><span class="big__value num" data-v="q6:5:my_color=black:games">–</span><span class="big__label ui">판</span></div>
-            <div class="big__item"><span class="big__value num" data-v="q6:5:my_color=black:losses">–</span><span class="big__label ui">진 판</span></div>
-            <div class="big__item"><span class="big__value num"><span data-v="q6:5:my_color=black:score_pct">–</span>%</span><span class="big__label ui">점수율</span></div>
-          </div>
-          <p class="note">1.e4 e5 뒤에 상대가 백으로 둔 오프닝이다.</p>
-          <details class="sql" data-sql="q6"></details>
-        </article>
+  <div class="wrap">
+    <!-- 프로필 머리말 (q0 결과) -->
+    <section class="profile" aria-label="프로필">
+      <div class="profile__name"><span class="avatar" aria-hidden="true">e</span>eeeuro</div>
+      <div class="badges">
+        <span class="badge"><b class="num"><span data-v="q0:0:all_games">–</span>판</b><span class="num"><span data-v="q0:0:first_day">–</span> ~ <span data-v="q0:0:last_day">–</span></span></span>
+        <span class="badge">블리츠 <b class="num" data-v="q0:3:time_class=blitz:latest_rating">–</b></span>
+        <span class="badge">래피드 <b class="num" data-v="q0:3:time_class=rapid:latest_rating">–</b></span>
+        <span class="badge badge--win"><b class="num" data-v="q0:4:wins">–</b>승</span>
+        <span class="badge"><b class="num" data-v="q0:4:draws">–</b>무</span>
+        <span class="badge badge--loss"><b class="num" data-v="q0:4:losses">–</b>패</span>
+        <span class="badge">점수율 <b class="num"><span data-v="q0:4:score_pct">–</span>%</b></span>
       </div>
     </section>
 
-    <!-- 3. 레퍼토리 경고 -->
-    <section class="section" aria-labelledby="s-rep">
-      <div class="section__head">
-        <span class="section__no ui">02</span>
-        <h2 class="section__title" id="s-rep">레퍼토리 실전 등장 경고</h2>
-        <p class="section__lead">공부 중인 계열이 실전에서 실제로 나왔는지 본다. 흑 시실리안은 <span class="num" data-v="q5:0:family_name=Sicilian Defense:games">–</span>판에만 나왔고, 1.e4를 만났을 때 1...c5로 받은 비율은 <span class="num" data-v="q3:0:first_moves=1.e4 c5:share_pct">–</span>%다.</p>
-      </div>
-      <div class="grid-2">
-        <article class="card card--warn">
-          <span class="card__tag ui">Q5 · 레퍼토리 계열별 실전 결과 (색 맞춤, LEFT JOIN)</span>
-          <div class="tbl-wrap" data-table="q5:0" data-cols="my_side,family_name,note,games,wins,draws,losses,score_pct"></div>
-          <p class="note">계열은 Chess.com 이름 기준으로 연결했다. 그래서 시실리안 판에는 1...e6으로 시작해 시실리안으로 이어진 판도 들어 있다. 첫 수 기준(오른쪽 c5 줄)과 판 수가 다르다.</p>
-          <details class="sql" data-sql="q5"></details>
-        </article>
-        <article class="card card--warn">
-          <span class="card__tag ui">Q3 · 흑으로 1.e4를 만났을 때 내 첫 응수</span>
-          <div class="tbl-wrap" data-table="q3:0" data-cols="first_moves,games,share_pct,wins,draws,losses,score_pct"></div>
-          <p class="note">흑으로 1.e4를 만난 판: <span class="num" data-v="q3:2:black_vs_e4_games">–</span>판</p>
-          <details class="sql" data-sql="q3"></details>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. 강한·약한 Top 3 -->
-    <section class="section" aria-labelledby="s-top">
-      <div class="section__head">
-        <span class="section__no ui">03</span>
-        <h2 class="section__title" id="s-top">강한 오프닝과 약한 오프닝 Top 3 (<span data-colorname>흑</span>)</h2>
-        <p class="section__lead">20판 이상 둔 계열만, 점수율 = (승 + 0.5 × 무) ÷ 판 수. 점수율이 같으면 판 수가 많은 쪽이 먼저다.</p>
-      </div>
-      <div class="grid-2">
-        <article class="card card--weak">
-          <span class="card__tag ui">Q6 · 약한 Top 3 (점수율 낮은 순)</span>
-          <div class="tbl-wrap" data-table-by-color="white:q6:0,black:q6:2" data-cols="family_name,games,losses,score_pct"></div>
-          <details class="sql" data-sql="q6"></details>
-        </article>
-        <article class="card card--strong">
-          <span class="card__tag ui">Q6 · 강한 Top 3 (점수율 높은 순)</span>
-          <div class="tbl-wrap" data-table-by-color="white:q6:1,black:q6:3" data-cols="family_name,games,losses,score_pct"></div>
-          <details class="sql" data-sql="q6"></details>
-        </article>
-      </div>
-      <p class="note">King's Pawn Opening과 Indian Defense는 Lichess 분류에서 여러 갈래를 한데 묶은 큰 계열이다. 한 가지 오프닝이라기보다 "1.e4 e5 뒤 정해진 이름이 없는 수", "1.d4 Nf6 뒤 여러 수"의 모음으로 읽어야 한다.</p>
-    </section>
-
-    <!-- 5. 근거 -->
-    <section class="section" aria-labelledby="s-evi">
-      <div class="section__head">
-        <span class="section__no ui">04</span>
-        <h2 class="section__title" id="s-evi">근거</h2>
-      </div>
-      <div class="grid-2">
+    <main>
+      <!-- ============ 진단 탭 ============ -->
+      <section class="panel" id="diag" role="tabpanel" aria-labelledby="tab-diag">
         <article class="card">
-          <span class="card__tag ui">Q1 · 시간 제한별 점수율 (<span data-colorname>흑</span>)</span>
-          <div class="tbl-wrap" data-table="q1:0" data-filter-color="my_color" data-cols="time_class,games,wins,draws,losses,score_pct"></div>
-          <details class="sql" data-sql="q1"></details>
+          <div class="card__head"><span class="tag">핵심 진단</span><span class="note">흑으로 1.e4를 만난 <span class="num" data-v="q3:2:black_vs_e4_games">–</span>판 기준 · 레이팅 반영 판만</span></div>
+          <h1 class="headline">공부는 시실리안인데 실전에서는 1...e5를 <em class="num"><span data-v="q3:0:first_moves=1.e4 e5:share_pct">–</span>%</em> 두고, 흑 약한 Top 3는 모두 1...e5 이후 오프닝이다</h1>
+          <div class="bars">
+            <div class="bar-row"><span class="bar-row__label">1...e5 (실전)</span><div class="track"><div class="fill fill--weak" data-width="q3:0:first_moves=1.e4 e5:share_pct"></div></div><span class="bar-row__value num"><span data-v="q3:0:first_moves=1.e4 e5:share_pct">–</span>%<small><span data-v="q3:0:first_moves=1.e4 e5:games">–</span>판</small></span></div>
+            <div class="bar-row"><span class="bar-row__label">1...c5 (공부한 시실리안)</span><div class="track"><div class="fill fill--strong" data-width="q3:0:first_moves=1.e4 c5:share_pct"></div></div><span class="bar-row__value num"><span data-v="q3:0:first_moves=1.e4 c5:share_pct">–</span>%<small><span data-v="q3:0:first_moves=1.e4 c5:games">–</span>판</small></span></div>
+          </div>
+          <p class="subline">백은 공부한 이탈리안이 <em class="num"><span data-v="q5:0:family_name=Italian Game:games">–</span>판</em>, 점수율 <em class="num"><span data-v="q5:0:family_name=Italian Game:score_pct">–</span>%</em>로 가장 많이 두고 가장 강하다.</p>
+          <div class="actions">
+            <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q3:0" data-cols="first_moves,games,share_pct,wins,draws,losses,score_pct"></div></details>
+            <button class="btn" type="button" data-sql="q3">SQL 보기</button>
+          </div>
         </article>
+
+        <div class="grid">
+          <!-- 공부 추천: 고른 색의 Q6 약한 1위 -->
+          <article class="card card--weak">
+            <div class="card__head"><span class="tag tag--weak">공부 추천</span><span class="note"><span data-colorname>흑</span>일 때 · 20판 이상 중 점수율 가장 낮음</span></div>
+            <h2 class="card__title">상대의 <span data-v="q6:{rec}:my_color={color}:family_name">–</span>에 대한 대응을 공부</h2>
+            <div class="big">
+              <div><b class="num" data-v="q6:{rec}:my_color={color}:games">–</b><span>판</span></div>
+              <div><b class="num" data-v="q6:{rec}:my_color={color}:losses">–</b><span>진 판</span></div>
+              <div><b class="num"><span data-v="q6:{rec}:my_color={color}:score_pct">–</span>%</b><span>점수율</span></div>
+            </div>
+            <p class="note note--warn" data-only="white">주의: <span class="num" data-v="q6:4:my_color=white:games">–</span>판뿐이라 한 판이 점수율을 크게 움직인다. 이 판단은 확정적이지 않다.</p>
+            <p class="note" data-only="black">1.e4 e5 뒤에 상대가 백으로 둔 오프닝이다.</p>
+            <p class="note">계열 이름은 상대가 고른 오프닝이라서, 그 오프닝을 두는 것이 아니라 그 오프닝에 대한 대응을 공부한다.</p>
+            <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
+          </article>
+          <!-- 강점: 고른 색의 Q6 강한 Top 3 -->
+          <article class="card card--strong">
+            <div class="card__head"><span class="tag tag--strong">강점</span><span class="note"><span data-colorname>흑</span>일 때 · 20판 이상 중 점수율 높은 순</span></div>
+            <h2 class="card__title"><span data-v="q6:{strong}:family_name">–</span></h2>
+            <div class="big">
+              <div><b class="num" data-v="q6:{strong}:games">–</b><span>판</span></div>
+              <div><b class="num" data-v="q6:{strong}:losses">–</b><span>진 판</span></div>
+              <div><b class="num"><span data-v="q6:{strong}:score_pct">–</span>%</b><span>점수율</span></div>
+            </div>
+            <ul class="list" data-list="strong"></ul>
+            <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
+          </article>
+        </div>
+
         <article class="card">
-          <span class="card__tag ui">Q4 · 데이터 한계: 정확도</span>
-          <p class="card__body">블리츠 정확도는 이긴 판 <strong class="num"><span data-v="q4:1:time_class=blitz,outcome=win:analyzed_pct">–</span>%</strong>, 진 판 <strong class="num"><span data-v="q4:1:time_class=blitz,outcome=loss:analyzed_pct">–</span>%</strong>에만 있어 비교할 수 없다. 정확도는 내가 분석을 돌린 판에만 남기 때문이다. 그래서 이 리포트는 정확도로 결론을 내지 않는다.</p>
-          <div class="tbl-wrap" data-table="q4:1" data-cols="time_class,outcome,games,with_accuracy,analyzed_pct,avg_accuracy"></div>
-          <details class="sql" data-sql="q4"></details>
+          <div class="card__head"><h2 class="card__title">오프닝 점수율 (<span data-colorname>흑</span>, 20판 이상)</h2></div>
+          <div class="legend"><span><i style="background:var(--green)"></i>강한 Top 3</span><span><i style="background:var(--orange)"></i>약한 Top 3</span><span><i class="dash"></i>평균 <span class="num" data-v="q2:3:my_color={color}:score_pct">–</span>% (<span data-colorname>흑</span> 레이팅 반영 판 전체)</span></div>
+          <div class="bars" data-chart="score"></div>
+          <div class="actions">
+            <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table-by-color="white:q6:6,black:q6:7" data-cols="family_name,games,wins,draws,losses,score_pct"></div></details>
+            <button class="btn" type="button" data-sql="q6">SQL 보기</button>
+          </div>
         </article>
-      </div>
-      <article class="card">
-        <span class="card__tag ui">Q2 · 가장 자주 둔 계열 Top 10 (<span data-colorname>흑</span>)</span>
-        <div class="legend ui"><span><i style="background:var(--color-win)"></i>승</span><span><i style="background:var(--color-draw)"></i>무</span><span><i style="background:var(--color-loss)"></i>패</span><span>평균 = <span data-colorname>흑</span> 레이팅 반영 판 전체 점수율 <strong class="num"><span data-v="q2:3:my_color={color}:score_pct">–</span>%</strong> (<span class="num" data-v="q2:3:my_color={color}:games">–</span>판)</span></div>
-        <div class="tbl-wrap" data-table-by-color="white:q2:0,black:q2:1" data-cols="family_name,games,wins,draws,losses,bar,score_pct,vs_avg"></div>
-        <p class="note">막대 길이(승·무·패 비율)와 ±점은 모두 SQL이 계산한 값이다(win_pct, draw_pct, loss_pct, vs_avg). ±점 = 이 계열 점수율 − 평균, 단위는 %p. 백일 때의 Caro-Kann, French 같은 이름은 상대가 흑으로 고른 방어다.</p>
-        <details class="sql" data-sql="q2"></details>
-      </article>
-    </section>
 
-    <!-- 6. 데이터와 방법 -->
-    <section class="section" aria-labelledby="s-data">
-      <div class="section__head">
-        <span class="section__no ui">05</span>
-        <h2 class="section__title" id="s-data">데이터와 방법</h2>
-      </div>
-      <article class="card">
-        <table class="facts">
-          <tbody>
-            <tr><th class="ui">대국</th><td><span class="num" data-v="q0:0:all_games">–</span>판 (블리츠 <span class="num" data-v="q0:0:blitz_games">–</span>, 래피드 <span class="num" data-v="q0:0:rapid_games">–</span>), 그중 레이팅 반영 <span class="num" data-v="q0:0:rated_games">–</span>판을 분석에 썼다. 일반 체스만, 불렛·변형 체스는 뺐다.</td></tr>
-            <tr><th class="ui">기간</th><td><span class="num" data-v="q0:0:first_day">–</span> ~ <span class="num" data-v="q0:0:last_day">–</span>. 기준일을 2026-11-26 23:59(한국 시간)로 고정했다.</td></tr>
-            <tr><th class="ui">DB</th><td>MySQL <code>chess_project</code>, 테이블 <span class="num" data-v="q0:1:table_count">–</span>개 (families, openings, results, games, repertoire)</td></tr>
-            <tr><th class="ui">점수율</th><td>(승 + 0.5 × 무) ÷ 판 수</td></tr>
-            <tr><th class="ui">출처</th><td>대국: <a href="https://www.chess.com/news/view/published-data-api">Chess.com Published-Data API</a> · 오프닝 계열: <a href="https://github.com/lichess-org/chess-openings">lichess-org/chess-openings</a></td></tr>
-            <tr><th class="ui">숫자</th><td>이 페이지의 숫자는 모두 <code>sql/analysis/</code>의 SQL을 MySQL에서 실행한 결과(<code>tools/export_results.py</code> → <code>docs/data/results.js</code>)다. 페이지는 다시 계산하지 않는다. 카드마다 "SQL 보기"에서 그 SQL을 그대로 볼 수 있다.</td></tr>
-            <tr><th class="ui">AI 사용</th><td>SQL 초안, 변환 스크립트, 이 페이지는 Claude Code(AI)와 함께 만들었다. 분석 기준과 설계 결정은 내가 정했고, AI 제안을 바꾸거나 거절한 기록은 <a href="process-log.md">작업 과정 기록</a>에, AI가 실행한 명령은 저장소의 <code>logs/run-log.md</code>에 있다.</td></tr>
-          </tbody>
-        </table>
-        <h3 class="card__title">테이블 연결</h3>
-        <p class="card__body">화살표는 외래키(FK) 방향이다. 화살표 위 글자는 연결에 쓰는 칸이고, 화살표 끝의 테이블에서는 그 칸이 기본키(PK)다.</p>
-        <svg class="erd" viewBox="0 0 760 320" role="img" aria-label="games가 openings와 results를, openings와 repertoire가 families를 참조한다">
-          <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
-          <g><rect x="20" y="110" width="180" height="72"/><text class="t" x="32" y="136">games</text><text class="s" x="32" y="156">PK game_id</text><text class="s" x="32" y="173"><tspan data-v="q0:2:table_name=games:row_count">–</tspan>행</text></g>
-          <g><rect x="290" y="110" width="180" height="72"/><text class="t" x="302" y="136">openings</text><text class="s" x="302" y="156">PK opening_id</text><text class="s" x="302" y="173"><tspan data-v="q0:2:table_name=openings:row_count">–</tspan>행</text></g>
-          <g><rect x="560" y="110" width="180" height="72"/><text class="t" x="572" y="136">families</text><text class="s" x="572" y="156">PK family_id</text><text class="s" x="572" y="173"><tspan data-v="q0:2:table_name=families:row_count">–</tspan>행</text></g>
-          <g><rect x="20" y="240" width="180" height="72"/><text class="t" x="32" y="266">results</text><text class="s" x="32" y="286">PK result_code</text><text class="s" x="32" y="303"><tspan data-v="q0:2:table_name=results:row_count">–</tspan>행</text></g>
-          <g><rect x="560" y="8" width="180" height="72"/><text class="t" x="572" y="34">repertoire</text><text class="s" x="572" y="54">PK repertoire_id</text><text class="s" x="572" y="71"><tspan data-v="q0:2:table_name=repertoire:row_count">–</tspan>행</text></g>
-          <line x1="200" y1="146" x2="288" y2="146"/><text class="k" x="244" y="139" text-anchor="middle">opening_id</text>
-          <line x1="470" y1="146" x2="558" y2="146"/><text class="k" x="514" y="139" text-anchor="middle">family_id</text>
-          <line x1="110" y1="182" x2="110" y2="238"/><text class="k" x="118" y="214">result_code</text>
-          <line x1="650" y1="80" x2="650" y2="108"/><text class="k" x="658" y="99">family_id</text>
-        </svg>
-        <ul class="tables">
-          <li><code>games</code> 대국 1판 = 1행. 날짜, 시간 제한, 색, 레이팅, 첫 수, 정확도, 결과 코드, 오프닝 번호를 담는다.</li>
-          <li><code>openings</code> Chess.com이 붙인 세부 오프닝 이름 1개 = 1행. 어느 계열에 속하는지(family_id)를 담는다. 'Undefined' 1개만 계열이 NULL이다.</li>
-          <li><code>families</code> Lichess 공개 데이터의 오프닝 계열 1개 = 1행. 다른 테이블이 참조하는 기준 목록이다.</li>
-          <li><code>results</code> Chess.com 결과 코드(resigned, timeout 등) 1개 = 1행. 승·무·패 중 무엇인지를 담는다.</li>
-          <li><code>repertoire</code> 내가 공부 중인 계열 1개 = 1행. 어느 색으로 두는지와 메모를 담는다.</li>
-        </ul>
-        <div class="tbl-wrap" data-table="q0:2" data-cols="table_name,row_count"></div>
-        <details class="sql" data-sql="q0"></details>
-      </article>
-    </section>
+        <article class="card">
+          <div class="card__head"><h2 class="card__title">레퍼토리 실전 등장</h2><span class="note">막대 = 그 색으로 둔 판 중 이 계열이 나온 비율</span></div>
+          <div class="bars" data-chart="rep"></div>
+          <p class="note note--warn">흑 레퍼토리 시실리안은 <span class="num" data-v="q5:0:family_name=Sicilian Defense:games">–</span>판에만 나왔다. 공부한 것과 실전이 어긋난다.</p>
+          <div class="actions">
+            <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q5:0" data-cols="my_side,family_name,note,games,share_pct,wins,draws,losses,score_pct"></div></details>
+            <button class="btn" type="button" data-sql="q5">SQL 보기</button>
+          </div>
+        </article>
+      </section>
 
-    <footer class="foot ui">
-      <p>「데이터베이스 설계」 2026-2학기 과제 · 결과 파일 생성: <span id="generated">–</span></p>
-    </footer>
+      <!-- ============ 오프닝 탭 ============ -->
+      <section class="panel" id="open" role="tabpanel" aria-labelledby="tab-open" hidden>
+        <article class="card">
+          <div class="card__head"><h2 class="card__title">가장 자주 둔 계열 Top 10 (<span data-colorname>흑</span>)</h2></div>
+          <div class="legend"><span><i style="background:var(--green)"></i>승</span><span><i style="background:var(--draw)"></i>무</span><span><i style="background:var(--orange)"></i>패</span><span>±점 = 점수율 − 평균 <span class="num" data-v="q2:3:my_color={color}:score_pct">–</span>% (%p)</span></div>
+          <div data-chart="q2"></div>
+          <p class="note">막대 길이(승·무·패 비율)와 ±점은 SQL이 계산한 값(win_pct, draw_pct, loss_pct, vs_avg)이다. 백일 때의 Caro-Kann, French 같은 이름은 상대가 흑으로 고른 방어다.</p>
+          <div class="actions">
+            <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table-by-color="white:q2:0,black:q2:1" data-cols="family_name,games,wins,draws,losses,score_pct,win_pct,draw_pct,loss_pct,vs_avg"></div></details>
+            <button class="btn" type="button" data-sql="q2">SQL 보기</button>
+          </div>
+        </article>
+        <div class="grid">
+          <article class="card card--weak">
+            <div class="card__head"><span class="tag tag--weak">약한 Top 3</span><span class="note"><span data-colorname>흑</span> · 점수율 낮은 순</span></div>
+            <div class="bars" data-chart="weak3"></div>
+            <div class="actions">
+              <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table-by-color="white:q6:0,black:q6:2" data-cols="family_name,games,losses,score_pct"></div></details>
+              <button class="btn" type="button" data-sql="q6">SQL 보기</button>
+            </div>
+          </article>
+          <article class="card card--strong">
+            <div class="card__head"><span class="tag tag--strong">강한 Top 3</span><span class="note"><span data-colorname>흑</span> · 점수율 높은 순</span></div>
+            <div class="bars" data-chart="strong3"></div>
+            <div class="actions">
+              <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table-by-color="white:q6:1,black:q6:3" data-cols="family_name,games,losses,score_pct"></div></details>
+              <button class="btn" type="button" data-sql="q6">SQL 보기</button>
+            </div>
+          </article>
+        </div>
+        <p class="note">20판 이상 둔 계열만, 점수율 = (승 + 0.5 × 무) ÷ 판 수, 같으면 판 수가 많은 쪽이 먼저. King's Pawn Opening과 Indian Defense는 Lichess 분류에서 여러 갈래를 한데 묶은 큰 계열이다. 한 가지 오프닝이라기보다 "1.e4 e5 뒤 정해진 이름이 없는 수", "1.d4 Nf6 뒤 여러 수"의 모음으로 읽어야 한다.</p>
+      </section>
+
+      <!-- ============ 레퍼토리 탭 ============ -->
+      <section class="panel" id="rep" role="tabpanel" aria-labelledby="tab-rep" hidden>
+        <div class="grid">
+          <article class="card">
+            <div class="card__head"><span class="tag">Q5</span><h2 class="card__title">레퍼토리 계열별 실전 결과</h2></div>
+            <p class="card__lead">공부 중인 계열이 실전에서 몇 판 나왔는지 (색 맞춤, LEFT JOIN, 0판 포함)</p>
+            <div class="bars" data-chart="rep"></div>
+            <ul class="list" data-list="rep"></ul>
+            <p class="note">계열은 Chess.com 이름 기준으로 연결했다. 그래서 시실리안 판에는 1...e6으로 시작해 시실리안으로 이어진 판도 들어 있어, 첫 수 기준(Q3의 1...c5)과 판 수가 다르다.</p>
+            <div class="actions">
+              <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q5:0" data-cols="my_side,family_name,note,games,share_pct,wins,draws,losses,score_pct"></div></details>
+              <button class="btn" type="button" data-sql="q5">SQL 보기</button>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card__head"><span class="tag">Q3</span><h2 class="card__title">흑으로 1.e4를 만났을 때 내 첫 응수</h2></div>
+            <p class="card__lead">흑으로 1.e4를 만난 <span class="num" data-v="q3:2:black_vs_e4_games">–</span>판 중 비율</p>
+            <div class="bars" data-chart="q3"></div>
+            <div class="actions">
+              <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q3:0" data-cols="first_moves,games,share_pct,wins,draws,losses,score_pct"></div></details>
+              <button class="btn" type="button" data-sql="q3">SQL 보기</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 데이터·SQL 탭 ============ -->
+      <section class="panel" id="data" role="tabpanel" aria-labelledby="tab-data" hidden>
+        <div class="grid">
+          <article class="card">
+            <div class="card__head"><span class="tag">Q1</span><h2 class="card__title">시간 제한별 점수율 (<span data-colorname>흑</span>)</h2></div>
+            <div class="bars" data-chart="q1"></div>
+            <div class="actions">
+              <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q1:0" data-filter-color="my_color" data-cols="time_class,games,wins,draws,losses,score_pct"></div></details>
+              <button class="btn" type="button" data-sql="q1">SQL 보기</button>
+            </div>
+          </article>
+          <article class="card card--weak">
+            <div class="card__head"><span class="tag tag--weak">데이터 한계</span><span class="tag">Q4</span><h2 class="card__title">정확도</h2></div>
+            <p class="card__lead">블리츠 정확도는 이긴 판 <b class="num"><span data-v="q4:1:time_class=blitz,outcome=win:analyzed_pct">–</span>%</b>, 진 판 <b class="num"><span data-v="q4:1:time_class=blitz,outcome=loss:analyzed_pct">–</span>%</b>에만 있어 비교할 수 없다. 정확도는 내가 분석을 돌린 판에만 남기 때문이다. 그래서 이 리포트는 정확도로 결론을 내지 않는다.</p>
+            <div class="bars" data-chart="q4"></div>
+            <div class="actions">
+              <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q4:1" data-cols="time_class,outcome,games,with_accuracy,analyzed_pct,avg_accuracy"></div></details>
+              <button class="btn" type="button" data-sql="q4">SQL 보기</button>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h2 class="card__title">테이블 연결</h2>
+          <p class="card__lead">화살표는 외래키(FK) 방향이다. 화살표 위 글자는 연결에 쓰는 칸이고, 화살표 끝의 테이블에서는 그 칸이 기본키(PK)다.</p>
+          <svg class="erd" viewBox="0 0 760 320" role="img" aria-label="games가 openings와 results를, openings와 repertoire가 families를 참조한다">
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+            <g><rect x="20" y="110" width="180" height="72"/><text class="t" x="34" y="136">games</text><text class="s" x="34" y="156">PK game_id</text><text class="s" x="34" y="173"><tspan data-v="q0:2:table_name=games:row_count">–</tspan>행</text></g>
+            <g><rect x="290" y="110" width="180" height="72"/><text class="t" x="304" y="136">openings</text><text class="s" x="304" y="156">PK opening_id</text><text class="s" x="304" y="173"><tspan data-v="q0:2:table_name=openings:row_count">–</tspan>행</text></g>
+            <g><rect x="560" y="110" width="180" height="72"/><text class="t" x="574" y="136">families</text><text class="s" x="574" y="156">PK family_id</text><text class="s" x="574" y="173"><tspan data-v="q0:2:table_name=families:row_count">–</tspan>행</text></g>
+            <g><rect x="20" y="240" width="180" height="72"/><text class="t" x="34" y="266">results</text><text class="s" x="34" y="286">PK result_code</text><text class="s" x="34" y="303"><tspan data-v="q0:2:table_name=results:row_count">–</tspan>행</text></g>
+            <g><rect x="560" y="8" width="180" height="72"/><text class="t" x="574" y="34">repertoire</text><text class="s" x="574" y="54">PK repertoire_id</text><text class="s" x="574" y="71"><tspan data-v="q0:2:table_name=repertoire:row_count">–</tspan>행</text></g>
+            <line x1="200" y1="146" x2="288" y2="146"/><text class="k" x="244" y="139" text-anchor="middle">opening_id</text>
+            <line x1="470" y1="146" x2="558" y2="146"/><text class="k" x="514" y="139" text-anchor="middle">family_id</text>
+            <line x1="110" y1="182" x2="110" y2="238"/><text class="k" x="118" y="214">result_code</text>
+            <line x1="650" y1="80" x2="650" y2="108"/><text class="k" x="658" y="99">family_id</text>
+          </svg>
+          <dl class="defs">
+            <dt><code>games</code></dt><dd>대국 1판 = 1행. 날짜, 시간 제한, 색, 레이팅, 첫 수, 정확도, 결과 코드, 오프닝 번호를 담는다.</dd>
+            <dt><code>openings</code></dt><dd>Chess.com이 붙인 세부 오프닝 이름 1개 = 1행. 어느 계열에 속하는지(family_id)를 담는다. 'Undefined' 1개만 계열이 NULL이다.</dd>
+            <dt><code>families</code></dt><dd>Lichess 공개 데이터의 오프닝 계열 1개 = 1행. 다른 테이블이 참조하는 기준 목록이다.</dd>
+            <dt><code>results</code></dt><dd>Chess.com 결과 코드(resigned, timeout 등) 1개 = 1행. 승·무·패 중 무엇인지를 담는다.</dd>
+            <dt><code>repertoire</code></dt><dd>내가 공부 중인 계열 1개 = 1행. 어느 색으로 두는지와 메모를 담는다.</dd>
+          </dl>
+          <div class="actions">
+            <details><summary class="btn">표로 보기</summary><div class="tbl-wrap" data-table="q0:2" data-cols="table_name,row_count"></div></details>
+            <button class="btn" type="button" data-sql="q0">SQL 보기</button>
+          </div>
+        </article>
+
+        <div class="grid">
+          <article class="card">
+            <h2 class="card__title">데이터와 출처</h2>
+            <dl class="defs">
+              <dt>대국</dt><dd><span class="num" data-v="q0:0:all_games">–</span>판 (블리츠 <span class="num" data-v="q0:0:blitz_games">–</span>, 래피드 <span class="num" data-v="q0:0:rapid_games">–</span>), 그중 레이팅 반영 <span class="num" data-v="q0:0:rated_games">–</span>판을 분석에 썼다. 일반 체스만, 불렛·변형 체스는 뺐다.</dd>
+              <dt>기간</dt><dd><span class="num" data-v="q0:0:first_day">–</span> ~ <span class="num" data-v="q0:0:last_day">–</span>. 기준일을 2026-11-26 23:59(한국 시간)로 고정했다.</dd>
+              <dt>DB</dt><dd>MySQL <code>chess_project</code>, 테이블 <span class="num" data-v="q0:1:table_count">–</span>개</dd>
+              <dt>점수율</dt><dd>(승 + 0.5 × 무) ÷ 판 수</dd>
+              <dt>출처</dt><dd>대국: <a href="https://www.chess.com/news/view/published-data-api">Chess.com Published-Data API</a><br>오프닝 계열: <a href="https://github.com/lichess-org/chess-openings">lichess-org/chess-openings</a></dd>
+              <dt>숫자</dt><dd>이 페이지의 숫자와 막대 길이는 모두 <code>sql/analysis/</code>의 SQL을 MySQL에서 실행한 결과(<code>tools/export_results.py</code> → <code>docs/data/results.js</code>)다. 페이지는 다시 계산하지 않는다.</dd>
+            </dl>
+          </article>
+          <article class="card">
+            <h2 class="card__title">AI 사용 안내</h2>
+            <p class="card__lead">SQL 초안, 변환 스크립트, 이 페이지는 Claude Code(AI)와 함께 만들었다. 분석 기준과 설계 결정은 내가 정했고, AI 제안을 바꾸거나 거절한 기록은 <a href="process-log.md">작업 과정 기록</a>에, AI가 실행한 명령은 저장소의 <code>logs/run-log.md</code>에 있다.</p>
+            <p class="note">이전 디자인(보고서형): <a href="index_v1.html">index_v1.html</a> · 결과 파일 생성: <span id="generated">–</span></p>
+          </article>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <!-- SQL 보기: 오른쪽에서 열리는 패널 -->
+  <dialog class="sql-panel" id="sql-panel" aria-labelledby="sql-title">
+    <div class="sql-panel__head">
+      <div><h2 id="sql-title">사용한 SQL</h2><code id="sql-file"></code></div>
+      <button class="btn sql-panel__close" type="button" id="sql-close">닫기</button>
+    </div>
+    <pre id="sql-text"></pre>
+  </dialog>
 
   <script src="data/results.js"></script>
   <script>
-  // 이 스크립트는 window.RESULTS(= SQL 실행 결과)에서 값을 찾아 글자 그대로 넣는다. 계산하지 않는다.
+  // 이 스크립트는 window.RESULTS(= SQL 실행 결과)에서 값을 찾아 글자 그대로 넣는다.
+  // 막대 길이도 SQL이 낸 비율(%)을 그대로 width에 쓴다. 계산·반올림·정렬을 하지 않는다.
   (function () {
     var R = window.RESULTS;
     if (!R) {
-      document.body.insertAdjacentHTML('afterbegin', '<p class="error wrap">data/results.js를 읽지 못했습니다. tools/export_results.py를 먼저 실행하세요.</p>');
+      document.body.insertAdjacentHTML('afterbegin', '<p class="error">data/results.js를 읽지 못했습니다. tools/export_results.py를 먼저 실행하세요.</p>');
       return;
     }
 
@@ -362,92 +414,200 @@
       my_color: '색', my_side: '색', family_name: '계열', note: '메모', time_class: '시간', outcome: '결과',
       first_moves: '첫 수', games: '판 수', wins: '승', draws: '무', losses: '패', score_pct: '점수율(%)',
       share_pct: '비율(%)', with_accuracy: '정확도 있음', analyzed_pct: '분석 비율(%)', avg_accuracy: '평균 정확도',
-      table_name: '테이블', row_count: '행 수', bar: '승·무·패 비율', vs_avg: '평균 대비 ±점'
+      table_name: '테이블', row_count: '행 수', win_pct: '승(%)', draw_pct: '무(%)', loss_pct: '패(%)', vs_avg: '평균 대비 ±점'
     };
     var WORD = { white: '백', black: '흑', blitz: '블리츠', rapid: '래피드', win: '승', draw: '무', loss: '패' };
-    var NUMERIC = ['games', 'wins', 'draws', 'losses', 'score_pct', 'share_pct', 'with_accuracy', 'analyzed_pct', 'avg_accuracy', 'row_count', 'vs_avg'];
-    // 천 단위 쉼표를 찍는 칸 (판 수·행 수). 레이팅은 보통 쉼표 없이 쓰므로 넣지 않았다.
+    var NUMERIC = ['games', 'wins', 'draws', 'losses', 'score_pct', 'share_pct', 'with_accuracy', 'analyzed_pct', 'avg_accuracy', 'row_count', 'win_pct', 'draw_pct', 'loss_pct', 'vs_avg'];
+    // 천 단위 쉼표를 찍는 칸 (판 수·행 수). 레이팅은 쉼표 없이 쓴다.
     var COMMA = ['games', 'wins', 'draws', 'losses', 'with_accuracy', 'row_count', 'all_games', 'blitz_games', 'rapid_games', 'rated_games', 'black_vs_e4_games'];
+    // 고른 색에 따라 볼 Q6 결과 표 번호 (results.js의 tables 순서)
+    var Q6 = { white: { weak: 0, strong: 1, rec: 4, all: 6 }, black: { weak: 2, strong: 3, rec: 5, all: 7 } };
+    var Q2 = { white: 0, black: 1 };
     var color = 'black';
 
     function table(key, i) { return R[key].tables[+i]; }
-
-    // 표시만 바꾼다: '1708' -> '1,708'. 숫자로 바꾸지 않고 글자 사이에 쉼표만 끼운다 (값은 그대로).
+    function col(t, row, name) { return row[t.columns.indexOf(name)]; }
+    // 표시만 바꾼다: '1708' -> '1,708'. 숫자로 바꾸지 않고 글자 사이에 쉼표만 끼운다.
     function comma(s) { return /^\d{4,}$/.test(s) ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
-    function show(v, col) {
+    function show(v, c) {
       if (v === null) return 'NULL';
       if (WORD[v]) return WORD[v];
-      return COMMA.indexOf(col) >= 0 ? comma(v) : v;
+      return COMMA.indexOf(c) >= 0 ? comma(v) : v;
+    }
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
     }
 
     // "q6:4:my_color=white:games" -> q6 결과 표 4번에서 my_color가 white인 행의 games 값
-    // "q0:0:all_games"           -> q0 결과 표 0번의 첫 행의 all_games 값
-    // "{color}"는 지금 고른 색(white/black)으로 바뀐다
+    // "q0:0:all_games"           -> q0 결과 표 0번 첫 행의 all_games 값
+    // {color}는 고른 색, {rec}·{strong}은 고른 색의 Q6 표 번호로 바뀐다
     function lookup(spec) {
-      var p = spec.replace('{color}', color).split(':');
+      var p = spec.replace('{color}', color).replace('{rec}', Q6[color].rec).replace('{strong}', Q6[color].strong).split(':');
       var t = table(p[0], p[1]);
-      var col = p[p.length - 1];
+      var c = p[p.length - 1];
       var row = t.rows[0];
       if (p.length === 4) {
-        var conds = p[2].split(',').map(function (c) { return c.split('='); });
+        var conds = p[2].split(',').map(function (x) { return x.split('='); });
         row = t.rows.filter(function (r) {
-          return conds.every(function (c) { return r[t.columns.indexOf(c[0])] === c[1]; });
+          return conds.every(function (x) { return r[t.columns.indexOf(x[0])] === x[1]; });
         })[0];
       }
-      if (!row) return '없음';
-      return show(row[t.columns.indexOf(col)], col);
+      if (!row) return null;
+      return { raw: row[t.columns.indexOf(c)], col: c };
+    }
+
+    // 막대 한 줄: 이름 | 막대(길이 = SQL이 낸 % 값) | 값 글자
+    function barRow(label, pct, valueText, smallText, fillClass, avgPct) {
+      var row = el('div', 'bar-row');
+      row.appendChild(el('span', 'bar-row__label', label));
+      row.lastChild.title = label;
+      var track = el('div', 'track');
+      var fill = el('div', 'fill ' + (fillClass || ''));
+      fill.style.width = pct + '%';
+      track.appendChild(fill);
+      if (avgPct) { var a = el('span', 'avg-line'); a.style.left = avgPct + '%'; track.appendChild(a); }
+      row.appendChild(track);
+      var v = el('span', 'bar-row__value num', valueText);
+      if (smallText) v.appendChild(el('small', '', smallText));
+      row.appendChild(v);
+      return row;
     }
 
     function renderTable(box, t, cols, filterCol) {
-      var idx = cols.map(function (c) { return t.columns.indexOf(c); });
       var rows = t.rows;
       if (filterCol) {   // 백·흑 선택: 이미 계산된 행 중 고른 색의 행만 보여 준다
         var fi = t.columns.indexOf(filterCol);
         rows = rows.filter(function (r) { return r[fi] === color; });
       }
-      var tbl = document.createElement('table');
-      var thead = tbl.createTHead().insertRow();
+      var tbl = el('table');
+      var head = tbl.createTHead().insertRow();
       cols.forEach(function (c) {
-        var th = document.createElement('th');
-        th.textContent = LABEL[c] || c;
-        th.className = 'ui' + (NUMERIC.indexOf(c) >= 0 ? ' n' : '');
-        thead.appendChild(th);
+        var th = el('th', NUMERIC.indexOf(c) >= 0 ? 'n' : '', LABEL[c] || c);
+        head.appendChild(th);
       });
       var tb = tbl.createTBody();
       rows.forEach(function (r) {
         var tr = tb.insertRow();
-        idx.forEach(function (j, k) {
+        cols.forEach(function (c) {
           var td = tr.insertCell();
-          var c = cols[k];
-          if (c === 'bar') {   // 승·무·패 막대: SQL이 낸 win_pct, draw_pct, loss_pct를 그대로 막대 길이(%)로 쓴다
-            var get = function (name) { return r[t.columns.indexOf(name)]; };
-            var bar = document.createElement('div');
-            bar.className = 'wdl';
-            bar.title = '승 ' + get('win_pct') + '% · 무 ' + get('draw_pct') + '% · 패 ' + get('loss_pct') + '%';
-            [['w', 'win_pct'], ['d', 'draw_pct'], ['l', 'loss_pct']].forEach(function (p) {
-              var s = document.createElement('span');
-              s.className = p[0];
-              s.style.width = get(p[1]) + '%';
-              bar.appendChild(s);
-            });
-            td.className = 'bar';
-            td.appendChild(bar);
-            return;
-          }
-          td.textContent = show(r[j], c);
+          td.textContent = show(col(t, r, c), c);
           if (NUMERIC.indexOf(c) >= 0) td.className = 'n';
-          if (c === 'vs_avg') {   // 글자 앞에 '-'가 있는지만 본다 (계산 없음). 양수에는 '+'를 붙여 보여 준다
-            var neg = r[j].charAt(0) === '-';
-            if (!neg && r[j] !== '0.0') td.textContent = '+' + r[j];
-            td.className += neg ? ' down' : (r[j] === '0.0' ? '' : ' up');
-          }
         });
       });
       box.replaceChildren(tbl);
     }
 
+    // ---- 막대 그래프들 (값과 길이는 모두 results.js 그대로) ----
+    var CHARTS = {
+      // 진단: 20판 이상 계열 점수율 (Q6 7·8번 표). 강한·약한 Top 3에 든 계열은 Q6 표에 이름이 있는지로 색을 고른다
+      score: function (box) {
+        var t = table('q6', Q6[color].all);
+        var strong = table('q6', Q6[color].strong).rows.map(function (r) { return r[0]; });
+        var weak = table('q6', Q6[color].weak).rows.map(function (r) { return r[0]; });
+        var avg = lookup('q2:3:my_color={color}:score_pct').raw;
+        t.rows.forEach(function (r) {
+          var name = col(t, r, 'family_name');
+          var cls = strong.indexOf(name) >= 0 ? 'fill--strong' : (weak.indexOf(name) >= 0 ? 'fill--weak' : '');
+          box.appendChild(barRow(name, col(t, r, 'score_pct'), col(t, r, 'score_pct') + '%', show(col(t, r, 'games'), 'games') + '판', cls, avg));
+        });
+      },
+      // 레퍼토리 실전 등장 (Q5 share_pct)
+      rep: function (box) {
+        var t = table('q5', 0);
+        t.rows.forEach(function (r) {
+          var label = WORD[col(t, r, 'my_side')] + ' ' + col(t, r, 'family_name');
+          box.appendChild(barRow(label, col(t, r, 'share_pct'), show(col(t, r, 'games'), 'games') + '판', col(t, r, 'share_pct') + '%', 'fill--ink'));
+        });
+      },
+      // Q3 첫 응수 비율 (share_pct)
+      q3: function (box) {
+        var t = table('q3', 0);
+        t.rows.forEach(function (r) {
+          var m = col(t, r, 'first_moves');
+          var cls = m === '1.e4 e5' ? 'fill--weak' : (m === '1.e4 c5' ? 'fill--strong' : '');
+          box.appendChild(barRow(m, col(t, r, 'share_pct'), col(t, r, 'share_pct') + '%', show(col(t, r, 'games'), 'games') + '판 · 점수율 ' + col(t, r, 'score_pct') + '%', cls));
+        });
+      },
+      // Q6 약한·강한 Top 3
+      weak3: function (box) { top3(box, Q6[color].weak, 'fill--weak'); },
+      strong3: function (box) { top3(box, Q6[color].strong, 'fill--strong'); },
+      // Q1 시간 제한별 점수율 (고른 색의 행만)
+      q1: function (box) {
+        var t = table('q1', 0);
+        t.rows.filter(function (r) { return col(t, r, 'my_color') === color; }).forEach(function (r) {
+          box.appendChild(barRow(WORD[col(t, r, 'time_class')], col(t, r, 'score_pct'), col(t, r, 'score_pct') + '%', show(col(t, r, 'games'), 'games') + '판', 'fill--ink'));
+        });
+      },
+      // Q4 정확도가 있는 판의 비율 (analyzed_pct)
+      q4: function (box) {
+        var t = table('q4', 1);
+        t.rows.forEach(function (r) {
+          var label = WORD[col(t, r, 'time_class')] + ' · ' + WORD[col(t, r, 'outcome')];
+          box.appendChild(barRow(label, col(t, r, 'analyzed_pct'), col(t, r, 'analyzed_pct') + '%', show(col(t, r, 'with_accuracy'), 'with_accuracy') + ' / ' + show(col(t, r, 'games'), 'games') + '판', col(t, r, 'time_class') === 'blitz' ? 'fill--weak' : 'fill--ink'));
+        });
+      },
+      // Q2 Top 10: 승·무·패 막대 + 판 수 + 점수율 + ±점
+      q2: function (box) {
+        var t = table('q2', Q2[color]);
+        var head = el('div', 'q2-row q2-row--head');
+        ['계열', '승·무·패 비율', '판 수', '점수율', '±점'].forEach(function (h, i) { head.appendChild(el('span', i === 1 ? 'q2-bar-head' : '', h)); });
+        box.appendChild(head);
+        t.rows.forEach(function (r) {
+          var row = el('div', 'q2-row');
+          row.appendChild(el('span', 'bar-row__label', col(t, r, 'family_name')));
+          var bar = el('div', 'wdl');
+          bar.title = '승 ' + col(t, r, 'wins') + ' · 무 ' + col(t, r, 'draws') + ' · 패 ' + col(t, r, 'losses');
+          [['w', 'win_pct'], ['d', 'draw_pct'], ['l', 'loss_pct']].forEach(function (p) {
+            var s = el('span', p[0]); s.style.width = col(t, r, p[1]) + '%'; bar.appendChild(s);
+          });
+          row.appendChild(bar);
+          row.appendChild(el('span', '', show(col(t, r, 'games'), 'games')));
+          row.appendChild(el('span', '', col(t, r, 'score_pct') + '%'));
+          // ±점: 글자 앞에 '-'가 있는지만 본다 (계산 없음). 양수에는 '+'를 붙여 보여 준다
+          var v = col(t, r, 'vs_avg'), neg = v.charAt(0) === '-';
+          row.appendChild(el('span', neg ? 'down' : (v === '0.0' ? '' : 'up'), neg || v === '0.0' ? v : '+' + v));
+          box.appendChild(row);
+        });
+      }
+    };
+    function top3(box, idx, cls) {
+      var t = table('q6', idx);
+      t.rows.forEach(function (r) {
+        box.appendChild(barRow(col(t, r, 'family_name'), col(t, r, 'score_pct'), col(t, r, 'score_pct') + '%', show(col(t, r, 'games'), 'games') + '판 · ' + show(col(t, r, 'losses'), 'losses') + '패', cls));
+      });
+    }
+    var LISTS = {
+      // 강점 카드: 강한 Top 3 목록
+      strong: function (ul) {
+        var t = table('q6', Q6[color].strong);
+        t.rows.forEach(function (r, i) {
+          var li = el('li');
+          li.appendChild(el('span', '', (i === 0 ? '1위 ' : i === 1 ? '2위 ' : '3위 ') + col(t, r, 'family_name')));
+          li.appendChild(el('span', 'num', col(t, r, 'score_pct') + '% · ' + show(col(t, r, 'games'), 'games') + '판'));
+          ul.appendChild(li);
+        });
+      },
+      // 레퍼토리 탭: 계열별 승·무·패와 점수율
+      rep: function (ul) {
+        var t = table('q5', 0);
+        t.rows.forEach(function (r) {
+          var li = el('li');
+          li.appendChild(el('span', '', WORD[col(t, r, 'my_side')] + ' ' + col(t, r, 'family_name') + ' — ' + col(t, r, 'note')));
+          li.appendChild(el('span', 'num', col(t, r, 'wins') + '승 ' + col(t, r, 'draws') + '무 ' + col(t, r, 'losses') + '패 · ' + (col(t, r, 'score_pct') === null ? 'NULL' : col(t, r, 'score_pct') + '%')));
+          ul.appendChild(li);
+        });
+      }
+    };
+
     function render() {
-      document.querySelectorAll('[data-v]').forEach(function (el) { el.textContent = lookup(el.dataset.v); });
+      document.querySelectorAll('[data-v]').forEach(function (e) {
+        var v = lookup(e.dataset.v);
+        e.textContent = v ? show(v.raw, v.col) : '없음';
+      });
+      document.querySelectorAll('[data-width]').forEach(function (e) { e.style.width = lookup(e.dataset.width).raw + '%'; });
       document.querySelectorAll('[data-table]').forEach(function (box) {
         var p = box.dataset.table.split(':');
         renderTable(box, table(p[0], p[1]), box.dataset.cols.split(','), box.dataset.filterColor);
@@ -456,28 +616,46 @@
         var pick = box.dataset.tableByColor.split(',').filter(function (s) { return s.indexOf(color + ':') === 0; })[0].split(':');
         renderTable(box, table(pick[1], pick[2]), box.dataset.cols.split(','));
       });
-      document.querySelectorAll('[data-colorname]').forEach(function (el) { el.textContent = WORD[color]; });
+      document.querySelectorAll('[data-chart]').forEach(function (box) { box.replaceChildren(); CHARTS[box.dataset.chart](box); });
+      document.querySelectorAll('[data-list]').forEach(function (ul) { ul.replaceChildren(); LISTS[ul.dataset.list](ul); });
+      document.querySelectorAll('[data-colorname]').forEach(function (e) { e.textContent = WORD[color]; });
+      document.querySelectorAll('[data-only]').forEach(function (e) { e.hidden = e.dataset.only !== color; });
       document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.color === color)); });
     }
 
-    // "SQL 보기": 그 결과를 낸 SQL 파일 원문을 그대로 펼쳐 보여 준다
-    document.querySelectorAll('details.sql').forEach(function (d) {
-      var q = R[d.dataset.sql];
-      var s = document.createElement('summary');
-      s.className = 'ui';
-      s.textContent = 'SQL 보기 ';
-      var code = document.createElement('code');
-      code.textContent = q.file;
-      s.appendChild(code);
-      var pre = document.createElement('pre');
-      pre.textContent = q.sql;
-      d.append(s, pre);
+    // 탭: 주소 끝(#diag 등)으로 어느 탭을 볼지 정한다
+    var TABS = ['diag', 'open', 'rep', 'data'];
+    function showTab(id) {
+      if (TABS.indexOf(id) < 0) id = 'diag';
+      TABS.forEach(function (t) {
+        document.getElementById(t).hidden = t !== id;
+        var b = document.getElementById('tab-' + t);
+        b.setAttribute('aria-selected', String(t === id));
+        b.tabIndex = t === id ? 0 : -1;
+      });
+    }
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { history.replaceState(null, '', '#' + b.dataset.tab); showTab(b.dataset.tab); window.scrollTo(0, 0); });
     });
+    showTab(location.hash.slice(1));
+
+    // SQL 보기: 그 결과를 낸 SQL 파일 원문을 오른쪽 패널에 그대로 보여 준다
+    var panel = document.getElementById('sql-panel');
+    document.querySelectorAll('[data-sql]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var q = R[b.dataset.sql];
+        document.getElementById('sql-file').textContent = q.file;
+        document.getElementById('sql-text').textContent = q.sql;
+        panel.showModal();
+      });
+    });
+    document.getElementById('sql-close').addEventListener('click', function () { panel.close(); });
+    panel.addEventListener('click', function (e) { if (e.target === panel) panel.close(); });   // 바깥(어두운 곳)을 누르면 닫기
 
     document.querySelectorAll('.seg button').forEach(function (b) {
       b.addEventListener('click', function () { color = b.dataset.color; render(); });
     });
-    document.getElementById('generated').textContent = (window.RESULTS_GENERATED || '알 수 없음');
+    document.getElementById('generated').textContent = window.RESULTS_GENERATED || '알 수 없음';
     render();
   })();
   </script>

@@ -25,7 +25,14 @@ SELECT rp.repertoire_id,
        ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
                             WHEN r.outcome = 'draw' THEN 0.5
                             ELSE 0 END)
-                 / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct      -- 0판이면 0으로 나누지 않고 NULL(계산할 수 없음)
+                 / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct,     -- 0판이면 0으로 나누지 않고 NULL(계산할 수 없음)
+       -- share_pct (2026-12-06 추가, 진단 리포트의 '레퍼토리 실전 등장' 막대 길이):
+       -- 그 색으로 둔 레이팅 반영 판 전체 중 이 레퍼토리 계열이 나온 판의 비율(%).
+       -- 분모는 괄호 안 SELECT(서브쿼리)로 센다. g2.my_color = rp.my_side 로 이 행의 색과 맞춘다.
+       ROUND(100 * COUNT(g.game_id) / (SELECT COUNT(*)
+                                         FROM games g2
+                                        WHERE g2.rated = 1
+                                          AND g2.my_color = rp.my_side), 1) AS share_pct
 FROM repertoire rp
 INNER JOIN families f ON rp.family_id  = f.family_id                 -- 레퍼토리 -> 계열 이름 (항상 짝이 있다)
 LEFT  JOIN openings o ON o.family_id   = rp.family_id                -- 그 계열의 세부 오프닝 (없어도 레퍼토리 행은 남김)

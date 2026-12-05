@@ -117,3 +117,43 @@ GROUP BY f.family_name
 HAVING COUNT(*) >= 20
 ORDER BY score_pct ASC, games DESC
 LIMIT 1;
+
+-- 7) (2026-12-06 추가) 백 - 20판 이상인 계열 전체, 점수율 높은 순
+--    진단 리포트의 '오프닝 점수율 막대'와 '강약 전체' 표에 쓴다. 1)~4)는 이 목록의 위·아래 3개다.
+--    막대 길이는 score_pct(0~100) 그대로 쓴다.
+SELECT f.family_name,
+       COUNT(*) AS games,
+       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,
+       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,
+       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,
+       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                            WHEN r.outcome = 'draw' THEN 0.5
+                            ELSE 0 END) / COUNT(*), 1) AS score_pct
+FROM games g
+INNER JOIN openings o ON g.opening_id  = o.opening_id
+INNER JOIN families f ON o.family_id   = f.family_id
+INNER JOIN results  r ON g.result_code = r.result_code
+WHERE g.rated = 1
+  AND g.my_color = 'white'
+GROUP BY f.family_name
+HAVING COUNT(*) >= 20
+ORDER BY score_pct DESC, games DESC;                                 -- LIMIT 없음: 20판 이상 전부
+
+-- 8) (2026-12-06 추가) 흑 - 20판 이상인 계열 전체 (7)과 같고 색만 다르다)
+SELECT f.family_name,
+       COUNT(*) AS games,
+       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,
+       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,
+       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,
+       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                            WHEN r.outcome = 'draw' THEN 0.5
+                            ELSE 0 END) / COUNT(*), 1) AS score_pct
+FROM games g
+INNER JOIN openings o ON g.opening_id  = o.opening_id
+INNER JOIN families f ON o.family_id   = f.family_id
+INNER JOIN results  r ON g.result_code = r.result_code
+WHERE g.rated = 1
+  AND g.my_color = 'black'
+GROUP BY f.family_name
+HAVING COUNT(*) >= 20
+ORDER BY score_pct DESC, games DESC;

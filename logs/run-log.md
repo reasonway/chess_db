@@ -2295,3 +2295,201 @@ warning: in the working copy of 'tools/build_sql.py', LF will be replaced by CRL
 3cbfb18 진단 리포트: 수정 1~5와 대시보드 요소 추가
 12
 ```
+
+## 2026-12-04 11:01:24 · Commit the recorded decision and count unpushed commits
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $p = "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\msg15.txt"; [IO.File]::WriteAllText($p, "process-log: 대시보드 AI 제안 4개 그대로 두기로 결정`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`n", (New-Object Text.UTF8Encoding $false)); git add docs/process-log.md logs/run-log.md; git commit -q -F $p; git log --oneline -1; git rev-list --count origin/main..main
+```
+
+결과:
+
+```
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+3164422 process-log: 대시보드 AI 제안 4개 그대로 두기로 결정
+13
+```
+
+## 2026-12-06 00:02:09 · Copy the current page to index_v1.html
+
+```
+cd C:\Users\leeeu\Documents\chess-db; Copy-Item docs\index.html docs\index_v1.html; git status --short
+```
+
+결과:
+
+```
+M logs/run-log.md
+?? docs/index_v1.html
+```
+
+## 2026-12-06 00:02:25 · Add full 20+ game lists to Q6 and run Q5 and Q6
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $add = @'
+
+-- 7) (2026-12-06 추가) 백 - 20판 이상인 계열 전체, 점수율 높은 순
+--    진단 리포트의 '오프닝 점수율 막대'와 '강약 전체' 표에 쓴다. 1)~4)는 이 목록의 위·아래 3개다.
+--    막대 길이는 score_pct(0~100) 그대로 쓴다.
+SELECT f.family_name,
+       COUNT(*) AS games,
+       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,
+       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,
+       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,
+       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                            WHEN r.outcome = 'draw' THEN 0.5
+                            ELSE 0 END) / COUNT(*), 1) AS score_pct
+FROM games g
+INNER JOIN openings o ON g.opening_id  = o.opening_id
+INNER JOIN families f ON o.family_id   = f.family_id
+INNER JOIN results  r ON g.result_code = r.result_code
+WHERE g.rated = 1
+  AND g.my_color = 'white'
+GROUP BY f.family_name
+HAVING COUNT(*) >= 20
+ORDER BY score_pct DESC, games DESC;                                 -- LIMIT 없음: 20판 이상 전부
+
+-- 8) (2026-12-06 추가) 흑 - 20판 이상인 계열 전체 (7)과 같고 색만 다르다)
+SELECT f.family_name,
+       COUNT(*) AS games,
+       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,
+       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,
+       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,
+       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1
+                            WHEN r.outcome = 'draw' THEN 0.5
+                            ELSE 0 END) / COUNT(*), 1) AS score_pct
+FROM games g
+INNER JOIN openings o ON g.opening_id  = o.opening_id
+INNER JOIN families f ON o.family_id   = f.family_id
+INNER JOIN results  r ON g.result_code = r.result_code
+WHERE g.rated = 1
+  AND g.my_color = 'black'
+GROUP BY f.family_name
+HAVING COUNT(*) >= 20
+ORDER BY score_pct DESC, games DESC;
+'@; Add-Content sql\analysis\q6_weak_strong.sql -Value $add -Encoding UTF8; $m = '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table'; cmd /c "$m < sql\analysis\q5_repertoire.sql & $m < sql\analysis\q6_weak_strong.sql" | Select-Object -Skip 50
+```
+
+결과:
+
+```
+| Scandinavian Defense |    99 |   51 |    10 |     38 |      56.6 |
+| Sicilian Defense     |    56 |   29 |     2 |     25 |      53.6 |
+| King's Pawn Opening  |    76 |   37 |     3 |     36 |      50.7 |
+| Philidor Defense     |    56 |   28 |     0 |     28 |      50.0 |
+| Petrov's Defense     |    31 |   14 |     0 |     17 |      45.2 |
+| Caro-Kann Defense    |    59 |   26 |     1 |     32 |      44.9 |
+| French Defense       |    44 |   14 |     2 |     28 |      34.1 |
+| Pirc Defense         |    21 |    6 |     0 |     15 |      28.6 |
++----------------------+-------+------+-------+--------+-----------+
++----------------------+-------+------+-------+--------+-----------+
+| family_name          | games | wins | draws | losses | score_pct |
++----------------------+-------+------+-------+--------+-----------+
+| Italian Game         |   107 |   63 |     6 |     38 |      61.7 |
+| King's Pawn Opening  |    77 |   41 |     3 |     33 |      55.2 |
+| Indian Defense       |    63 |   34 |     1 |     28 |      54.8 |
+| Center Game Accepted |    21 |   11 |     1 |      9 |      54.8 |
+| Scotch Game          |    47 |   21 |     8 |     18 |      53.2 |
+| Queen's Pawn Game    |    63 |   29 |     3 |     31 |      48.4 |
+| Vienna Game          |    24 |   11 |     1 |     12 |      47.9 |
+| Four Knights Game    |    95 |   41 |     5 |     49 |      45.8 |
+| Bishop's Opening     |    37 |   16 |     0 |     21 |      43.2 |
+| Ruy Lopez            |    46 |   18 |     1 |     27 |      40.2 |
++----------------------+-------+------+-------+--------+-----------+
+```
+
+## 2026-12-06 00:02:28 · Run Q5 with the new share column
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $m = '"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" --login-path=chess --default-character-set=utf8mb4 --table'; cmd /c "$m < sql\analysis\q5_repertoire.sql"
+```
+
+결과:
+
+```
++---------------+---------+----------------------+-----------------------------------------------------------+-------+------+-------+--------+-----------+-----------+
+| repertoire_id | my_side | family_name          | note                                                      | games | wins | draws | losses | score_pct | share_pct |
++---------------+---------+----------------------+-----------------------------------------------------------+-------+------+-------+--------+-----------+-----------+
+|             1 | white   | Italian Game         | 에반스 갬빗, 폴레리오 디펜스 위주로 공부                  |   315 |  196 |     7 |    112 |      63.3 |      37.7 |
+|             2 | black   | Sicilian Defense     | 엑셀드래곤, 안티 시실리안 대응 포함                       |     8 |    3 |     0 |      5 |      37.5 |       1.0 |
+|             3 | black   | Nimzo-Indian Defense | 1.d4 상대                                                 |    13 |    7 |     0 |      6 |      53.8 |       1.6 |
++---------------+---------+----------------------+-----------------------------------------------------------+-------+------+-------+--------+-----------+-----------+
+```
+
+## 2026-12-06 00:05:21 · Re-export results and compare them with a fresh MySQL run
+
+```
+cd C:\Users\leeeu\Documents\chess-db; python tools/export_results.py; python C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\check_results.py C:\Users\leeeu\Documents\chess-db
+```
+
+결과:
+
+```
+q0_data_summary.sql: 결과 표 5개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 4개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 8개
+저장: docs\data\results.js
+q0 tables 5 rows 10
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 8 rows 34
+MISMATCHES: 0
+```
+
+## 2026-12-06 00:07:10 · Append the v2 redesign entry to the process log
+
+```
+cd C:\Users\leeeu\Documents\chess-db; $entry = @'
+
+## 2026-12-06 · 진단 리포트를 웹앱 화면으로 다시 디자인 (v2)
+
+- 한 일:
+  - 기존 디자인은 `docs/index_v1.html`로 남겼다(발표에서 전후 비교용). 새 results.js로도 그대로 열린다.
+  - `docs/index.html`을 탭 화면으로 바꿨다. 내용과 숫자는 그대로다.
+    - 위쪽 고정 메뉴: 왼쪽 "내 체스 기록실", 가운데 탭 4개(진단 / 오프닝 / 레퍼토리 / 데이터·SQL), 오른쪽 백·흑 토글
+    - 프로필 머리말: eeeuro, 판 수·기간, 블리츠·래피드 최근 레이팅, 전체 승·무·패를 작은 배지로
+    - 진단 탭: 핵심 진단(1...e5 93.9% vs 1...c5 1.1% 막대) → 공부 추천(주황)·강점(초록) 카드 → 오프닝 점수율 막대(20판 이상) → 레퍼토리 실전 등장 막대
+    - 오프닝 탭: Q2 Top 10 막대(승·무·패 + 평균 대비 ±점), Q6 약한·강한 Top 3
+    - 레퍼토리 탭: Q5, Q3 / 데이터·SQL 탭: Q1, Q4(데이터 한계), 테이블 연결 그림, 출처, AI 사용 안내
+    - 표는 "표로 보기"를 눌러야 펼쳐지고, "SQL 보기"는 오른쪽 패널로 열린다.
+    - 디자인: 연회색 바탕, 흰 카드, 둥근 모서리, 초록(강점)·주황(약점). 휴대폰 화면(375px)에서 가로로 넘치지 않는 것을 확인했다.
+  - 막대 길이에 쓸 비율을 SQL에 더했다.
+    - Q5에 `share_pct` 추가: 그 색으로 둔 레이팅 반영 판 중 레퍼토리 계열이 나온 비율. 서브쿼리 분모에 `g2.my_color = rp.my_side`를 걸어 행마다 색을 맞췄다. 백 Italian 37.7%(315/835), 흑 Sicilian 1.0%(8/831), 흑 Nimzo-Indian 1.6%(13/831).
+    - Q6에 7)·8) 추가: 색별로 20판 이상인 계열 전체를 점수율 높은 순으로(LIMIT 없음). 막대 길이는 score_pct 그대로 쓴다.
+  - 확인:
+    - export 다시 실행 → results.js와 MySQL 따로 실행한 결과 비교: 103행, 다른 칸 0개.
+    - 화면도 백·흑 두 화면에서 막대 길이와 글자 233개를 results.js와 하나씩 비교했다. 모두 같았다. 10개는 브라우저가 `54.0%`를 `54%`로 줄여 쓴 것뿐이다.
+    - 스크린샷: 진단(흑·백), 오프닝(백), SQL 패널, 휴대폰 화면.
+- AI 제안 (내가 정하지 않은 부분을 AI가 정함):
+  - 공부 추천·강점 카드는 토글로 고른 색 하나만 보여 준다(v1은 백·흑 추천 카드를 둘 다 보여 줬다).
+  - 레퍼토리 막대 길이는 "그 색으로 둔 판 중 비율"(Q5 share_pct)로 했다.
+  - 오프닝 점수율 막대에 평균(같은 색 전체 점수율, Q2 4번 표) 점선을 넣었다. 강한·약한 Top 3에 든 계열만 초록·주황으로 칠한다.
+  - Q4는 정확도가 있는 판의 비율(analyzed_pct)을 막대로 보였고, 블리츠 막대를 주황으로 칠했다.
+  - 글꼴을 v1의 책 표지 글꼴에서 Noto Sans KR로 바꿨다.
+- 내 판단·수정: (학생 확인 필요) — 위 AI 제안 5개.
+- 최종 결정과 이유 (내가 정함):
+  - "보고서처럼 긴 문서라 웹페이지답지 않았다."
+  - 탭 4개, 프로필 배지, 표는 "표로 보기"로만, SQL은 오른쪽 패널, 흰 카드·연회색 바탕·초록·주황, 휴대폰 대응.
+  - 숫자 규칙은 그대로: 막대 길이 비율도 SQL에서 계산해 results.js에 넣는다.
+  - 기존 디자인은 발표 전후 비교용으로 index_v1.html에 남긴다.
+- 새로 이해한 것: 막대 그래프도 "길이 = 비율"이라서 숫자다. 화면에서 나누지 않으려면 비율 칸을 SQL에 만들어 두어야 한다. 서브쿼리 안에서 바깥 행의 칸(`rp.my_side`)을 쓰면 행마다 다른 분모를 쓸 수 있다.
+'@; Add-Content docs\process-log.md -Value $entry -Encoding UTF8
+```
+
+결과:
+
+```
+{
+  "stdout": "",
+  "stderr": "",
+  "interrupted": false,
+  "isImage": false
+}
+```
