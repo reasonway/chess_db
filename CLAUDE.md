@@ -48,6 +48,7 @@
 - 2026-12-06 v2 (학생 결정): 탭 4개(진단 / 오프닝 / 레퍼토리 / 데이터·SQL)로 된 웹앱 화면. 이유: "보고서처럼 긴 문서라 웹페이지답지 않았다." 이전 디자인은 `docs/index_v1.html`(발표 전후 비교용). 막대 길이 비율도 SQL에서 계산한다(Q5 share_pct, Q6 7·8번 표 = 20판 이상 전체).
 - 2026-12-06 진단 카드 체스판: 국면은 `docs/data/positions.js`(사람이 손으로 정함, DB 결과 아님). 카드의 계열은 results.js가 정하고 그 이름으로 찾는다. 없는 계열이면 판을 그리지 않는다. 말 그림은 Lichess cburnett(Colin M.L. Burnett, GPLv2+), 출처 표기 필수. 색은 검정 배경 + 샴페인 골드(#d4b47a).
 - 2026-12-06 웹 구성 (학생 결정): 진단 탭에 Q7 바리에이션 점수율 가로 막대(백·흑 전환, 점선 = Q2 Italian Game 점수율, 색은 Q7의 bar_group 칸). 레퍼토리 탭은 Q7 표만. Q3·Q5는 화면에서 빼고 데이터·SQL 탭에만 SQL과 결과표를 둔다(보고서 근거). q3·q5 SQL과 results.js 결과는 지우지 않는다.
+- 2026-12-08 약점 카드 바리에이션 막대 (학생 결정): 공부 추천 카드 아래에 그 계열의 Q7 막대(점선 = family_score_pct, 10판 미만 회색 "참고용"). 계열은 Q6 결과로 찾고 variations에 없으면 그리지 않는다. 백 카드에는 "함께 볼 것" 계열(French) 막대도.
 - 아직 정하지 않은 것: 저장소가 Public인지 (무료 GitHub Pages는 Public 저장소가 필요하다)
 
 ## 학생에 대해 (작업 방식에 반영할 것)
@@ -74,7 +75,7 @@
 | results | Chess.com 결과 코드 → win/draw/loss | 11행 |
 | games | 대국 1판 | 1,708행. result_code, opening_id 참조. my_accuracy는 NULL 가능(669판) |
 | repertoire | 학생이 공부 중인 계열 (직접 작성, `build_sql.py`의 REPERTOIRE) | 3행 (2026-12-04): 백 Italian Game(메모 2026-12-04 변경: 에반스 갬빗, 폴레리오 디펜스 위주로 공부), 흑 Sicilian Defense(엑셀드래곤, 안티 시실리안 대응 포함), 흑 Nimzo-Indian Defense(1.d4 상대). 계열 단위만 분석하고 세부 라인은 향후 계획 |
-| variations | 이탈리안 게임 바리에이션 (직접 작성, `build_sql.py`의 VARIATIONS) | 8행 (2026-12-06). parent_id는 자기 자신 참조(폴레리오·프리츠·울베슈타드·트랙슬러 → 나이트 어택). 오프닝 연결은 eco_url에 url_pattern을 REGEXP로 맞춤(새 칼럼 없음). Chess.com이 이름 붙인 바리에이션만 |
+| variations | 계열별 바리에이션 (직접 작성, `build_sql.py`의 VARIATIONS) | 17행: 2026-12-06 이탈리안 8행, 2026-12-08 약점 계열 Ruy Lopez 3·French 3·Pirc 3행 추가(구조는 그대로). 모피 디펜스 → 익스체인지도 부모·자식. parent_id는 자기 자신 참조(폴레리오·프리츠·울베슈타드·트랙슬러 → 나이트 어택). 오프닝 연결은 eco_url에 url_pattern을 REGEXP로 맞춤(새 칼럼 없음). Chess.com이 이름 붙인 바리에이션만 |
 
 입력 순서: families, results → openings → games → repertoire → variations(부모 행 먼저) (순서가 틀리면 Error 1452).
 상대(opponents) 테이블은 만들지 않기로 했다. 상대가 거의 겹치지 않기 때문이다(1,947판에 1,859명).
@@ -86,7 +87,7 @@
 - Q5 레퍼토리 계열이 실전에서 몇 판 나왔나, 0판 포함 (LEFT JOIN)
 - Q4(보조) 정확도 NULL과 평균 정확도 (COUNT(*) vs COUNT(컬럼), AVG)
 - Q6 약한 오프닝과 강한 오프닝 (판 수 기준 이상, 승률 순) → 진단 리포트의 강한·약한 Top 3와 공부 추천 카드의 근거. 정할 것: 기준 판 수, 계열 단위 vs 세부 오프닝 단위, 승률 정의(Q1처럼 점수율로 할지)
-- Q7 (2026-12-06) 이탈리안 게임 바리에이션별 판 수·승무패·점수율, 백·흑 따로, 0판 포함 (LEFT JOIN, REGEXP) → 레퍼토리 탭 표, 진단 탭 막대그래프
+- Q7 (2026-12-06, 2026-12-08 일반화) 계열 → 바리에이션별 판 수·승무패·점수율·계열 점수율(family_score_pct), 백·흑 따로, 0판 포함 (LEFT JOIN, REGEXP, FROM 서브쿼리). 파일 `q7_variations.sql`(첫 버전 `sql/drafts/q7_v1_italian.sql`) → 레퍼토리 탭 표·진단 탭 이탈리안 그래프(이탈리안 행만), 진단 탭 약점 카드 막대(카드 계열 행만)
 - 질문별 최종 SQL은 `sql/analysis/`에 둔다(2026-11-27 Q1·Q2 옮김, 학생 결정). 첫 버전은 `sql/drafts/`.
 
 ### 데이터 범위

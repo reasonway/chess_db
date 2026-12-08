@@ -158,6 +158,16 @@ VARIATIONS = [  # (번호, 상위 번호, 계열 이름, 한국어 이름, eco_u
     (6, 2, "Italian Game", "트랙슬러", "Traxler"),
     (7, None, "Italian Game", "헝가리안 디펜스", "Hungarian-Defense"),
     (8, None, "Italian Game", "에반스 갬빗", "Evans"),
+    # 2026-12-08 추가: 약점 계열도 바리에이션 단위로 본다 (표 구조는 그대로, 행만 추가)
+    (9, None, "Ruy Lopez", "모피 디펜스", "Morphy-Defense"),
+    (10, 9, "Ruy Lopez", "익스체인지 바리에이션", "Morphy-Defense-Exchange"),  # 모피 디펜스의 하위 항목
+    (11, None, "Ruy Lopez", "코지오 디펜스", "Cozio"),
+    (12, None, "French Defense", "노멀 바리에이션", "French-Defense-Normal"),
+    (13, None, "French Defense", "어드밴스 바리에이션", "French-Defense-Advance"),
+    (14, None, "French Defense", "나이트 바리에이션", "French-Defense-Knight"),
+    (15, None, "Pirc Defense", "메인 라인", "Pirc-Defense-Main-Line"),
+    (16, None, "Pirc Defense", "클래시컬 바리에이션", "Pirc-Defense-Classical"),
+    (17, None, "Pirc Defense", "겔러 시스템", "Geller"),
 ]
 out.append("INSERT INTO variations (variation_id, family_id, parent_id, name_ko, url_pattern) VALUES")
 out.append(",\n".join(f"({vid}, {family_id[fam]}, {q(parent)}, {q(name)}, {q(pat)})"

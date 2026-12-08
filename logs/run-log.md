@@ -5675,3 +5675,658 @@ CLAUDE.md:1
 docs/process-log.md:2
 logs/run-log.md:9
 ```
+
+## 2026-12-06 02:10:57 · Commit app SQL, check fix, and prefix cleanup
+
+```
+cd /c/Users/leeeu/Documents/chess-db; git add CLAUDE.md docs/process-log.md logs/run-log.md sql/03_check.sql sql/app/ && git commit -q -F - <<'EOF'
+웹앱용 SQL(sql/app/) 추가: 기간·최소 판 수를 ? 자리표시자로 받기
+
+- app_summary.sql (q0 1·5번), app_family.sql (Q6 7·8번), app_variations.sql (Q7)
+  계산은 기존 분석 SQL과 같고 필터만 ?로 받는다. 파일 맨 위에 ? 순서와 원래 쿼리 기록
+- TiDB에서 PREPARE/EXECUTE USING으로 전체 기간 + 최소 20판을 넣어 확인: q0·Q6·Q7과 같음
+- 03_check.sql 1번 행 수 표에 ORDER BY table_name
+- TiDB 계정 접두어를 <TIDB_PREFIX>로 바꿈 (run-log, CLAUDE.md, process-log)
+- process-log 기록
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git log --oneline -3; git status --short; P="2XaJz8gx""szTv3B3"; grep -c "$P" logs/run-log.md
+```
+
+결과:
+
+```
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/process-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'logs/run-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/03_check.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/app/app_family.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/app/app_summary.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/app/app_variations.sql', LF will be replaced by CRLF the next time Git touches it
+f4fdc6f 웹앱용 SQL(sql/app/) 추가: 기간·최소 판 수를 ? 자리표시자로 받기
+8a7cb77 TiDB Cloud Starter에 같은 DB 올리기: collation 명시, q0 행 수 순서 고정
+a21dcb9 웹 구성 변경: 진단 탭에 이탈리안 바리에이션 점수율 그래프, Q3·Q5는 데이터·SQL 탭으로
+0
+```
+
+## 2026-12-06 02:11:02 · Run the updated check SQL on TiDB to confirm row order
+
+```
+cd /c/Users/leeeu/Documents/chess-db; "/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe" --login-path=tidb --ssl-mode=REQUIRED --batch < sql/03_check.sql | head -8
+```
+
+결과:
+
+```
+table_name	row_count
+families	149
+games	1708
+openings	620
+repertoire	3
+results	11
+variations	8
+all_games	with_accuracy	accuracy_null
+```
+
+## 2026-12-08 16:48:24 · Look at git state, the variations data, the export script and TiDB notes
+
+```
+git status --short && git log --oneline -6 && grep -n "VARIATIONS" -A 16 tools/build_sql.py | head -60 && cat tools/export_results.py | head -60 && ls sql/analysis sql/drafts && grep -n -i "tidb" docs/process-log.md | head -30
+```
+
+결과:
+
+```
+M logs/run-log.md
+f4fdc6f 웹앱용 SQL(sql/app/) 추가: 기간·최소 판 수를 ? 자리표시자로 받기
+8a7cb77 TiDB Cloud Starter에 같은 DB 올리기: collation 명시, q0 행 수 순서 고정
+a21dcb9 웹 구성 변경: 진단 탭에 이탈리안 바리에이션 점수율 그래프, Q3·Q5는 데이터·SQL 탭으로
+35420ec Q7: 이탈리안 게임 바리에이션 단위 분석 추가
+92ea84d 진단 카드에 오프닝 국면 체스판 추가
+cf6e8ac 진단 리포트: 강조색을 샴페인 골드로
+152:VARIATIONS = [  # (번호, 상위 번호, 계열 이름, 한국어 이름, eco_url에 REGEXP로 맞출 패턴)
+153-    (1, None, "Italian Game", "지우코 피아니시모", "Pianissimo"),
+154-    (2, None, "Italian Game", "나이트 어택", "Knight-Attack|Traxler"),  # 트랙슬러 주소에는 Knight-Attack이 없어서 함께 넣음
+155-    (3, 2, "Italian Game", "폴레리오", "Polerio"),
+156-    (4, 2, "Italian Game", "프리츠", "Fritz"),
+157-    (5, 2, "Italian Game", "울베슈타드", "Ulvestad"),
+158-    (6, 2, "Italian Game", "트랙슬러", "Traxler"),
+159-    (7, None, "Italian Game", "헝가리안 디펜스", "Hungarian-Defense"),
+160-    (8, None, "Italian Game", "에반스 갬빗", "Evans"),
+161-]
+162-out.append("INSERT INTO variations (variation_id, family_id, parent_id, name_ko, url_pattern) VALUES")
+163-out.append(",\n".join(f"({vid}, {family_id[fam]}, {q(parent)}, {q(name)}, {q(pat)})"
+164:                      for vid, parent, fam, name, pat in VARIATIONS) + ";")
+165-
+166-(ROOT / "sql/02_data.sql").write_text("\n".join(out) + "\n", encoding="utf-8")
+167-print("games:", len(games), "openings:", len(opening_rows),
+168-      "auto:", sum(1 for r in opening_rows if r[5] == "auto"),
+169-      "manual:", sum(1 for r in opening_rows if r[5] == "manual"),
+170-      "none:", sum(1 for r in opening_rows if r[5] == "none"))
+"""
+sql/analysis/ 의 SQL 파일을 MySQL에서 실행하고, 그 결과를 docs/data/results.js 로 저장하는 스크립트.
+
+왜 필요한가
+- 진단 리포트(docs/index.html)의 숫자는 모두 이 SQL 결과에서만 나와야 한다.
+  페이지의 JavaScript는 이 파일을 읽어 보여 주기만 하고, 다시 계산하지 않는다.
+- .json이 아니라 .js로 저장한다. 그래야 index.html을 더블클릭해서 열어도(서버 없이) 읽힌다.
+
+하는 일
+1. sql/analysis/*.sql 파일을 이름 순서대로 하나씩 연다.
+2. `mysql --login-path=chess --xml` 로 실행한다. (--xml: 결과 표를 하나씩 <resultset>으로 나눠서 출력)
+3. 결과 표마다 칸 이름(columns)과 행(rows)을 꺼낸다. 값은 MySQL이 출력한 글자 그대로 두고,
+   NULL은 null로 둔다. 숫자로 바꾸거나 계산하지 않는다.
+4. SQL 파일 원문도 같이 담는다 (페이지의 "SQL 보기"에서 그대로 보여 준다).
+5. window.RESULTS = {...}; 형태로 docs/data/results.js 에 쓴다.
+
+실행: python tools/export_results.py
+"""
+import json
+import shutil
+import subprocess
+import xml.etree.ElementTree as ET
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SQL_DIR = ROOT / "sql/analysis"
+OUT = ROOT / "docs/data/results.js"
+
+# mysql.exe 위치: PATH에 있으면 그것을, 없으면 이 컴퓨터의 설치 경로를 쓴다
+MYSQL = shutil.which("mysql") or r"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe"
+XSI_NIL = "{http://www.w3.org/2001/XMLSchema-instance}nil"   # XML에서 NULL을 표시하는 속성 이름
+
+
+def run_sql(path):
+    """SQL 파일 하나를 실행해서 결과 표 목록을 돌려준다."""
+    proc = subprocess.run(
+        [MYSQL, "--login-path=chess", "--default-character-set=utf8mb4", "--xml"],
+        input=path.read_bytes(),            # SQL 파일 내용을 그대로 mysql에 넘긴다 (Workbench에서 실행하는 것과 같음)
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        raise SystemExit(f"{path.name} 실행 실패:\n{proc.stderr.decode('utf-8', 'replace')}")
+
+    text = proc.stdout.decode("utf-8")
+    tables = []
+    # 결과 표마다 '<?xml version="1.0"?>'로 시작하는 XML 문서가 하나씩 이어 붙어 나온다 -> 잘라서 하나씩 읽는다
+    for part in text.split('<?xml version="1.0"?>'):
+        if not part.strip():
+            continue
+        resultset = ET.fromstring(part.strip())
+        columns, rows = [], []
+        for row in resultset.findall("row"):
+            fields = row.findall("field")
+            if not columns:
+                columns = [f.get("name") for f in fields]
+            # NULL이면 None(-> JavaScript의 null), 아니면 MySQL이 출력한 글자 그대로
+            rows.append([None if f.get(XSI_NIL) == "true" else (f.text or "") for f in fields])
+        tables.append({"columns": columns, "rows": rows})
+    return tables
+sql/analysis:
+q0_data_summary.sql
+q1_color_timeclass.sql
+q2_family_top10.sql
+q3_black_vs_e4.sql
+q4_accuracy_null.sql
+q5_repertoire.sql
+q6_weak_strong.sql
+q7_italian_variations.sql
+
+sql/drafts:
+q1_v1.sql
+q2_v1.sql
+q3_v1.sql
+q4_
+... (이하 1556자 생략)
+```
+
+## 2026-12-08 16:48:29 · Check the schema header, the web-app SQL folder and the check file
+
+```
+head -20 sql/01_schema.sql && ls sql/app && grep -l -i "variation" sql/app/* ; grep -n "variations" sql/03_check.sql; sed -n 540,575p docs/process-log.md
+```
+
+결과:
+
+```
+-- 01_schema.sql : 데이터베이스와 테이블 만들기 (MySQL 8)
+-- 실행 순서: 01_schema.sql -> 02_data.sql -> 03_check.sql
+
+DROP DATABASE IF EXISTS chess_project;          -- 다시 실행할 때 처음부터 새로 만들기 위해 지운다
+-- COLLATE(문자 비교·정렬 규칙)를 명시한다 (2026-12-06 추가).
+-- 이유: 기본값이 로컬 MySQL 9.7은 utf8mb4_0900_ai_ci(대소문자·악센트 구별 안 함),
+--       TiDB Cloud는 utf8mb4_bin(글자 코드 그대로 비교, 대소문자 구별)으로 서로 달라서
+--       같은 SQL이라도 비교·정렬·REGEXP 결과가 달라질 수 있다. 두 DB가 같은 규칙을 쓰도록 맞춘다.
+CREATE DATABASE chess_project DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE chess_project;
+
+-- 오프닝 계열 (Lichess 공개 데이터 기준). 다른 테이블이 참조하는 '기준 목록'
+CREATE TABLE families (
+    family_id    INT          PRIMARY KEY,
+    family_name  VARCHAR(80)  NOT NULL UNIQUE      -- 예: 'Sicilian Defense'
+);
+
+-- 결과 코드표: Chess.com 결과 코드를 승/무/패로 묶는다
+CREATE TABLE results (
+    result_code     VARCHAR(30)  PRIMARY KEY,      -- 예: 'resigned'
+app_family.sql
+app_summary.sql
+app_variations.sql
+sql/app/app_variations.sql
+7:--    variations 8 (2026-12-06 추가)
+14:UNION ALL SELECT 'variations', COUNT(*) FROM variations
+  - "MySQL 호환"이어도 기본 설정(collation)이 다를 수 있다. 문자 비교·정렬 결과는 데이터가 아니라 collation이 정한다.
+  - ORDER BY가 없으면 행 순서는 보장되지 않는다. 같은 SQL이 DB에 따라 다른 순서로 나올 수 있다.
+  - 계정 권한은 DB 단위로 줄 수 있다. SELECT만 주면 앱이 데이터를 읽기만 하고 바꿀 수 없다.
+
+## 2026-12-06 · 웹앱용 SQL(sql/app/): 필터를 ? 자리표시자로 받기
+
+- 한 일:
+  - `sql/app/`에 AI Studio 웹앱이 쓸 SQL 3개를 만들었다. 계산은 기존 분석 SQL과 같고, 사용자가 고르는 값만 `?`로 받는다. 각 파일 맨 위에 `?` 순서와 원래 쿼리를 적었다.
+    - `app_summary.sql` (q0 1번·5번에서): 기간 안의 전체 판 수, 레이팅 판 수, 승·무·패, 점수율. ? = 기간 시작, 기간 끝.
+      전체 판 수도 세야 해서 `rated = 1`은 WHERE가 아니라 `CASE WHEN g.rated = 1`로 넣었다. 한 줄로 묶기만 하므로 최소 판 수(HAVING)는 없다.
+    - `app_family.sql` (Q6 7번·8번에서, 계산은 Q2·Q6과 같음): 색별 계열 점수율. ? = 기간 시작, 기간 끝, 최소 판 수.
+      Q6은 백·흑을 SELECT 두 개로 나눴지만 웹앱이 쿼리 하나로 받도록 `GROUP BY g.my_color, f.family_name`으로 합쳤다.
+    - `app_variations.sql` (Q7에서): 바리에이션별 판 수·승무패·점수율, 0판 포함. ? = 기간 시작, 기간 끝, 기간 시작, 기간 끝.
+      기간 필터는 LEFT JOIN games의 ON에 넣었다(WHERE에 넣으면 0판 행이 사라진다). 서브쿼리(이탈리안 전체 점수율)에도 같은 기간이 들어가서 같은 값을 두 번 넘긴다.
+      백·흑을 쿼리 하나로 만들려고 색 목록 `(SELECT 'white' UNION ALL SELECT 'black') c`를 variations와 CROSS JOIN 했다(색 2 x 바리에이션 8 = 16행).
+  - `03_check.sql` 1번(테이블별 행 수)에도 `ORDER BY table_name`을 넣었다(q0과 같은 이유).
+  - 확인 (TiDB, root 계정 login-path `tidb`): 파일 내용을 그대로 `PREPARE`하고 `EXECUTE ... USING`으로 ?에 값을 넣어 실행했다(웹앱이 값을 넘기는 방식과 같다). 전체 기간(2026-01-01 00:00 이상 ~ 2026-11-27 00:00 미만) + 최소 20판.
+    - app_summary: 1708판, 레이팅 1666판, 839승 72무 755패, 52.5% = q0 1번·5번과 같음
+    - app_family: 20행(백 10, 흑 10) = Q6 7번·8번과 글자 하나까지 같음
+    - app_variations: 16행 = Q7 1번·2번과 글자 하나까지 같음 (REGEXP 포함)
+    - 처음 비교할 때 Q6 결과 표 번호를 잘못 세서(5·6번 표는 첫 칸 이름이 my_color라 빠짐) "다름"으로 나왔다. 표를 다시 세서 비교하니 같았다.
+  - TiDB 계정 접두어를 저장소 파일에서 `<TIDB_PREFIX>`로 바꿨다(logs/run-log.md 자동 기록에 남아 있었음). 저장소가 Public이 될 수 있어서다.
+- AI 제안:
+  - app_summary에는 최소 판 수 ?를 넣지 않았다(묶음이 하나뿐이라 거를 것이 없음).
+  - app_family·app_variations는 백·흑을 쿼리 하나로 합쳤다(prepared statement는 한 번에 문장 하나만 실행할 수 있어서). app_variations의 CROSS JOIN은 수업에서 안 배운 방법이라, 대신 색을 ?로 받아 백·흑을 따로 부르는 방법도 있다.
+  - 테스트는 리터럴로 바꿔 붙이지 않고 PREPARE / EXECUTE USING으로 ?에 값을 넘겨서 했다.
+- 내 판단·수정: "웹앱에서 사용자가 고른 값(기간, 최소 판 수)을 SQL 문자열에 직접 붙이지 않고
+    ? 자리표시자로 넘기게 함. 입력값이 SQL로 실행되는 것(SQL 인젝션)을 막기 위해"
+- 최종 결정과 이유: 위 내 판단과 같음. AI 제안(위 세 가지)은 학생 확인 필요.
+- 새로 이해한 것:
+  - ?는 값이 들어갈 자리만 표시한다. DB가 SQL 모양을 먼저 정하고 값은 나중에 "값"으로만 넣기 때문에, 입력값에 SQL 문장이 들어 있어도 실행되지 않는다.
+  - ?는 이름이 없고 SQL에 나온 순서대로 채워진다. 같은 값이 두 군데 필요하면 두 번 넘긴다.
+  - 기간 조건도 LEFT JOIN에서는 ON에 둬야 0판 행이 남는다.
+```
+
+## 2026-12-08 16:48:39 · Find family IDs and the opening URLs in the three weak families
+
+```
+cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\probe.sql"
+```
+
+결과:
+
+```
++-----------+----------------+
+| family_id | family_name    |
++-----------+----------------+
+|        50 | French Defense |
+|        62 | Italian Game   |
+|        98 | Pirc Defense   |
+|       121 | Ruy Lopez      |
++-----------+----------------+
++----------------+----------+----------------------------------------------------------------------------------------------------------------------+----+
+| family_name    | my_color | eco_url                                                                                                              | n  |
++----------------+----------+----------------------------------------------------------------------------------------------------------------------+----+
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Advance-Nimzowitsch-System-4...Nc6                                     |  2 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Exchange-Variation-3...exd5                                            |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Kings-Indian-Attack...6.Bg2-g6-7.O-O-Bg7-8.Re1                         |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Steiner-Variation...4.exd5-Nf6-5.Nc3-Nxd5                              |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Knight-Variation-Two-Knights-Variation-3...Nf6-4.exd5-exd5             |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Knight-Variation-2...d5-3.exd5-exd5                                    |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Advance-Paulsen-Milner-Barry-Gambit-6...Bd7                            |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense                                                                        |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Exchange-Svenonius-Variation-5...Be7                                   |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Advance-Variation...4.c3-Nc6-5.Be3-Qb6                                 |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Knight-Variation-Two-Knights-Variation...4.e5-Nfd7-5.d4-c5-6.Bb5       |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Classical-Variation                                                    |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Advance-Variation                                                      |  1 |
+| French Defense | black    | https://www.chess.com/openings/French-Defense-Advance-Variation-3...c5                                               |  1 |
+| French Defense | white    | https://www.chess.com/openings/French-Defense-Normal-Variation                                                       | 19 |
+| French Defense | white    | https://www.chess.com/openings/French-Defense-Knight-Variation                                                       |  5 |
+| French Defense | white    | https://www.chess.com/openings/French-Defense-Advance-Variation-3...Ne7                                              |  2 |
+| French Defense | white    | https://www.chess.com/openings/French-Defense-Advance-Paulsen-Milner-Barry-Gambit-6...Bd7-7.O-O-cxd4                 |  2 |
+| French Defense | white    | https://www.chess.com/openings/French-Defense-Normal-Variation-2...d5-3.Nc3                                          |  2 |
+| French Defense | white    | https://www.chess.com/openings/French-Defense-Knight-Variation-Two-Knights-Variation                                 |  2 |
+| French Defense | white    | https://www.chess.com/openings/French-Defense-Advance-Paulsen-Milner-Barry-Gambit-6...cxd4-7.cxd4-Bd7-8.O-O          |  1 |
+| French Defense | white
+... (이하 7414자 생략)
+```
+
+## 2026-12-08 16:48:50 · Show the check file's expected row counts
+
+```
+sed -n 1,30p sql/03_check.sql && grep -n "variations" sql/analysis/q0_data_summary.sql
+```
+
+결과:
+
+```
+-- 03_check.sql : 데이터가 제대로 들어갔는지 확인하는 조회
+USE chess_project;
+
+-- 1) 테이블별 행 수
+--    기대값 (전체 데이터, 2026-12-04 기준): families 149, results 11, openings 620, games 1708, repertoire 3
+--    (repertoire는 2026-11-26에는 1행, 2026-12-04에 3행으로 바꿈)
+--    variations 8 (2026-12-06 추가)
+--    (처음 100판 시험판일 때: families 149, results 11, openings 84, games 100, repertoire 1)
+SELECT 'families' AS table_name, COUNT(*) AS row_count FROM families
+UNION ALL SELECT 'results',    COUNT(*) FROM results
+UNION ALL SELECT 'openings',   COUNT(*) FROM openings
+UNION ALL SELECT 'games',      COUNT(*) FROM games
+UNION ALL SELECT 'repertoire', COUNT(*) FROM repertoire
+UNION ALL SELECT 'variations', COUNT(*) FROM variations
+-- ORDER BY 추가 (2026-12-06): UNION ALL은 행 순서를 정해 주지 않아서 TiDB에서는 순서가 바뀌어 나왔다.
+ORDER BY table_name;
+
+-- 2) 정확도가 비어 있는 판 수: COUNT(*)는 모든 행, COUNT(my_accuracy)는 NULL이 아닌 행만 센다
+SELECT COUNT(*) AS all_games,
+       COUNT(my_accuracy) AS with_accuracy,
+       COUNT(*) - COUNT(my_accuracy) AS accuracy_null
+FROM games;
+
+-- 3) JOIN 맛보기: 색별 승/무/패 (Q1의 첫 버전)
+SELECT g.my_color, r.outcome, COUNT(*) AS games
+FROM games g
+INNER JOIN results r ON g.result_code = r.result_code
+GROUP BY g.my_color, r.outcome
+ORDER BY g.my_color, r.outcome;
+
+25:UNION ALL SELECT 'variations', COUNT(*) FROM variations    -- 2026-12-06 추가 (Q7)
+```
+
+## 2026-12-08 16:48:57 · Regenerate the data SQL and rebuild the local DB
+
+```
+python tools/build_sql.py; foreach ($f in 'sql\01_schema.sql','sql\02_data.sql','sql\03_check.sql') { cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < $f" }
+```
+
+결과:
+
+```
+games: 1708 openings: 620 auto: 477 manual: 142 none: 1
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| families   |       149 |
+| games      |      1708 |
+| openings   |       620 |
+| repertoire |         3 |
+| results    |        11 |
+| variations |        17 |
++------------+-----------+
++-----------+---------------+---------------+
+| all_games | with_accuracy | accuracy_null |
++-----------+---------------+---------------+
+|      1708 |          1039 |           669 |
++-----------+---------------+---------------+
++----------+---------+-------+
+| my_color | outcome | games |
++----------+---------+-------+
+| black    | draw    |    42 |
+| black    | loss    |   394 |
+| black    | win     |   414 |
+| white    | draw    |    34 |
+| white    | loss    |   365 |
+| white    | win     |   459 |
++----------+---------+-------+
++----------------------------------------------------------------------------------+----------------------+
+| opening_name                                                                     | family_name          |
++----------------------------------------------------------------------------------+----------------------+
+| Alapin Sicilian Defense...3.Nf3 Nc6 4.d4 cxd4 5.cxd4                             | Sicilian Defense     |
+| Indian Game Knights Variation 2...e6 3.Nc3 d5                                    | Indian Defense       |
+| Indian Game London System 3...c5 4.e3 Nc6                                        | Indian Defense       |
+| Indian Game East Indian Seirawan Attack                                          | Indian Defense       |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.Bg5                      | Italian Game         |
+| Giuoco Piano Game Evans Accepted Pierce Compromised Defense                      | Italian Game         |
+| Alekhines Defense Exchange Variation 5...cxd6 6.Nf3                              | Alekhine Defense     |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6                            | Italian Game         |
+| Queens Pawn Opening Krause Variation 3.e3 Nf6 4.c3 Nbd7                          | Queen's Pawn Game    |
+| Giuoco Piano Game Giuoco Pianissimo Variation 4...Nf6 5.O-O d6                   | Italian Game         |
+| Indian Game London System 3...c5 4.e3 Qb6                                        | Indian Defense       |
+| Queens Pawn Opening Accelerated London System 2...Nf6 3.e3 c5 4.dxc5             | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Modern Variation 2.Bb2 Nc6 3.e3 d5 4.Bb5               | Nimzo-Larsen Attack  |
+| Queens Pawn Opening Accelerated London System 2...Nf6                            | Queen's Pawn Game    |
+| Queens Pawn Opening 1...d5 2.c3 Nf6                                              | Queen's Pawn Game    |
+| Nimzowitsch Larsen Attack Classical Variation 2.Bb2 Nf6                          | Nimzo-Larsen Attack  |
+| Giuoco Piano Game Center Attack Greco Attack                                     | Italian Game         |
+| Queens Pawn Opening 1...d5 2.e3 Nf6                                              | Queen's Pawn Game    |
+| Giuoco Piano Game Evans Accepted McDonnell Defense 6.d4 exd4 7.O-O               | Italian Game         |
+| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c5                          | Queen's Pawn Game    |
+| Giuoco Piano Game Giuoco Pianissimo Italian Four Knights Canal Variation 6...Na5 | Italian Game         |
+| Giuoco Piano Game Four Knights Naroditsky Variation                              | Italian Game         |
+| Kings Fianchetto Opening 1...d5 2.Bg2 Nf6                                        | Hungarian Opening    |
+| Giuoco Piano Game Evans Gambit                                                   | Italian Game         |
+| Van t Kruijs Opening 1...e5                                                      | Van't Kruijs Opening |
+| Queens Pawn Opening Chigorin Variation 2...Nf6 3.Bf4 c
+... (이하 13074자 생략)
+```
+
+## 2026-12-08 16:49:01 · Find how result keys are named and where the Q7 file name is used
+
+```
+sed -n 60,120p tools/export_results.py | grep -n "stem\|split\|key" ; grep -n "q7_italian\|q7_" docs/index.html README.md tools/*.py sql/app/*.sql CLAUDE.md | head -20
+```
+
+결과:
+
+```
+7:        key = path.stem.split("_")[0]                # 'q3_black_vs_e4' -> 'q3'
+8:        results[key] = {
+13:        print(f"{path.name}: 결과 표 {len(results[key]['tables'])}개")
+sql/app/app_variations.sql:2:-- 원래 쿼리: sql/analysis/q7_italian_variations.sql 1번(백)·2번(흑). 계산은 Q7과 같고 기간 필터만 더했다.
+```
+
+## 2026-12-08 16:49:16 · Keep the old Q7 in drafts and rename the analysis file
+
+```
+cp sql/analysis/q7_italian_variations.sql sql/drafts/q7_v1_italian.sql && git mv sql/analysis/q7_italian_variations.sql sql/analysis/q7_variations.sql && ls sql/analysis sql/drafts
+```
+
+결과:
+
+```
+sql/analysis:
+q0_data_summary.sql
+q1_color_timeclass.sql
+q2_family_top10.sql
+q3_black_vs_e4.sql
+q4_accuracy_null.sql
+q5_repertoire.sql
+q6_weak_strong.sql
+q7_variations.sql
+
+sql/drafts:
+q1_v1.sql
+q2_v1.sql
+q3_v1.sql
+q4_v1.sql
+q5_v1_inner.sql
+q6_v1.sql
+q7_v1_italian.sql
+```
+
+## 2026-12-08 16:49:54 · Run the generalized Q7 on the local DB
+
+```
+cmd /c "`"C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe`" --login-path=chess --default-character-set=utf8mb4 --table < sql\analysis\q7_variations.sql"
+```
+
+결과:
+
+```
++----------+----------------+--------------+-----------+---------------------------------+-------+------+-------+--------+-----------+------------------+-------------+-----------+
+| my_color | family_name    | variation_id | parent_id | name_ko                         | games | wins | draws | losses | score_pct | family_score_pct | sample_size | bar_group |
++----------+----------------+--------------+-----------+---------------------------------+-------+------+-------+--------+-----------+------------------+-------------+-----------+
+| white    | French Defense |           12 |      NULL | 노멀 바리에이션                 |    22 |    7 |     1 |     14 |      34.1 |             34.1 | ok          | above     |
+| white    | French Defense |           13 |      NULL | 어드밴스 바리에이션             |    10 |    4 |     0 |      6 |      40.0 |             34.1 | ok          | above     |
+| white    | French Defense |           14 |      NULL | 나이트 바리에이션               |     8 |    2 |     0 |      6 |      25.0 |             34.1 | small       | small     |
+| white    | Italian Game   |            1 |      NULL | 지우코 피아니시모               |     1 |    0 |     0 |      1 |       0.0 |             63.3 | small       | small     |
+| white    | Italian Game   |            2 |      NULL | 나이트 어택                     |   133 |   85 |     4 |     44 |      65.4 |             63.3 | ok          | above     |
+| white    | Italian Game   |            3 |         2 | 폴레리오                        |    17 |   11 |     0 |      6 |      64.7 |             63.3 | ok          | above     |
+| white    | Italian Game   |            4 |         2 | 프리츠                          |    16 |   10 |     0 |      6 |      62.5 |             63.3 | ok          | below     |
+| white    | Italian Game   |            5 |         2 | 울베슈타드                      |     2 |    1 |     0 |      1 |      50.0 |             63.3 | small       | small     |
+| white    | Italian Game   |            6 |         2 | 트랙슬러                        |    24 |   13 |     1 |     10 |      56.3 |             63.3 | ok          | below     |
+| white    | Italian Game   |            7 |      NULL | 헝가리안 디펜스                 |     4 |    0 |     0 |      4 |       0.0 |             63.3 | small       | small     |
+| white    | Italian Game   |            8 |      NULL | 에반스 갬빗                     |    59 |   37 |     1 |     21 |      63.6 |             63.3 | ok          | above     |
+| white    | Pirc Defense   |           15 |      NULL | 메인 라인                       |     8 |    4 |     0 |      4 |      50.0 |             28.6 | small       | small     |
+| white    | Pirc Defense   |           16 |      NULL | 클래시컬 바리에이션             |     4 |    0 |     0 |      4 |       0.0 |             28.6 | small       | small     |
+| white    | Pirc Defense   |           17 |      NULL | 겔러 시스템                     |     4 |    1 |     0 |      3 |      25.0 |             28.6 | small       | small     |
+| white    | Ruy Lopez      |            9 |      NULL | 모피 디펜스                     |     0 |    0 |     0 |      0 |      NULL |            100.0 | none        | none      |
+| white    | Ruy Lopez      |           10 |         9 | 익스체인지 바리에이션           |     0 |    0 |     0 |      0 |      NULL |            100.0 | none        | none      |
+| white    | Ruy Lopez      |           11 |      NULL | 코지오 디펜스                   |     0 |    0 |     0 |      0 |      NULL |            100.0 | none        | none      |
++----------+----------------+--------------+-----------+---------------------------------+-------+------+-------+--------+-----------+------------------+-------------+-----------+
++----------+----------------+--------------+-----------+---------------------------------+-------+------+-------+--------+-----------+------------------+-------------+-----------+
+| my_color | family_name    | variation_id | parent_id | name_ko                         | games | wins | draws | losses |
+... (이하 3392자 생략)
+```
+
+## 2026-12-08 16:50:14 · Rebuild chess_project on TiDB and check row counts and the reader grant
+
+```
+$exe='C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe'; foreach ($f in 'sql\01_schema.sql','sql\02_data.sql') { cmd /c "`"$exe`" --login-path=tidb --ssl-mode=REQUIRED --default-character-set=utf8mb4 < $f"; "$f exit $LASTEXITCODE" }; cmd /c "`"$exe`" --login-path=tidb --ssl-mode=REQUIRED --default-character-set=utf8mb4 --table -e `"SELECT 'variations', COUNT(*) FROM chess_project.variations UNION ALL SELECT 'games', COUNT(*) FROM chess_project.games UNION ALL SELECT 'openings', COUNT(*) FROM chess_project.openings; SELECT COUNT(*) AS grants_on_chess_project FROM mysql.db WHERE Db='chess_project'; SELECT DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='chess_project'`""
+```
+
+결과:
+
+```
+sql\01_schema.sql exit 0
+sql\02_data.sql exit 0
++------------+----------+
+| variations | COUNT(*) |
++------------+----------+
+| variations |       17 |
+| openings   |      620 |
+| games      |     1708 |
++------------+----------+
++-------------------------+
+| grants_on_chess_project |
++-------------------------+
+|                       1 |
++-------------------------+
++------------------------+
+| DEFAULT_COLLATION_NAME |
++------------------------+
+| utf8mb4_0900_ai_ci     |
++------------------------+
+```
+
+## 2026-12-08 16:50:36 · Run 03_check and all analysis SQL on local and TiDB, then compare
+
+```
+$exe='C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe'; $sp='C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\cmp'; New-Item -ItemType Directory -Force $sp | Out-Null; $files = @('sql\03_check.sql') + (Get-ChildItem sql\analysis\*.sql | ForEach-Object { "sql\analysis\$($_.Name)" }); foreach ($f in $files) { $n=[IO.Path]::GetFileNameWithoutExtension($f); cmd /c "`"$exe`" --login-path=chess --default-character-set=utf8mb4 --batch < $f > $sp\$n.local.txt"; cmd /c "`"$exe`" --login-path=tidb --ssl-mode=REQUIRED --default-character-set=utf8mb4 --batch < $f > $sp\$n.tidb.txt"; $a=Get-FileHash "$sp\$n.local.txt"; $b=Get-FileHash "$sp\$n.tidb.txt"; "{0,-22} {1}  lines {2}" -f $n, ($(if ($a.Hash -eq $b.Hash) {'SAME'} else {'DIFF'})), (Get-Content "$sp\$n.local.txt").Count }
+```
+
+결과:
+
+```
+03_check               SAME  lines 161
+q0_data_summary        SAME  lines 16
+q1_color_timeclass     SAME  lines 5
+q2_family_top10        SAME  lines 27
+q3_black_vs_e4         SAME  lines 25
+q4_accuracy_null       SAME  lines 9
+q5_repertoire          SAME  lines 4
+q6_weak_strong         SAME  lines 42
+q7_variations          SAME  lines 36
+```
+
+## 2026-12-08 16:51:41 · Check a CSS token, rerun the export and compare results.js with MySQL
+
+```
+Select-String -Path docs\index.html -Pattern '--line:' | Select-Object -First 2 | ForEach-Object Line; python tools/export_results.py; python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\check_results.py" .
+```
+
+결과:
+
+```
+--bg: #050505; --card: #111111; --card-2: #181818; --line: #262626; --line-2: #3a3a3a;
+q0_data_summary.sql: 결과 표 5개
+q1_color_timeclass.sql: 결과 표 1개
+q2_family_top10.sql: 결과 표 4개
+q3_black_vs_e4.sql: 결과 표 3개
+q4_accuracy_null.sql: 결과 표 2개
+q5_repertoire.sql: 결과 표 1개
+q6_weak_strong.sql: 결과 표 8개
+q7_variations.sql: 결과 표 2개
+저장: docs\data\results.js
+q0 tables 5 rows 11
+q1 tables 1 rows 4
+q2 tables 4 rows 23
+q3 tables 3 rows 22
+q4 tables 2 rows 7
+q5 tables 1 rows 3
+q6 tables 8 rows 34
+q7 tables 2 rows 34
+MISMATCHES: 0
+```
+
+## 2026-12-08 16:51:50 · Compare new and previous results for Q0–Q6 and Italian Q7 rows
+
+```
+python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\cmp_q7.py"
+```
+
+결과:
+
+```
+q0 DIFF
+q1 same
+q2 same
+q3 same
+q4 same
+q5 same
+q6 same
+q7 table 0 italian rows 8 same as before
+q7 table 1 italian rows 8 same as before
+```
+
+## 2026-12-08 16:51:56 · Show which q0 rows changed
+
+```
+python -c "import json,subprocess;L=lambda t:json.loads(t[t.index('{'):t.rstrip().rstrip(';').rindex('}')+1]);o=L(subprocess.run(['git','show','HEAD:docs/data/results.js'],capture_output=True).stdout.decode());n=L(open('docs/data/results.js',encoding='utf-8').read());[print(i,a,'->',b) for i,(x,y) in enumerate(zip(o['q0']['tables'],n['q0']['tables'])) for a,b in zip(x['rows'],y['rows']) if a!=b]"
+```
+
+결과:
+
+```
+2 ['variations', '8'] -> ['variations', '17']
+```
+
+## 2026-12-08 16:52:27 · Capture the diag tab at 1280 width with headless Edge
+
+```
+$f="C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\shots.ps1"; $t=[IO.File]::ReadAllText($f,[Text.Encoding]::UTF8); $i=$t.IndexOf('$tabs ='); $t=$t.Substring(0,$i) + @'
+$url = "http://localhost:8765/index.html?id=eeeuro&v=$v"
+$raw = Join-Path $sp "raw1280.png"
+Shot $url 1280 5000 $raw
+Trim $raw (Join-Path $out "20261208_web_진단_약점바리에이션_1280.png") 1280
+'@; [IO.File]::WriteAllText($f,$t,(New-Object Text.UTF8Encoding $true)); & $f
+```
+
+결과:
+
+```
+C:\Users\leeeu\Documents\chess-db\screenshots\20261208_web_진단_약점바리에이션_1280.png  1280x2867
+```
+
+## 2026-12-08 16:52:33 · Crop the weak-card area of the screenshot for a closer look
+
+```
+Add-Type -AssemblyName System.Drawing; $b=[System.Drawing.Bitmap]::FromFile("C:\Users\leeeu\Documents\chess-db\screenshots\20261208_web_진단_약점바리에이션_1280.png"); $c=$b.Clone((New-Object System.Drawing.Rectangle 0,200,1280,1050),$b.PixelFormat); $c.Save("C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\weakcrop.png"); $b.Dispose(); $c.Dispose()
+```
+
+결과:
+
+```
+{
+  "stdout": "",
+  "stderr": "",
+  "interrupted": false,
+  "isImage": false
+}
+```
+
+## 2026-12-08 16:53:16 · Write the log entry, check run-log for account names, list changes
+
+```
+python "C:\Users\leeeu\AppData\Local\Temp\claude\28968b7ab87a23d9\bee80ac1-73b7-403a-b1c2-5b487ea44bfd\scratchpad\weakvar_log.py" .; Select-String -Path logs\run-log.md -Pattern '\.reader|\.root' | Measure-Object | ForEach-Object Count; git status --short
+```
+
+결과:
+
+```
+ok
+8
+ M CLAUDE.md
+ M docs/data/results.js
+ M docs/index.html
+ M docs/process-log.md
+ M logs/run-log.md
+ M sql/02_data.sql
+ M sql/03_check.sql
+RM sql/analysis/q7_italian_variations.sql -> sql/analysis/q7_variations.sql
+ M tools/build_sql.py
+?? "screenshots/20261208_web_\354\247\204\353\213\250_\354\225\275\354\240\220\353\260\224\353\246\254\354\227\220\354\235\264\354\205\230_1280.png"
+?? sql/drafts/q7_v1_italian.sql
+```
+
+## 2026-12-08 16:53:21 · Check whether run-log contains real TiDB account names
+
+```
+Select-String -Path logs\run-log.md -Pattern '\.reader|\.root' | ForEach-Object { ($_.Line -replace '.*?([^\s`''"]{0,25}\.(reader|root)).*','$1') } | Sort-Object -Unique
+```
+
+결과:
+
+```
+%.reader
+\.reader|\.root
+<TIDB_PREFIX>.reader
+<TIDB_PREFIX>.root
+s/<prefix>\.reader
+```

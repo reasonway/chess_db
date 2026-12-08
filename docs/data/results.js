@@ -1,6 +1,6 @@
 // 자동 생성 파일: tools/export_results.py 가 sql/analysis/ 의 SQL을 MySQL에서 실행한 결과다.
 // 직접 고치지 말 것. SQL을 고쳤으면 스크립트를 다시 실행한다.
-window.RESULTS_GENERATED = "2026-12-06 02:05";   // 생성 시각 (페이지 아래쪽에 표시)
+window.RESULTS_GENERATED = "2026-12-08 16:51";   // 생성 시각 (페이지 아래쪽에 표시)
 window.RESULTS = {
  "q0": {
   "file": "sql/analysis/q0_data_summary.sql",
@@ -64,7 +64,7 @@ window.RESULTS = {
      ],
      [
       "variations",
-      "8"
+      "17"
      ]
     ]
    },
@@ -1170,12 +1170,13 @@ window.RESULTS = {
   ]
  },
  "q7": {
-  "file": "sql/analysis/q7_italian_variations.sql",
-  "sql": "-- Q7 (2026-12-06): 이탈리안 게임을 바리에이션 단위로 보면 판 수와 결과가 어떤가 (백·흑 따로)\n-- 기준 (학생이 정함)\n--   - 바리에이션 목록은 variations 테이블 (8개, 직접 작성). Chess.com이 이름을 붙인 바리에이션만 센다.\n--     그래서 블랙번 실링처럼 Chess.com 이름에 없는 수순은 빠진다.\n--   - 어떤 오프닝이 어느 바리에이션인지: openings.eco_url(Chess.com 오프닝 주소)에 url_pattern을 REGEXP로 맞춘다.\n--     REGEXP는 \"이 글자 묶음이 주소 안에 들어 있나\"를 본다. 'Knight-Attack|Traxler'의 | 는 \"또는\"이다.\n--   - 레이팅 반영 판만, 점수율 = (승 + 0.5 x 무) / 판 수 (Q1~Q6과 같음)\n--   - 0판인 바리에이션도 남도록 LEFT JOIN. 게임 조건(색, rated)은 WHERE가 아니라 ON에 둔다 (Q5와 같은 이유).\n--     판 수는 COUNT(*)가 아니라 COUNT(g.game_id)로 센다 (짝 없는 NULL 행을 세지 않으려고).\n--   - 부모(나이트 어택) 바로 다음에 자식(폴레리오, 프리츠, 울베슈타드, 트랙슬러)이 오게 정렬한다.\n--   - 주의: 부모 행은 자식 패턴과 상관없이 따로 센다. 한 오프닝 주소가 두 자식 패턴에 동시에 맞거나\n--     어느 자식에도 안 맞을 수 있어서, 자식 판 수의 합은 부모 판 수와 다를 수 있다.\n-- 백·흑을 따로 보려고 같은 모양의 SELECT를 두 번 쓴다 (Q2처럼). 결과 표 1번 = 백, 2번 = 흑.\nUSE chess_project;\n\n-- 1) 백일 때\nSELECT 'white' AS my_color,\n       v.variation_id,\n       v.parent_id,                                                  -- NULL이면 맨 위 항목, 값이 있으면 그 항목의 하위\n       v.name_ko,                                                    -- 바리에이션 이름\n       COUNT(g.game_id) AS games,                                    -- 판 수 (0판이면 0)\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END)\n                 / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct,     -- 0판이면 NULL (계산할 수 없음)\n       -- 화면 표시용 구분 (페이지가 숫자를 비교하지 않도록 SQL에서 정함): 0판 / 10판 미만(참고용) / 10판 이상\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            ELSE 'ok' END AS sample_size,\n       -- (2026-12-06 추가) 진단 탭 막대 색 구분. 페이지가 숫자를 비교하지 않도록 SQL에서 정한다.\n       --   none = 0판, small = 10판 미만, above = 이탈리안 전체 점수율 이상, below = 미만\n       --   이탈리안 전체 점수율은 괄호 안 SELECT(서브쿼리)로 센다: 같은 계열·같은 색·레이팅 판 전체 (Q2의 Italian Game 행과 같은 값)\n       --   비교는 화면에 보이는 값끼리 하려고 둘 다 소수 첫째 자리로 반올림한 뒤 한다\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            WHEN ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                                      WHEN r.outcome = 'draw' THEN 0.5\n                                      ELSE 0 END) / COUNT(g.game_id), 1)\n                 >= (SELECT ROUND(100 * SUM(CASE WHEN r2.outcome = 'win'  THEN 1\n                                                 WHEN r2.outcome = 'draw' THEN 0.5\n                                                 ELSE 0 END) / COUNT(*), 1)\n                       FROM games g2\n                       INNER JOIN openings o2 ON g2.opening_id  = o2.opening_id\n                       INNER JOIN results  r2 ON g2.result_code = r2.result_code\n                      WHERE o2.family_id = v.family_id       -- 이 바리에이션의 계열(Italian Game)\n                        AND g2.my_color  = 'white'\n                        AND g2.rated     = 1)\n            THEN 'above' ELSE 'below' END AS bar_group\nFROM variations v\nLEFT JOIN openings o ON o.family_id = v.family_id                    -- 같은 계열(Italian Game)의 오프닝 중\n                    AND o.eco_url REGEXP v.url_pattern               --   주소에 패턴이 들어 있는 것만\nLEFT JOIN games    g ON g.opening_id = o.opening_id                  -- 그 오프닝으로 둔 대국\n                    AND g.my_color   = 'white'                       --   백으로 둔 판만  <- ON에 둔다\n                    AND g.rated      = 1                             --   레이팅 반영 판만 <- ON에 둔다\nLEFT JOIN results  r ON r.result_code = g.result_code\nGROUP BY v.variation_id, v.parent_id, v.name_ko, v.family_id   -- family_id: 서브쿼리가 쓰므로 함께 묶는다\nORDER BY COALESCE(v.parent_id, v.variation_id),                      -- 자식은 부모 번호로 묶어서\n         v.parent_id IS NOT NULL,                                    -- 부모(0)가 자식(1)보다 먼저\n         v.variation_id;\n\n-- 2) 흑일 때 (1)과 같고 색만 다르다\nSELECT 'black' AS my_color,\n       v.variation_id,\n       v.parent_id,\n       v.name_ko,\n       COUNT(g.game_id) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END)\n                 / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct,\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            ELSE 'ok' END AS sample_size,\n       -- (2026-12-06 추가) 진단 탭 막대 색 구분. 페이지가 숫자를 비교하지 않도록 SQL에서 정한다.\n       --   none = 0판, small = 10판 미만, above = 이탈리안 전체 점수율 이상, below = 미만\n       --   이탈리안 전체 점수율은 괄호 안 SELECT(서브쿼리)로 센다: 같은 계열·같은 색·레이팅 판 전체 (Q2의 Italian Game 행과 같은 값)\n       --   비교는 화면에 보이는 값끼리 하려고 둘 다 소수 첫째 자리로 반올림한 뒤 한다\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            WHEN ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                                      WHEN r.outcome = 'draw' THEN 0.5\n                                      ELSE 0 END) / COUNT(g.game_id), 1)\n                 >= (SELECT ROUND(100 * SUM(CASE WHEN r2.outcome = 'win'  THEN 1\n                                                 WHEN r2.outcome = 'draw' THEN 0.5\n                                                 ELSE 0 END) / COUNT(*), 1)\n                       FROM games g2\n                       INNER JOIN openings o2 ON g2.opening_id  = o2.opening_id\n                       INNER JOIN results  r2 ON g2.result_code = r2.result_code\n                      WHERE o2.family_id = v.family_id       -- 이 바리에이션의 계열(Italian Game)\n                        AND g2.my_color  = 'black'\n                        AND g2.rated     = 1)\n            THEN 'above' ELSE 'below' END AS bar_group\nFROM variations v\nLEFT JOIN openings o ON o.family_id = v.family_id\n                    AND o.eco_url REGEXP v.url_pattern\nLEFT JOIN games    g ON g.opening_id = o.opening_id\n                    AND g.my_color   = 'black'\n                    AND g.rated      = 1\nLEFT JOIN results  r ON r.result_code = g.result_code\nGROUP BY v.variation_id, v.parent_id, v.name_ko, v.family_id   -- family_id: 서브쿼리가 쓰므로 함께 묶는다\nORDER BY COALESCE(v.parent_id, v.variation_id),\n         v.parent_id IS NOT NULL,\n         v.variation_id;\n",
+  "file": "sql/analysis/q7_variations.sql",
+  "sql": "-- Q7: 오프닝 계열을 바리에이션 단위로 보면 판 수와 결과가 어떤가 (백·흑 따로)\n--   2026-12-06 첫 버전은 이탈리안 게임만 봤다 (sql/drafts/q7_v1_italian.sql).\n--   2026-12-08 약점 계열(Ruy Lopez, French Defense, Pirc Defense)도 보려고 계열 여러 개에 쓸 수 있게 바꿨다.\n--     바뀐 것: (1) family_name 칸 추가  (2) 계열 → 바리에이션 순서로 정렬\n--             (3) 계열 전체 점수율을 계열마다 따로 구해서 family_score_pct 칸으로 보여 줌 (막대그래프의 점선)\n--     이탈리안 행의 결과는 첫 버전과 같다.\n-- 기준 (학생이 정함)\n--   - 바리에이션 목록은 variations 테이블 (직접 작성). Chess.com이 이름을 붙인 바리에이션만 센다.\n--     그래서 블랙번 실링처럼 Chess.com 이름에 없는 수순은 빠진다.\n--   - 어떤 오프닝이 어느 바리에이션인지: openings.eco_url(Chess.com 오프닝 주소)에 url_pattern을 REGEXP로 맞춘다.\n--     REGEXP는 \"이 글자 묶음이 주소 안에 들어 있나\"를 본다. 'Knight-Attack|Traxler'의 | 는 \"또는\"이다.\n--   - 레이팅 반영 판만, 점수율 = (승 + 0.5 x 무) / 판 수 (Q1~Q6과 같음)\n--   - 0판인 바리에이션도 남도록 LEFT JOIN. 게임 조건(색, rated)은 WHERE가 아니라 ON에 둔다 (Q5와 같은 이유).\n--     판 수는 COUNT(*)가 아니라 COUNT(g.game_id)로 센다 (짝 없는 NULL 행을 세지 않으려고).\n--   - 같은 계열 안에서는 부모(예: 나이트 어택) 바로 다음에 자식(폴레리오 등)이 오게 정렬한다.\n--   - 주의: 부모 행은 자식 패턴과 상관없이 따로 센다 (예: 'Morphy-Defense'는 'Morphy-Defense-Exchange' 주소에도 맞는다).\n--     그래서 자식 판 수의 합은 부모 판 수와 다를 수 있다.\n-- 백·흑을 따로 보려고 같은 모양의 SELECT를 두 번 쓴다 (Q2처럼). 결과 표 1번 = 백, 2번 = 흑.\nUSE chess_project;\n\n-- 1) 백일 때\nSELECT 'white' AS my_color,\n       f.family_name,                                                -- 계열 이름 (페이지가 이 이름으로 계열을 고른다)\n       v.variation_id,\n       v.parent_id,                                                  -- NULL이면 맨 위 항목, 값이 있으면 그 항목의 하위\n       v.name_ko,                                                    -- 바리에이션 이름\n       COUNT(g.game_id) AS games,                                    -- 판 수 (0판이면 0)\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END)\n                 / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct,     -- 0판이면 NULL (계산할 수 없음)\n       fs.family_score_pct,                                          -- 이 계열 전체 점수율 (아래 fs 표에서 가져옴)\n       -- 화면 표시용 구분 (페이지가 숫자를 비교하지 않도록 SQL에서 정함): 0판 / 10판 미만(참고용) / 10판 이상\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            ELSE 'ok' END AS sample_size,\n       -- 막대 색 구분: none = 0판, small = 10판 미만, above = 계열 전체 점수율 이상, below = 미만\n       -- 비교는 화면에 보이는 값끼리 하려고 둘 다 소수 첫째 자리로 반올림한 값으로 한다\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            WHEN ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                                      WHEN r.outcome = 'draw' THEN 0.5\n                                      ELSE 0 END) / COUNT(g.game_id), 1)\n                 >= fs.family_score_pct\n            THEN 'above' ELSE 'below' END AS bar_group\nFROM variations v\nINNER JOIN families f ON f.family_id = v.family_id                   -- 계열 이름을 붙인다 (variations.family_id는 NULL 없음)\n-- fs: 계열마다 전체 점수율을 먼저 구한 작은 표 (괄호 안 SELECT = 서브쿼리). 같은 색·레이팅 판 전체.\n--     Q2·Q6의 계열 점수율과 같은 계산이다. 계열 번호(family_id)로 variations에 붙인다.\nLEFT JOIN (SELECT o2.family_id,\n                  ROUND(100 * SUM(CASE WHEN r2.outcome = 'win'  THEN 1\n                                       WHEN r2.outcome = 'draw' THEN 0.5\n                                       ELSE 0 END) / COUNT(*), 1) AS family_score_pct\n             FROM games g2\n             INNER JOIN openings o2 ON g2.opening_id  = o2.opening_id\n             INNER JOIN results  r2 ON g2.result_code = r2.result_code\n            WHERE g2.my_color = 'white'\n              AND g2.rated    = 1\n            GROUP BY o2.family_id) fs ON fs.family_id = v.family_id\nLEFT JOIN openings o ON o.family_id = v.family_id                    -- 같은 계열의 오프닝 중\n                    AND o.eco_url REGEXP v.url_pattern               --   주소에 패턴이 들어 있는 것만\nLEFT JOIN games    g ON g.opening_id = o.opening_id                  -- 그 오프닝으로 둔 대국\n                    AND g.my_color   = 'white'                       --   백으로 둔 판만  <- ON에 둔다\n                    AND g.rated      = 1                             --   레이팅 반영 판만 <- ON에 둔다\nLEFT JOIN results  r ON r.result_code = g.result_code\nGROUP BY f.family_name, v.variation_id, v.parent_id, v.name_ko, fs.family_score_pct\nORDER BY f.family_name,                                              -- 계열 이름 순서로 묶고\n         COALESCE(v.parent_id, v.variation_id),                      -- 자식은 부모 번호로 묶어서\n         v.parent_id IS NOT NULL,                                    -- 부모(0)가 자식(1)보다 먼저\n         v.variation_id;\n\n-- 2) 흑일 때 (1)과 같고 색만 다르다 (fs 안의 색, games의 색 두 군데)\nSELECT 'black' AS my_color,\n       f.family_name,\n       v.variation_id,\n       v.parent_id,\n       v.name_ko,\n       COUNT(g.game_id) AS games,\n       SUM(CASE WHEN r.outcome = 'win'  THEN 1 ELSE 0 END) AS wins,\n       SUM(CASE WHEN r.outcome = 'draw' THEN 1 ELSE 0 END) AS draws,\n       SUM(CASE WHEN r.outcome = 'loss' THEN 1 ELSE 0 END) AS losses,\n       ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                            WHEN r.outcome = 'draw' THEN 0.5\n                            ELSE 0 END)\n                 / NULLIF(COUNT(g.game_id), 0), 1) AS score_pct,\n       fs.family_score_pct,\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            ELSE 'ok' END AS sample_size,\n       CASE WHEN COUNT(g.game_id) = 0  THEN 'none'\n            WHEN COUNT(g.game_id) < 10 THEN 'small'\n            WHEN ROUND(100 * SUM(CASE WHEN r.outcome = 'win'  THEN 1\n                                      WHEN r.outcome = 'draw' THEN 0.5\n                                      ELSE 0 END) / COUNT(g.game_id), 1)\n                 >= fs.family_score_pct\n            THEN 'above' ELSE 'below' END AS bar_group\nFROM variations v\nINNER JOIN families f ON f.family_id = v.family_id\nLEFT JOIN (SELECT o2.family_id,\n                  ROUND(100 * SUM(CASE WHEN r2.outcome = 'win'  THEN 1\n                                       WHEN r2.outcome = 'draw' THEN 0.5\n                                       ELSE 0 END) / COUNT(*), 1) AS family_score_pct\n             FROM games g2\n             INNER JOIN openings o2 ON g2.opening_id  = o2.opening_id\n             INNER JOIN results  r2 ON g2.result_code = r2.result_code\n            WHERE g2.my_color = 'black'\n              AND g2.rated    = 1\n            GROUP BY o2.family_id) fs ON fs.family_id = v.family_id\nLEFT JOIN openings o ON o.family_id = v.family_id\n                    AND o.eco_url REGEXP v.url_pattern\nLEFT JOIN games    g ON g.opening_id = o.opening_id\n                    AND g.my_color   = 'black'\n                    AND g.rated      = 1\nLEFT JOIN results  r ON r.result_code = g.result_code\nGROUP BY f.family_name, v.variation_id, v.parent_id, v.name_ko, fs.family_score_pct\nORDER BY f.family_name,\n         COALESCE(v.parent_id, v.variation_id),\n         v.parent_id IS NOT NULL,\n         v.variation_id;\n",
   "tables": [
    {
     "columns": [
      "my_color",
+     "family_name",
      "variation_id",
      "parent_id",
      "name_ko",
@@ -1184,12 +1185,59 @@ window.RESULTS = {
      "draws",
      "losses",
      "score_pct",
+     "family_score_pct",
      "sample_size",
      "bar_group"
     ],
     "rows": [
      [
       "white",
+      "French Defense",
+      "12",
+      null,
+      "노멀 바리에이션",
+      "22",
+      "7",
+      "1",
+      "14",
+      "34.1",
+      "34.1",
+      "ok",
+      "above"
+     ],
+     [
+      "white",
+      "French Defense",
+      "13",
+      null,
+      "어드밴스 바리에이션",
+      "10",
+      "4",
+      "0",
+      "6",
+      "40.0",
+      "34.1",
+      "ok",
+      "above"
+     ],
+     [
+      "white",
+      "French Defense",
+      "14",
+      null,
+      "나이트 바리에이션",
+      "8",
+      "2",
+      "0",
+      "6",
+      "25.0",
+      "34.1",
+      "small",
+      "small"
+     ],
+     [
+      "white",
+      "Italian Game",
       "1",
       null,
       "지우코 피아니시모",
@@ -1198,11 +1246,13 @@ window.RESULTS = {
       "0",
       "1",
       "0.0",
+      "63.3",
       "small",
       "small"
      ],
      [
       "white",
+      "Italian Game",
       "2",
       null,
       "나이트 어택",
@@ -1211,11 +1261,13 @@ window.RESULTS = {
       "4",
       "44",
       "65.4",
+      "63.3",
       "ok",
       "above"
      ],
      [
       "white",
+      "Italian Game",
       "3",
       "2",
       "폴레리오",
@@ -1224,11 +1276,13 @@ window.RESULTS = {
       "0",
       "6",
       "64.7",
+      "63.3",
       "ok",
       "above"
      ],
      [
       "white",
+      "Italian Game",
       "4",
       "2",
       "프리츠",
@@ -1237,11 +1291,13 @@ window.RESULTS = {
       "0",
       "6",
       "62.5",
+      "63.3",
       "ok",
       "below"
      ],
      [
       "white",
+      "Italian Game",
       "5",
       "2",
       "울베슈타드",
@@ -1250,11 +1306,13 @@ window.RESULTS = {
       "0",
       "1",
       "50.0",
+      "63.3",
       "small",
       "small"
      ],
      [
       "white",
+      "Italian Game",
       "6",
       "2",
       "트랙슬러",
@@ -1263,11 +1321,13 @@ window.RESULTS = {
       "1",
       "10",
       "56.3",
+      "63.3",
       "ok",
       "below"
      ],
      [
       "white",
+      "Italian Game",
       "7",
       null,
       "헝가리안 디펜스",
@@ -1276,11 +1336,13 @@ window.RESULTS = {
       "0",
       "4",
       "0.0",
+      "63.3",
       "small",
       "small"
      ],
      [
       "white",
+      "Italian Game",
       "8",
       null,
       "에반스 갬빗",
@@ -1289,14 +1351,106 @@ window.RESULTS = {
       "1",
       "21",
       "63.6",
+      "63.3",
       "ok",
       "above"
+     ],
+     [
+      "white",
+      "Pirc Defense",
+      "15",
+      null,
+      "메인 라인",
+      "8",
+      "4",
+      "0",
+      "4",
+      "50.0",
+      "28.6",
+      "small",
+      "small"
+     ],
+     [
+      "white",
+      "Pirc Defense",
+      "16",
+      null,
+      "클래시컬 바리에이션",
+      "4",
+      "0",
+      "0",
+      "4",
+      "0.0",
+      "28.6",
+      "small",
+      "small"
+     ],
+     [
+      "white",
+      "Pirc Defense",
+      "17",
+      null,
+      "겔러 시스템",
+      "4",
+      "1",
+      "0",
+      "3",
+      "25.0",
+      "28.6",
+      "small",
+      "small"
+     ],
+     [
+      "white",
+      "Ruy Lopez",
+      "9",
+      null,
+      "모피 디펜스",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "100.0",
+      "none",
+      "none"
+     ],
+     [
+      "white",
+      "Ruy Lopez",
+      "10",
+      "9",
+      "익스체인지 바리에이션",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "100.0",
+      "none",
+      "none"
+     ],
+     [
+      "white",
+      "Ruy Lopez",
+      "11",
+      null,
+      "코지오 디펜스",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "100.0",
+      "none",
+      "none"
      ]
     ]
    },
    {
     "columns": [
      "my_color",
+     "family_name",
      "variation_id",
      "parent_id",
      "name_ko",
@@ -1305,12 +1459,59 @@ window.RESULTS = {
      "draws",
      "losses",
      "score_pct",
+     "family_score_pct",
      "sample_size",
      "bar_group"
     ],
     "rows": [
      [
       "black",
+      "French Defense",
+      "12",
+      null,
+      "노멀 바리에이션",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "50.0",
+      "none",
+      "none"
+     ],
+     [
+      "black",
+      "French Defense",
+      "13",
+      null,
+      "어드밴스 바리에이션",
+      "6",
+      "2",
+      "1",
+      "3",
+      "41.7",
+      "50.0",
+      "small",
+      "small"
+     ],
+     [
+      "black",
+      "French Defense",
+      "14",
+      null,
+      "나이트 바리에이션",
+      "3",
+      "1",
+      "0",
+      "2",
+      "33.3",
+      "50.0",
+      "small",
+      "small"
+     ],
+     [
+      "black",
+      "Italian Game",
       "1",
       null,
       "지우코 피아니시모",
@@ -1319,11 +1520,13 @@ window.RESULTS = {
       "2",
       "11",
       "66.7",
+      "61.7",
       "ok",
       "above"
      ],
      [
       "black",
+      "Italian Game",
       "2",
       null,
       "나이트 어택",
@@ -1332,11 +1535,13 @@ window.RESULTS = {
       "2",
       "18",
       "56.8",
+      "61.7",
       "ok",
       "below"
      ],
      [
       "black",
+      "Italian Game",
       "3",
       "2",
       "폴레리오",
@@ -1345,11 +1550,13 @@ window.RESULTS = {
       "2",
       "17",
       "58.1",
+      "61.7",
       "ok",
       "below"
      ],
      [
       "black",
+      "Italian Game",
       "4",
       "2",
       "프리츠",
@@ -1358,11 +1565,13 @@ window.RESULTS = {
       "0",
       "0",
       null,
+      "61.7",
       "none",
       "none"
      ],
      [
       "black",
+      "Italian Game",
       "5",
       "2",
       "울베슈타드",
@@ -1371,11 +1580,13 @@ window.RESULTS = {
       "0",
       "0",
       null,
+      "61.7",
       "none",
       "none"
      ],
      [
       "black",
+      "Italian Game",
       "6",
       "2",
       "트랙슬러",
@@ -1384,11 +1595,13 @@ window.RESULTS = {
       "0",
       "0",
       null,
+      "61.7",
       "none",
       "none"
      ],
      [
       "black",
+      "Italian Game",
       "7",
       null,
       "헝가리안 디펜스",
@@ -1397,11 +1610,13 @@ window.RESULTS = {
       "0",
       "0",
       null,
+      "61.7",
       "none",
       "none"
      ],
      [
       "black",
+      "Italian Game",
       "8",
       null,
       "에반스 갬빗",
@@ -1410,8 +1625,99 @@ window.RESULTS = {
       "0",
       "0",
       null,
+      "61.7",
       "none",
       "none"
+     ],
+     [
+      "black",
+      "Pirc Defense",
+      "15",
+      null,
+      "메인 라인",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0.0",
+      "0.0",
+      "small",
+      "small"
+     ],
+     [
+      "black",
+      "Pirc Defense",
+      "16",
+      null,
+      "클래시컬 바리에이션",
+      "0",
+      "0",
+      "0",
+      "0",
+      null,
+      "0.0",
+      "none",
+      "none"
+     ],
+     [
+      "black",
+      "Pirc Defense",
+      "17",
+      null,
+      "겔러 시스템",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0.0",
+      "0.0",
+      "small",
+      "small"
+     ],
+     [
+      "black",
+      "Ruy Lopez",
+      "9",
+      null,
+      "모피 디펜스",
+      "19",
+      "6",
+      "0",
+      "13",
+      "31.6",
+      "40.2",
+      "ok",
+      "below"
+     ],
+     [
+      "black",
+      "Ruy Lopez",
+      "10",
+      "9",
+      "익스체인지 바리에이션",
+      "12",
+      "4",
+      "0",
+      "8",
+      "33.3",
+      "40.2",
+      "ok",
+      "below"
+     ],
+     [
+      "black",
+      "Ruy Lopez",
+      "11",
+      null,
+      "코지오 디펜스",
+      "27",
+      "12",
+      "1",
+      "14",
+      "46.3",
+      "40.2",
+      "ok",
+      "above"
      ]
     ]
    }

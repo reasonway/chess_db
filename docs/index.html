@@ -151,6 +151,12 @@
     .fill--small { background: #3a3a3a; }   /* 10판 미만 (참고용) */
     .bar-row--small, .bar-row--none { color: var(--muted); }
     .bar-row--child .bar-row__label { padding-left: 14px; }   /* 나이트 어택 하위 항목 들여쓰기 */
+    /* 약점 카드 안의 바리에이션 막대 (2026-12-08) */
+    .varbox { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .varbox[hidden] { display: none; }
+    .varbox__title { margin: 0; font-size: 14px; font-weight: 600; }
+    .varbox .bar-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }   /* 카드 폭이 좁아서 막대를 이름 아래 줄로 */
+    .varbox .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
 
     /* ---------- Q7 이탈리안 바리에이션 표 ---------- */
     .var-table td.indent { padding-left: 22px; }                     /* 나이트 어택의 하위 항목은 들여쓰기 */
@@ -304,8 +310,11 @@
             </div>
             <p class="note note--warn">주의: <span class="num" data-v="q6:4:my_color=white:games">–</span>판뿐이라 한 판이 점수율을 크게 움직인다. 이 판단은 확정적이지 않다.</p>
             <!-- 백 약한 Top 3(Q6 1번 결과)의 두 번째 행 -->
+            <!-- 이 계열의 바리에이션 점수율 (Q7 백 결과 중 이 계열 행만). 계열이 variations에 없으면 숨긴다 -->
+            <div class="varbox" data-chart="famvar" data-family="q6:4:my_color=white:family_name" data-color="white"></div>
             <p class="note">판 수까지 보면 <span data-v="q6:0:#1:family_name">–</span>(<span class="num" data-v="q6:0:#1:games">–</span>판, <span class="num" data-v="q6:0:#1:score_pct">–</span>%)도 함께 볼 것</p>
-            <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
+            <div class="varbox" data-chart="famvar" data-family="q6:0:#1:family_name" data-color="white"></div>
+            <div class="actions"><button class="btn" type="button" data-sql="q6">Q6 SQL 보기</button><button class="btn" type="button" data-sql="q7">Q7 SQL 보기</button></div>
           </article>
           <!-- 공부 추천 (흑): Q6 6번 결과 = 흑 약한 1위 -->
           <article class="card card--weak">
@@ -320,7 +329,8 @@
               <figure class="board" data-board="q6:5:my_color=black:family_name" data-flip="black"></figure>
             </div>
             <p class="note">1.e4 e5 뒤에 상대가 백으로 둔 오프닝이다.</p>
-            <div class="actions"><button class="btn" type="button" data-sql="q6">SQL 보기</button></div>
+            <div class="varbox" data-chart="famvar" data-family="q6:5:my_color=black:family_name" data-color="black"></div>
+            <div class="actions"><button class="btn" type="button" data-sql="q6">Q6 SQL 보기</button><button class="btn" type="button" data-sql="q7">Q7 SQL 보기</button></div>
           </article>
           <!-- 강점 (백·흑): Q6 2번·4번 결과 = 강한 Top 3 -->
           <article class="card card--strong">
@@ -698,6 +708,33 @@
       return row;
     }
 
+    // Q7 결과에서 한 계열의 행만 고른다 (순서는 SQL의 ORDER BY 그대로)
+    function familyRows(t, name) {
+      return t.rows.filter(function (r) { return col(t, r, 'family_name') === name; });
+    }
+
+    // 바리에이션 막대 묶음: 길이 = score_pct, 색 = bar_group, 0판은 막대 없이 '—', 하위 항목은 '└ '로 들여쓰기
+    // refTag가 true면 10판 미만 이름 옆에 '참고용'을 붙인다 (약점 카드)
+    function varBars(box, t, rows, avg, refTag) {
+      var FILL = { above: 'fill--above', below: 'fill--below', small: 'fill--small' };
+      rows.forEach(function (r) {
+        var group = col(t, r, 'bar_group');
+        var child = col(t, r, 'parent_id') !== null;
+        var label = (child ? '└ ' : '') + col(t, r, 'name_ko');
+        var row;
+        if (group === 'none') {   // 0판: 막대 없이 '—'
+          row = barRow(label, '0', '—', '', '', avg);
+          row.querySelector('.fill').remove();
+        } else {
+          row = barRow(label, col(t, r, 'score_pct'), col(t, r, 'score_pct') + '%', show(col(t, r, 'games'), 'games') + '판', FILL[group], avg);
+        }
+        if (refTag && group === 'small') row.firstChild.appendChild(el('span', 'tag tag--ref', '참고용'));
+        row.classList.add('bar-row--' + group);
+        if (child) row.classList.add('bar-row--child');
+        box.appendChild(row);
+      });
+    }
+
     function renderTable(box, t, cols, filterCol) {
       var rows = t.rows;
       if (filterCol) {   // 백·흑 선택: 이미 계산된 행 중 고른 색의 행만 보여 준다
@@ -761,22 +798,29 @@
       q7bar: function (box) {
         var t = table('q7', Q7[q7bar]);
         var avg = lookup('q2:' + Q2[q7bar] + ':family_name=Italian Game:score_pct').raw;
-        var FILL = { above: 'fill--above', below: 'fill--below', small: 'fill--small' };
-        t.rows.forEach(function (r) {
-          var group = col(t, r, 'bar_group');
-          var child = col(t, r, 'parent_id') !== null;
-          var label = (child ? '└ ' : '') + col(t, r, 'name_ko');
-          var row;
-          if (group === 'none') {   // 0판: 막대 없이 '—'
-            row = barRow(label, '0', '—', '', '', avg);
-            row.querySelector('.fill').remove();
-          } else {
-            row = barRow(label, col(t, r, 'score_pct'), col(t, r, 'score_pct') + '%', show(col(t, r, 'games'), 'games') + '판', FILL[group], avg);
-          }
-          row.classList.add('bar-row--' + group);
-          if (child) row.classList.add('bar-row--child');
-          box.appendChild(row);
+        varBars(box, t, familyRows(t, 'Italian Game'), avg, false);
+      },
+      // 약점 카드: 그 계열의 바리에이션 점수율 (2026-12-08)
+      // 계열 이름은 data-family의 Q6 결과에서 찾고, Q7 결과 중 그 계열 행만 고른다 (고르기만 하고 계산하지 않는다)
+      // 점선 = Q7의 family_score_pct (계열 전체 점수율), 색 = Q7의 bar_group, 10판 미만은 회색 + '참고용'
+      famvar: function (box, c) {
+        var found = lookup(box.dataset.family);
+        var name = found && found.raw;
+        var t = table('q7', Q7[c]);
+        var rows = name ? familyRows(t, name) : [];
+        box.hidden = rows.length === 0;   // variations에 없는 계열이면 그리지 않는다
+        if (!rows.length) return;
+        var avg = col(t, rows[0], 'family_score_pct');
+        box.appendChild(el('h3', 'varbox__title', name + ' 바리에이션별 점수율'));
+        var legend = el('div', 'legend');
+        [['#d4b47a', '계열 이상'], ['#8a6a4a', '계열 미만'], ['#3a3a3a', '10판 미만 (참고용)']].forEach(function (x) {
+          var s = el('span'); var i = el('i'); i.style.background = x[0]; s.appendChild(i); s.appendChild(document.createTextNode(x[1])); legend.appendChild(s);
         });
+        var d = el('span'); d.appendChild(el('i', 'dash')); d.appendChild(document.createTextNode('계열 전체 ' + avg + '%')); legend.appendChild(d);
+        box.appendChild(legend);
+        var bars = el('div', 'bars');
+        varBars(bars, t, rows, avg, true);
+        box.appendChild(bars);
       },
       // Q7 이탈리안 바리에이션: SQL 결과 표를 그대로 옮긴다.
       // 0판·10판 미만 구분은 SQL의 sample_size 값(none / small / ok)을 보고 정한다 (페이지는 숫자를 비교하지 않는다)
@@ -787,7 +831,7 @@
         var head = tbl.createTHead().insertRow();
         cols.forEach(function (c, i) { head.appendChild(el('th', i ? 'n' : '', c[1])); });
         var tb = tbl.createTBody();
-        t.rows.forEach(function (r) {
+        familyRows(t, 'Italian Game').forEach(function (r) {   // 레퍼토리 탭은 이탈리안 행만
           var size = col(t, r, 'sample_size');
           var tr = tb.insertRow();
           if (size !== 'ok') tr.className = 'is-' + size;

@@ -2519,4 +2519,13 @@ INSERT INTO variations (variation_id, family_id, parent_id, name_ko, url_pattern
 (5, 62, 2, '울베슈타드', 'Ulvestad'),
 (6, 62, 2, '트랙슬러', 'Traxler'),
 (7, 62, NULL, '헝가리안 디펜스', 'Hungarian-Defense'),
-(8, 62, NULL, '에반스 갬빗', 'Evans');
+(8, 62, NULL, '에반스 갬빗', 'Evans'),
+(9, 121, NULL, '모피 디펜스', 'Morphy-Defense'),
+(10, 121, 9, '익스체인지 바리에이션', 'Morphy-Defense-Exchange'),
+(11, 121, NULL, '코지오 디펜스', 'Cozio'),
+(12, 50, NULL, '노멀 바리에이션', 'French-Defense-Normal'),
+(13, 50, NULL, '어드밴스 바리에이션', 'French-Defense-Advance'),
+(14, 50, NULL, '나이트 바리에이션', 'French-Defense-Knight'),
+(15, 98, NULL, '메인 라인', 'Pirc-Defense-Main-Line'),
+(16, 98, NULL, '클래시컬 바리에이션', 'Pirc-Defense-Classical'),
+(17, 98, NULL, '겔러 시스템', 'Geller');
